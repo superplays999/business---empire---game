@@ -13,34 +13,45 @@
       overflow-x: hidden;
     }
 
-    h1 {
-      text-align: center;
-      color: #38bdf8;
-      margin-bottom: 5px;
-      font-size: 2.2rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .subtitle {
-      text-align: center;
-      color: #94a3b8;
-      margin-bottom: 30px;
-    }
+    h1 { color: #38bdf8; margin: 0; font-size: 1.8rem; letter-spacing: 1px; }
 
-    /* Kahoot-Style Animated Leaderboard */
+    .host-controls button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-left: 6px;
+      font-size: 0.85rem;
+    }
+    .host-controls button:hover { background: #334155; }
+    .btn-finale { background: #059669 !important; border-color: #10b981 !important; }
+    .btn-emerg { background: #b91c1c !important; border-color: #ef4444 !important; }
+
     .leaderboard-container {
       position: relative;
       width: 100%;
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
-      height: 600px;
+      height: 580px;
     }
 
     .team-card {
       position: absolute;
       width: 100%;
-      height: 70px;
+      height: 74px;
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 14px;
@@ -57,15 +68,15 @@
     .team-card.rank-2 { background: linear-gradient(90deg, #1e293b 0%, #1e3a8a 100%); border-color: #3b82f6; }
     .team-card.rank-3 { background: linear-gradient(90deg, #1e293b 0%, #065f46 100%); border-color: #10b981; }
 
-    .rank-badge { font-size: 1.5rem; font-weight: 900; width: 50px; color: #38bdf8; }
+    .rank-badge { font-size: 1.5rem; font-weight: 900; width: 55px; color: #38bdf8; }
     .team-info { flex-grow: 1; }
     .team-name { font-size: 1.3rem; font-weight: bold; }
     .venue-name { font-size: 0.85rem; color: #94a3b8; }
-    .stat-box { text-align: right; margin-left: 20px; }
+    .stat-box { text-align: right; }
     .net-worth { font-size: 1.4rem; font-weight: bold; color: #4ade80; }
-    .rating-stars { color: #facc15; font-weight: bold; font-size: 1.1rem; }
+    .rating-stars { color: #facc15; font-weight: bold; font-size: 1rem; }
 
-    /* BBC-Style Scrolling News Ticker (Exclusive to Host Display) */
+    /* BBC-Style Scrolling News Ticker (Host Only) */
     .ticker-wrap {
       position: fixed;
       bottom: 0;
@@ -96,15 +107,26 @@
 </head>
 <body>
 
-  <h1>🏆 BUSINESS EMPIRE CHAMPIONSHIP</h1>
-  <div class="subtitle">LIVE DISTRICT MONITOR & LEADERBOARD</div>
+  <div class="header-bar">
+    <div>
+      <h1>🏆 BUSINESS EMPIRE CHAMPIONSHIP</h1>
+      <div id="level-subtitle" style="color: #94a3b8; font-size: 0.9rem;">LEVEL 1: CONVENIENCE STORE • LIVE MONITOR</div>
+    </div>
+    <div class="host-controls">
+      <button onclick="setLevel(1)">L1: Store</button>
+      <button onclick="setLevel(2)">L2: Dining</button>
+      <button onclick="setLevel(3)">L3: Hotel</button>
+      <button class="btn-emerg" onclick="triggerEmergency()">🚨 Fire Emergency</button>
+      <button class="btn-finale" onclick="toggleFinale()">✨ Finale Bonus</button>
+      <button onclick="resetGame()">🔄 Reset</button>
+    </div>
+  </div>
 
   <div class="leaderboard-container" id="leaderboard"></div>
 
-  <!-- BBC News Ticker Container -->
   <div class="ticker-wrap">
     <div class="ticker-move" id="ticker-text">
-      📰 BREAKING NEWS: Tournament initializing... Teams preparing for Level 1 operations. | 🔮 MARKET HINT: Keep an eye out for late-night travelers near the train station...
+      📰 LIVE DISTRICT MONITOR: Level 1 Convenience Store active. Watch the ticker for market trends & weather alerts...
     </div>
   </div>
 
@@ -113,16 +135,38 @@
     const socket = io();
     const container = document.getElementById('leaderboard');
     const cardsMap = new Map();
+    const levelNames = { 1: "LEVEL 1: CONVENIENCE STORE", 2: "LEVEL 2: FINE-DINING RESTAURANT", 3: "LEVEL 3: LUXURY HOTEL & RESORT" };
+
+    function getGoodwillBonus(rating) {
+      if (rating >= 4.5) return 2000000;
+      if (rating >= 4.0) return 1400000;
+      if (rating >= 3.5) return 800000;
+      if (rating >= 3.0) return 400000;
+      return 0;
+    }
 
     socket.on('state_update', (state) => {
-      const sortedTeams = Object.values(state.teams).sort((a, b) => 
-        (b.cash + b.assets - b.debt) - (a.cash + a.assets - a.debt)
-      );
+      document.getElementById('level-subtitle').innerText = `${levelNames[state.currentLevel]} • LIVE MONITOR`;
+      const activeNames = new Set(Object.keys(state.teams));
 
-      sortedTeams.forEach((team, index) => {
-        const netWorth = team.cash + team.assets - team.debt;
-        const topPos = index * 85;
+      for (const [name, card] of cardsMap.entries()) {
+        if (!activeNames.has(name)) {
+          card.remove();
+          cardsMap.delete(name);
+        }
+      }
 
+      const teamsList = Object.values(state.teams).map(t => {
+        const baseNetWorth = t.cash + t.assets - t.debt;
+        const bonus = state.finalRevealed ? getGoodwillBonus(t.currentRating) : 0;
+        return { ...t, totalScore: baseNetWorth + bonus, bonus };
+      });
+
+      teamsList.sort((a, b) => b.totalScore - a.totalScore);
+
+      teamsList.forEach((team, index) => {
+        const topPos = index * 86;
+        const bonusBadge = state.finalRevealed ? ` <span style="color:#38bdf8; font-size:0.9rem;">(+$${(team.bonus/1000000).toFixed(1)}M Goodwill)</span>` : '';
         let card = cardsMap.get(team.persistentName);
 
         if (!card) {
@@ -132,10 +176,10 @@
             <div class="rank-badge">#${index + 1}</div>
             <div class="team-info">
               <div class="team-name">${team.persistentName}</div>
-              <div class="venue-name">Operating: ${team.venueName || 'Setup Phase'}</div>
+              <div class="venue-name">Venue: ${team.venueName} • Progress: CEO (Q${team.ceoProgress + 1}) | MGR (Q${team.managerProgress + 1})</div>
             </div>
             <div class="stat-box">
-              <div class="net-worth">$${netWorth.toLocaleString()}</div>
+              <div class="net-worth">$${team.totalScore.toLocaleString()}${bonusBadge}</div>
               <div class="rating-stars">⭐ ${team.currentRating.toFixed(1)} / 5.0</div>
             </div>
           `;
@@ -144,8 +188,8 @@
         } else {
           card.className = `team-card rank-${index + 1}`;
           card.querySelector('.rank-badge').innerText = `#${index + 1}`;
-          card.querySelector('.venue-name').innerText = `Operating: ${team.venueName || 'Setup Phase'}`;
-          card.querySelector('.net-worth').innerText = `$${netWorth.toLocaleString()}`;
+          card.querySelector('.venue-name').innerText = `Venue: ${team.venueName} • Progress: CEO (Q${team.ceoProgress + 1}) | MGR (Q${team.managerProgress + 1})`;
+          card.querySelector('.net-worth').innerHTML = `$${team.totalScore.toLocaleString()}${bonusBadge}`;
           card.querySelector('.rating-stars').innerText = `⭐ ${team.currentRating.toFixed(1)} / 5.0`;
         }
 
@@ -154,8 +198,17 @@
     });
 
     socket.on('host_news_ticker', (msg) => {
-      document.getElementById('ticker-text').innerText = `📰 BREAKING NEWS: ${msg}  |  🔮 MARKET FORECAST: Pay attention to central square news during emergency sirens!`;
+      document.getElementById('ticker-text').innerText = `📰 ${msg}`;
     });
+
+    function setLevel(lvl) { socket.emit('set_level', lvl); }
+    function triggerEmergency() { socket.emit('manual_trigger_emergency'); }
+    function toggleFinale() { socket.emit('toggle_final_reveal'); }
+    function resetGame() {
+      if (confirm("Clear all teams and reset the tournament board?")) {
+        socket.emit('reset_game');
+      }
+    }
   </script>
 </body>
 </html>
