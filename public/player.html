@@ -91,20 +91,63 @@
       border-left: 6px solid #38bdf8;
     }
 
-    .timer-display {
-      font-size: 1.5rem;
-      font-weight: bold;
-      font-family: monospace;
+    .timer-display { font-size: 1.5rem; font-weight: bold; font-family: monospace; }
+
+    /* Sudden Macro Emergency Overlay Modal */
+    #emergency-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(127, 29, 29, 0.96);
+      z-index: 9999;
+      padding: 20px;
+      box-sizing: border-box;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      animation: pulseBg 1s infinite alternate;
+    }
+
+    @keyframes pulseBg {
+      from { background: rgba(127, 29, 29, 0.96); }
+      to { background: rgba(153, 27, 27, 0.98); }
+    }
+
+    .emergency-box {
+      background: #0f172a;
+      border: 3px solid #ef4444;
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7);
     }
   </style>
 </head>
 <body>
 
+  <!-- Sudden Macro Emergency Modal (Interrupts current decision without incrementing Q#) -->
+  <div id="emergency-overlay">
+    <div class="emergency-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="background:#dc2626; padding:4px 10px; border-radius:6px; font-weight:bold; font-size:0.8rem;">UNSCHEDULED INTERRUPT</span>
+        <span id="emerg-timer" style="font-size:1.6rem; font-weight:bold; color:#ef4444; font-family:monospace;">00:15</span>
+      </div>
+      <h2 id="emerg-title" style="color:#fca5a5; margin:8px 0;">🚨 EMERGENCY</h2>
+      <span id="emerg-concept" class="concept-tag"></span>
+      <p id="emerg-desc" style="color:#e2e8f0; line-height:1.5; margin-bottom:16px;"></p>
+      <div id="emerg-options"></div>
+      <div id="emerg-wait-msg" style="display:none; text-align:center; color:#facc15; font-weight:bold; padding:12px;">
+        ⏳ Response locked! Waiting for district resolution...
+      </div>
+    </div>
+  </div>
+
   <div class="container">
     <!-- Onboarding Form -->
     <div id="setup-screen" class="card">
       <h2>🏢 Executive Terminal</h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">Register your team to connect to the session.</p>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Register your team to connect to the live session.</p>
       
       <input type="text" id="persistentName" placeholder="Persistent Team Name (e.g. Apex Corp)">
       <input type="text" id="venueName" placeholder="Level Venue Name (e.g. Quick Stop)">
@@ -118,7 +161,7 @@
     <!-- Active Decision Terminal -->
     <div id="game-screen" style="display: none;">
       <div class="card timer-card">
-        <span style="font-weight: bold; color: var(--text-muted);">DECISION TIMER</span>
+        <span id="team-header" style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">DECISION TIMER</span>
         <span id="countdown" class="timer-display" style="color: #38bdf8;">00:30</span>
       </div>
 
@@ -128,10 +171,8 @@
         <p id="question-desc" style="color: var(--text-muted); line-height: 1.5;"></p>
       </div>
 
-      <!-- Action Buttons (Only Actions Shown) -->
       <div id="options-container"></div>
 
-      <!-- Lifeline Actions -->
       <div class="card">
         <button class="btn btn-hint" onclick="useHint()">🔓 UNLOCK HINT (-$50,000 Cash)</button>
         <button class="btn btn-skip" onclick="useSkip()">⏭️ SKIP QUESTION (-$300,000 Penalty)</button>
@@ -141,14 +182,15 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
-    let socket;
-    try { socket = io(); } catch(e) {}
-
+    const socket = io();
     let teamData = {};
+    let currentLevel = 1;
     let currentQuestionIndex = 0;
     let timerInterval = null;
+    let pausedTimeLeft = null;
+    let emergInterval = null;
+    let hintUsedThisQuestion = false;
 
-    // Web Audio Synthesizer
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     function playSound(freq, duration) {
@@ -164,58 +206,164 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // Sequence Questions with Timer Categories
-    const sampleQuestions = [
-      {
-        type: 'emergency', time: 15, // 1. Emergency (15s)
-        title: "🚨 District Emergency: Market Square Riot",
-        concept: "[Concept: Crisis Management & Asset Safety]",
-        desc: "Protesters and fleeing crowds gather outside your storefront during central square unrest.",
-        options: ["Open doors as a public shelter", "Lock down steel security shutters"]
+    // Separate Role-Specific Questions per Level (Emergencies are NOT in this array—they interrupt dynamically!)
+    const QUESTION_BANK = {
+      1: {
+        CEO: [
+          { type: 'normal', time: 30, title: "Q1 (CEO): School District Juice Bulk Deal", concept: "[Price Elasticity of Demand (|Ed| > 1)]", desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.", options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"] },
+          { type: 'numerical', time: 60, title: "Q2 (CEO): High-Interest Debt Restructuring", concept: "[Financial Leverage & Cost of Capital]", desc: "You hold $500,000 cash reserves and $400,000 in 18% short-term credit debt. Optimize net capital.", options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year bond", "Hold cash for liquidity buffer"] },
+          { type: 'cameo', time: 45, title: "Q3 (CEO): The Late-Night Traveler", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "11:58 PM: A stranded traveler begs in emotional Hindi for urgent supplies before his train departs.", options: ["Open shutters to assist him", "Keep doors locked and enforce closing policy"] }
+        ],
+        MANAGER: [
+          { type: 'normal', time: 30, title: "Q1 (MGR): Peak Hour Checkout Bottleneck", concept: "[Queuing Theory & Opportunity Cost]", desc: "Friday evening rush has created a 12-person queue at the single register.", options: ["Jump on register #2 immediately", "Offer free candy to waiting shoppers", "Leave queue as-is to finish stocking", "Close store doors temporarily"] },
+          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "[Perishable Inventory Markdown]", desc: "40 gallons of milk expire tomorrow morning.", options: ["Run a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Donate to local shelter immediately", "Hide behind fresher cartons"] },
+          { type: 'cameo', time: 45, title: "Q3 (MGR): The Late-Night Traveler", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "11:58 PM: A stranded traveler begs in emotional Hindi for urgent supplies before his train departs.", options: ["Open shutters to assist him", "Keep doors locked and enforce closing policy"] }
+        ]
       },
-      {
-        type: 'normal', time: 30, // 2. Normal MCQ (30s)
-        title: "📌 School District Juice Bulk Deal",
-        concept: "[Concept: Price Elasticity of Demand (|Ed| > 1)]",
-        desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.",
-        options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"]
+      2: {
+        CEO: [
+          { type: 'normal', time: 30, title: "Q1 (CEO): Wine Cellar Exclusive Contract", concept: "[Supplier Exclusivity & Margin]", desc: "A vineyard offers 25% off premium wines if you remove all rival labels.", options: ["Sign exclusive vineyard contract", "Keep multi-vendor wine list", "Negotiate a 6-month trial", "Raise wine menu prices by 30%"] },
+          { type: 'numerical', time: 60, title: "Q2 (CEO): Kitchen CapEx Automation", concept: "[Net Present Value & ROI]", desc: "Smart ovens cost $1.2M upfront and save $45,000/month in labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55k/month", "Postpone upgrade to next quarter", "Buy uncertified used ovens"] }
+        ],
+        MANAGER: [
+          { type: 'normal', time: 30, title: "Q1 (MGR): Saturday Night Overbooking", concept: "[Service Recovery & Capacity Management]", desc: "Three VIP tables were double-booked at 8:30 PM.", options: ["Offer complimentary lounge appetizers & champagne", "Turn away walk-ins and squeeze tables", "Cancel the latest reservation", "Offer 10% off next visit"] },
+          { type: 'cameo', time: 45, title: "Q2 (MGR): The Little Chef Inspection", concept: "[Quality Assurance & Brand Prestige]", desc: "A meticulous culinary critic requests your signature dish off-menu.", options: ["Have head chef craft bespoke tasting", "Decline off-menu requests strictly"] }
+        ]
       },
-      {
-        type: 'cameo', time: 45, // 3. Story Cameo (45s)
-        title: "🌟 Story Cameo: The Late-Night Traveler",
-        concept: "[Concept: Operating Integrity vs. Goodwill CRM]",
-        desc: "It is 11:58 PM, doors locked. A traveler begs in emotional Hindi for urgent supplies for his train.",
-        options: ["Open shutters to assist him", "Keep doors locked and enforce policy"]
-      },
-      {
-        type: 'numerical', time: 60, // 4. Numerical Math (60s)
-        title: "🧮 High-Interest Debt Restructuring",
-        concept: "[Concept: Financial Leverage]",
-        desc: "Calculate net capital cost: You have $500,000 cash reserves and $400,000 in short-term high-interest debt.",
-        options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year term bond", "Hold cash for emergency buffer"]
+      3: {
+        CEO: [
+          { type: 'numerical', time: 60, title: "Q1 (CEO): Dynamic Conference Room Pricing", concept: "[Yield Management & RevPAR]", desc: "A tech summit wants to book 80% of your rooms at a 22% corporate discount.", options: ["Lock in guaranteed corporate block", "Hold rooms for full-rate leisure guests", "Offer 10% discount + free gala hall", "Require non-refundable 50% deposit"] },
+          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad Licensing", concept: "[Ancillary Revenue & Regulatory Risk]", desc: "Fast-track VIP helipad permits for high-net-worth arrivals.", options: ["Complete full aviation compliance first", "Operate soft-launches before final permit", "Partner with nearby private airfield", "Cancel helipad project"] }
+        ],
+        MANAGER: [
+          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "[Service Recovery Paradox]", desc: "The AC fails in your top suite 1 hour before a celebrity check-in.", options: ["Upgrade to Royal Penthouse + spa credit", "Place portable AC units in suite", "Offer 15% room rate discount", "Delay check-in by 3 hours"] },
+          { type: 'cameo', time: 45, title: "Q2 (MGR): Lost Kid with Stolen Credit Card", concept: "[Fraud Prevention vs. Hospitality]", desc: "A clever kid attempts to check into a luxury suite using his father's card.", options: ["Verify cardholder directly via phone", "Approve check-in immediately"] }
+        ]
       }
-    ];
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('bec_player_session');
+      if (saved) {
+        teamData = JSON.parse(saved);
+        socket.emit('register_team', teamData);
+      }
+    });
+
+    socket.on('resume_session', ({ team, role, savedProgress, currentLevel: srvLevel }) => {
+      teamData.persistentName = team.persistentName;
+      teamData.venueName = team.venueName;
+      teamData.role = role;
+      currentLevel = srvLevel || 1;
+      currentQuestionIndex = savedProgress;
+
+      document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
+      document.getElementById('team-header').innerText = `${team.persistentName} (${role}) • L${currentLevel}`;
+
+      renderQuestion(currentQuestionIndex);
+    });
+
+    socket.on('level_changed', ({ level }) => {
+      currentLevel = level;
+      currentQuestionIndex = 0;
+      document.getElementById('team-header').innerText = `${teamData.persistentName} (${teamData.role}) • L${currentLevel}`;
+      renderQuestion(0);
+    });
+
+    socket.on('force_client_reset', () => {
+      localStorage.removeItem('bec_player_session');
+      location.reload();
+    });
+
+    // --- SUDDEN MACRO EMERGENCY INTERRUPT (PAUSES CURRENT QUESTION) ---
+    socket.on('macro_emergency_start', (emergency) => {
+      if (!teamData.persistentName) return;
+
+      // Pause active normal question timer
+      clearInterval(timerInterval);
+      playSound(440, 0.3);
+
+      const overlay = document.getElementById('emergency-overlay');
+      document.getElementById('emerg-title').innerText = emergency.title;
+      document.getElementById('emerg-concept').innerText = emergency.concept;
+      document.getElementById('emerg-desc').innerText = emergency.desc;
+      document.getElementById('emerg-wait-msg').style.display = 'none';
+
+      const optDiv = document.getElementById('emerg-options');
+      optDiv.innerHTML = '';
+      emergency.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-skip';
+        btn.innerText = optText;
+        btn.onclick = () => submitEmergency(idx);
+        optDiv.appendChild(btn);
+      });
+
+      overlay.style.display = 'flex';
+
+      let eTime = 15;
+      const eDisplay = document.getElementById('emerg-timer');
+      eDisplay.innerText = '00:15';
+      clearInterval(emergInterval);
+      emergInterval = setInterval(() => {
+        eTime--;
+        eDisplay.innerText = `00:${eTime < 10 ? '0' + eTime : eTime}`;
+        if (eTime <= 5 && eTime > 0) playSound(950, 0.06);
+        if (eTime <= 0) clearInterval(emergInterval);
+      }, 1000);
+    });
+
+    function submitEmergency(idx) {
+      playSound(750, 0.08);
+      document.getElementById('emerg-options').innerHTML = '';
+      document.getElementById('emerg-wait-msg').style.display = 'block';
+      socket.emit('submit_emergency_choice', {
+        persistentName: teamData.persistentName,
+        role: teamData.role,
+        choiceIndex: idx
+      });
+    }
+
+    socket.on('macro_emergency_end', () => {
+      clearInterval(emergInterval);
+      document.getElementById('emergency-overlay').style.display = 'none';
+
+      // Resume paused solo question with its remaining seconds intact!
+      if (pausedTimeLeft !== null && pausedTimeLeft > 0) {
+        resumeTimer(pausedTimeLeft);
+      }
+    });
 
     function startTimer(seconds, categoryType) {
+      clearInterval(timerInterval);
+      pausedTimeLeft = seconds;
+      const display = document.getElementById('countdown');
+      const colors = { emergency: '#ef4444', normal: '#f59e0b', cameo: '#3b82f6', numerical: '#10b981' };
+      display.style.color = colors[categoryType] || '#38bdf8';
+      display.innerText = `00:${seconds < 10 ? '0' + seconds : seconds}`;
+      resumeTimer(seconds);
+    }
+
+    function resumeTimer(seconds) {
       clearInterval(timerInterval);
       let timeLeft = seconds;
       const display = document.getElementById('countdown');
 
-      const colors = { emergency: '#ef4444', normal: '#f59e0b', cameo: '#3b82f6', numerical: '#10b981' };
-      display.style.color = colors[categoryType] || '#38bdf8';
-
       timerInterval = setInterval(() => {
         timeLeft--;
+        pausedTimeLeft = timeLeft;
         const secs = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
         display.innerText = `00:${secs}`;
 
-        if (timeLeft <= 5) {
+        if (timeLeft <= 5 && timeLeft > 0) {
           display.style.color = '#dc2626';
-          playSound(900, 0.05); // Warning tick
+          playSound(900, 0.05);
         }
 
         if (timeLeft <= 0) {
           clearInterval(timerInterval);
+          pausedTimeLeft = null;
           useSkip();
         }
       }, 1000);
@@ -223,30 +371,31 @@
 
     function register() {
       playSound(600, 0.05);
-      teamData.persistentName = document.getElementById('persistentName').value || 'Apex Corp';
-      teamData.venueName = document.getElementById('venueName').value || 'Quick Stop';
+      teamData.persistentName = document.getElementById('persistentName').value.trim() || 'Apex Corp';
+      teamData.venueName = document.getElementById('venueName').value.trim() || 'Quick Stop';
       teamData.role = document.getElementById('role').value;
 
-      if (socket) socket.emit('register_team', teamData);
-      document.getElementById('setup-screen').style.display = 'none';
-      document.getElementById('game-screen').style.display = 'block';
-
-      renderQuestion(0);
+      localStorage.setItem('bec_player_session', JSON.stringify(teamData));
+      socket.emit('register_team', teamData);
     }
 
     function renderQuestion(index) {
-      if (index >= sampleQuestions.length) {
+      hintUsedThisQuestion = false;
+      const levelSet = (QUESTION_BANK[currentLevel] && QUESTION_BANK[currentLevel][teamData.role]) || [];
+
+      if (index >= levelSet.length) {
         clearInterval(timerInterval);
+        pausedTimeLeft = null;
         document.getElementById('game-screen').innerHTML = `
           <div class="card" style="text-align: center;">
-            <h2>🎉 Round Complete!</h2>
-            <p style="color: var(--text-muted);">Check the main host screen for standings & market news!</p>
+            <h2>🎉 Level ${currentLevel} Decisions Complete!</h2>
+            <p style="color: var(--text-muted);">Eyes on the main projector screen for live standings & breaking news!</p>
           </div>
         `;
         return;
       }
 
-      const q = sampleQuestions[index];
+      const q = levelSet[index];
       document.getElementById('question-title').innerText = q.title;
       document.getElementById('concept-tag').innerText = q.concept;
       document.getElementById('question-desc').innerText = q.desc;
@@ -267,14 +416,13 @@
 
     function submitChoice(choiceIndex) {
       playSound(800, 0.05);
-      if (socket) {
-        socket.emit('submit_solo_choice', {
-          persistentName: teamData.persistentName,
-          choiceIndex: choiceIndex,
-          isHintUsed: false,
-          isSkipUsed: false
-        });
-      }
+      socket.emit('submit_solo_choice', {
+        persistentName: teamData.persistentName,
+        role: teamData.role,
+        choiceIndex: choiceIndex,
+        isHintUsed: hintUsedThisQuestion,
+        isSkipUsed: false
+      });
 
       currentQuestionIndex++;
       renderQuestion(currentQuestionIndex);
@@ -282,19 +430,19 @@
 
     function useHint() {
       playSound(500, 0.05);
-      alert("💡 CONCEPT HINT: Evaluate short-term liquidity vs. long-term interest cost!");
+      hintUsedThisQuestion = true;
+      alert("💡 CONCEPT HINT: Evaluate short-term liquidity vs. long-term customer lifetime value!");
     }
 
     function useSkip() {
       playSound(300, 0.1);
-      if (socket) {
-        socket.emit('submit_solo_choice', {
-          persistentName: teamData.persistentName,
-          choiceIndex: -1,
-          isHintUsed: false,
-          isSkipUsed: true
-        });
-      }
+      socket.emit('submit_solo_choice', {
+        persistentName: teamData.persistentName,
+        role: teamData.role,
+        choiceIndex: -1,
+        isHintUsed: false,
+        isSkipUsed: true
+      });
 
       currentQuestionIndex++;
       renderQuestion(currentQuestionIndex);
