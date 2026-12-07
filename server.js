@@ -13,17 +13,17 @@ const LEVEL_NEWS_FEED = {
   1: [
     "DISTRICT WATCH: Heavy foot traffic reported near the central transit hub this afternoon.",
     "WEATHER ADVISORY: Dark clouds gathering over the market square; sudden downpour possible later today.",
-    "LOCAL CIVIC ALERT: Large crowd gathering near Main Street; police advising shopkeepers to stay alert."
+    "LOCAL CIVIC ALERT: Reports of a guy in a red lightning-bolt hoodie testing super-speed near the soda aisle..."
   ],
   2: [
-    "CULINARY WIRE: Unconfirmed reports of a renowned food critic touring downtown restaurants tonight.",
-    "SUPPLY CHAIN: Wholesale produce prices fluctuating due to regional highway delays.",
-    "HEALTH & SAFETY: Municipal inspectors conducting spot hygiene checks across the dining district."
+    "CULINARY WIRE: Rumors that grim-faced critic Anton Ego was spotted stepping out of a black town car downtown.",
+    "TV CREW SIGHTING: A loud British chef in a white jacket was heard shouting 'IT'S RAW!' two blocks away.",
+    "SUPPLY CHAIN: Wholesale truffle and saffron prices fluctuating due to regional highway delays."
   ],
   3: [
-    "VIP AVIATION: Multiple private jets scheduled to land ahead of tonight's high-profile city gala.",
-    "TOURISM BOARD: Luxury occupancy rates hitting seasonal highs across the waterfront.",
-    "GRID ADVISORY: Temporary power fluctuations reported in the upper hotel district."
+    "VIP AVIATION: A private charter from Chicago just landed—airport security looking for an unaccompanied clever kid.",
+    "BOLLYWOOD BUZZ: A massive royal wedding convoy led by a superstar actress is heading toward the waterfront.",
+    "GRID ADVISORY: Coastal storm warnings issued for the luxury hotel district tonight."
   ]
 };
 
@@ -33,21 +33,21 @@ const LEVEL_EMERGENCIES = {
     id: 'em_l1',
     title: "🚨 MACRO EMERGENCY: Market Square Flash Riot!",
     concept: "[Crisis Management & Asset Protection]",
-    desc: "Sudden unrest erupts outside every storefront in the district! Fleeing crowds are pounding on your glass doors.",
+    desc: "Sudden street unrest erupts outside every storefront in the district! Fleeing crowds are pounding on your glass doors.",
     options: ["Open doors as an emergency public shelter", "Lock down steel security shutters immediately"]
   },
   2: {
     id: 'em_l2',
-    title: "🚨 MACRO EMERGENCY: District Gas Main Leak!",
+    title: "🚨 MACRO EMERGENCY: District Gas Main Surge!",
     concept: "[Operational Safety & Liability]",
-    desc: "Authorities report a gas pressure surge across the restaurant block during peak dinner service!",
-    options: ["Evacuate guests immediately & comp meals", "Switch to cold-prep menu & keep dining room open"]
+    desc: "Authorities report a hazardous gas pressure spike across the restaurant block during peak Saturday dinner service!",
+    options: ["Evacuate guests immediately & comp all meals", "Switch to cold-prep menu & keep dining room open"]
   },
   3: {
     id: 'em_l3',
-    title: "🚨 MACRO EMERGENCY: Waterfront Storm Surge!",
+    title: "🚨 MACRO EMERGENCY: Waterfront Cyclone Power Outage!",
     concept: "[Disaster Continuity & Guest Welfare]",
-    desc: "A sudden coastal squall knocks out primary municipal power across all luxury resorts!",
+    desc: "A sudden coastal squall knocks out primary municipal power across all waterfront luxury resorts!",
     options: ["Run full backup generators & waive guest fees", "Restrict power to essential services & secure lobby"]
   }
 };
@@ -59,31 +59,21 @@ const gameState = {
   emergencyTriggeredForLevel: false,
   emergencyTimerPending: false,
   activeEmergency: null,
-  emergencyResponses: {} // persistentName -> { CEO: idx, MANAGER: idx }
+  emergencyResponses: {}
 };
 
-function calculateGoodwillBonus(rating) {
-  if (rating >= 4.5) return 2000000;
-  if (rating >= 4.0) return 1400000;
-  if (rating >= 3.5) return 800000;
-  if (rating >= 3.0) return 400000;
-  return 0;
-}
-
-// Checks if all teams are in the active level and have completed at least Q1
 function checkAndScheduleMacroEmergency() {
   if (gameState.emergencyTriggeredForLevel || gameState.emergencyTimerPending) return;
 
   const teamsList = Object.values(gameState.teams);
   if (teamsList.length === 0) return;
 
-  // Criteria: Every active team must have completed at least Q1 (both CEO and Manager >= 1, or active player >= 1)
+  // Trigger criteria: All active teams are in the same level and have passed at least Q1
   const allPassedQ1 = teamsList.every(t => (t.ceoProgress >= 1 || t.managerProgress >= 1));
 
   if (allPassedQ1) {
     gameState.emergencyTimerPending = true;
-    // Random short window (8 to 18 seconds) after all teams pass Q1 so CEO & Manager hit it together
-    const randomDelayMs = Math.floor(Math.random() * 10000) + 8000;
+    const randomDelayMs = Math.floor(Math.random() * 10000) + 10000; // 10-20s random window
     setTimeout(() => {
       fireMacroEmergency();
     }, randomDelayMs);
@@ -102,7 +92,6 @@ function fireMacroEmergency() {
   io.emit('macro_emergency_start', emergency);
   io.emit('host_news_ticker', `🚨 BREAKING DISTRICT ALERT: ${emergency.title} — All executives responding NOW!`);
 
-  // Auto-resolve after 15 seconds + 1s buffer
   setTimeout(() => {
     resolveMacroEmergency();
   }, 16000);
@@ -116,7 +105,6 @@ function resolveMacroEmergency() {
     const ceoChoice = resp.CEO;
     const mgrChoice = resp.MANAGER;
 
-    // Resolution: Option 0 = High Goodwill/Costly, Option 1 = Safe Cash/Lower Goodwill, Timeout = Penalty
     if (ceoChoice === undefined && mgrChoice === undefined) {
       team.cash -= 300000;
       team.currentRating = Math.max(1.0, +(team.currentRating - 0.2).toFixed(2));
@@ -135,10 +123,9 @@ function resolveMacroEmergency() {
   gameState.activeEmergency = null;
   io.emit('macro_emergency_end');
   io.emit('state_update', gameState);
-  io.emit('host_news_ticker', `✅ EMERGENCY CONTAINED: All district businesses have stabilized. Normal operations resumed.`);
+  io.emit('host_news_ticker', `✅ EMERGENCY CONTAINED: All district businesses stabilized. Normal operations resumed.`);
 }
 
-// Rotate level-appropriate ambient rumors every 25 seconds if no urgent news fired
 setInterval(() => {
   if (gameState.activeEmergency) return;
   const pool = LEVEL_NEWS_FEED[gameState.currentLevel] || [];
@@ -146,7 +133,7 @@ setInterval(() => {
     const headline = pool[Math.floor(Math.random() * pool.length)];
     io.emit('host_news_ticker', headline);
   }
-}, 25000);
+}, 22000);
 
 io.on('connection', (socket) => {
   socket.emit('state_update', gameState);
@@ -184,7 +171,6 @@ io.on('connection', (socket) => {
     io.emit('state_update', gameState);
   });
 
-  // Normal Solo Question Submission (Does NOT include emergencies)
   socket.on('submit_solo_choice', ({ persistentName, role, choiceIndex, isHintUsed, isSkipUsed }) => {
     const team = gameState.teams[persistentName];
     if (!team) return;
@@ -207,7 +193,7 @@ io.on('connection', (socket) => {
         const penalties = [50000, 100000, 150000];
         team.cash -= penalties[choiceIndex - 1] || 100000;
         team.currentRating = Math.max(1.0, +(team.currentRating - 0.15).toFixed(2));
-        newsMsg = `MARKET PULSE: ${persistentName} hit an operational snag!`;
+        newsMsg = `MARKET PULSE: ${persistentName} took an operational hit on their latest call!`;
       }
     }
 
@@ -217,11 +203,9 @@ io.on('connection', (socket) => {
     io.emit('state_update', gameState);
     io.emit('host_news_ticker', newsMsg);
 
-    // Evaluate if macro emergency trigger criteria are now met
     checkAndScheduleMacroEmergency();
   });
 
-  // Emergency Modal Submission (Does NOT increment question progress)
   socket.on('submit_emergency_choice', ({ persistentName, role, choiceIndex }) => {
     if (!gameState.activeEmergency) return;
     if (!gameState.emergencyResponses[persistentName]) {
@@ -229,7 +213,6 @@ io.on('connection', (socket) => {
     }
     gameState.emergencyResponses[persistentName][role] = choiceIndex;
 
-    // If all registered teams have responded, resolve early
     const allTeams = Object.keys(gameState.teams);
     const allResponded = allTeams.every(tName => {
       const r = gameState.emergencyResponses[tName];
@@ -240,14 +223,12 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Host Controls
   socket.on('set_level', (lvl) => {
     gameState.currentLevel = lvl;
     gameState.emergencyTriggeredForLevel = false;
     gameState.emergencyTimerPending = false;
     gameState.activeEmergency = null;
 
-    // Reset question index per level while keeping Net Worth & Goodwill
     Object.values(gameState.teams).forEach(t => {
       t.ceoProgress = 0;
       t.managerProgress = 0;
