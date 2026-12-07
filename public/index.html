@@ -3,47 +3,102 @@
 <head>
   <meta charset="UTF-8">
   <title>Business Empire Championship — Host Projector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
   <style>
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      margin: 0;
-      padding: 20px;
-      overflow-x: hidden;
+    :root {
+      /* Financial Times Warm Salmon Paper + Sim Companies Industrial Steel */
+      --ft-paper: #FFF1E5;
+      --ft-paper-dark: #F2DFCE;
+      --ft-ink: #1A1817;
+      --ft-muted: #59524C;
+      --ft-claret: #990F3D;
+      --ft-teal: #0D7680;
+      --sim-slate: #262A33;
+      --sim-border: #D6C3B2;
+      --sim-green: #15803D;
+      --sim-gold: #B45309;
     }
 
-    .header-bar {
+    body {
+      background-color: var(--ft-paper);
+      color: var(--ft-ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      margin: 0;
+      padding: 24px 28px 80px 28px;
+      overflow-x: hidden;
+      background-image: radial-gradient(#E5D0BE 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .masthead {
+      max-width: 1060px;
+      margin: 0 auto 22px auto;
+      border-top: 4px solid var(--ft-ink);
+      border-bottom: 2px solid var(--ft-ink);
+      padding: 14px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 960px;
-      margin: 0 auto 20px auto;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+      background: var(--ft-paper);
     }
 
-    h1 { color: #38bdf8; margin: 0; font-size: 1.8rem; letter-spacing: 1px; }
+    .brand-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin: 0;
+      color: var(--ft-ink);
+      text-transform: uppercase;
+    }
+
+    .edition-line {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ft-claret);
+      letter-spacing: 0.8px;
+      margin-top: 4px;
+    }
+
+    .host-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     .host-controls button {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 8px 12px;
-      border-radius: 8px;
+      background: var(--ft-paper-dark);
+      color: var(--ft-ink);
+      border: 1.5px solid var(--ft-ink);
+      padding: 8px 13px;
+      border-radius: 4px;
       cursor: pointer;
-      font-weight: bold;
-      margin-left: 6px;
-      font-size: 0.85rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      transition: all 0.12s ease;
     }
-    .host-controls button:hover { background: #334155; }
-    .btn-finale { background: #059669 !important; border-color: #10b981 !important; }
-    .btn-emerg { background: #b91c1c !important; border-color: #ef4444 !important; }
+
+    .host-controls button:hover {
+      background: var(--ft-ink);
+      color: var(--ft-paper);
+    }
+
+    .btn-music { background: var(--ft-teal) !important; color: #FFF !important; border-color: var(--ft-teal) !important; }
+    .btn-emerg { background: #B91C1C !important; color: #FFF !important; border-color: #7F1D1D !important; }
+    .btn-finale { background: var(--ft-claret) !important; color: #FFF !important; border-color: var(--ft-claret) !important; }
 
     .leaderboard-container {
       position: relative;
       width: 100%;
-      max-width: 960px;
+      max-width: 1060px;
       margin: 0 auto;
       height: 580px;
     }
@@ -51,46 +106,90 @@
     .team-card {
       position: absolute;
       width: 100%;
-      height: 74px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
+      height: 78px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--sim-border);
+      border-left: 6px solid var(--sim-slate);
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 25px;
+      padding: 0 24px;
       box-sizing: border-box;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+      box-shadow: 0 4px 12px rgba(26, 24, 23, 0.08);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
     }
 
-    .team-card.rank-1 { background: linear-gradient(90deg, #1e293b 0%, #312e81 100%); border-color: #6366f1; }
-    .team-card.rank-2 { background: linear-gradient(90deg, #1e293b 0%, #1e3a8a 100%); border-color: #3b82f6; }
-    .team-card.rank-3 { background: linear-gradient(90deg, #1e293b 0%, #065f46 100%); border-color: #10b981; }
+    .team-card.rank-1 { border-left: 8px solid var(--ft-claret); background: #FFFDFB; }
+    .team-card.rank-2 { border-left: 8px solid var(--ft-teal); }
+    .team-card.rank-3 { border-left: 8px solid var(--sim-gold); }
 
-    .rank-badge { font-size: 1.5rem; font-weight: 900; width: 55px; color: #38bdf8; }
+    .rank-badge {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.7rem;
+      font-weight: 900;
+      width: 58px;
+      color: var(--ft-claret);
+    }
+
     .team-info { flex-grow: 1; }
-    .team-name { font-size: 1.3rem; font-weight: bold; }
-    .venue-name { font-size: 0.85rem; color: #94a3b8; }
-    .stat-box { text-align: right; }
-    .net-worth { font-size: 1.4rem; font-weight: bold; color: #4ade80; }
-    .rating-stars { color: #facc15; font-weight: bold; font-size: 1rem; }
 
-    /* BBC-Style Scrolling News Ticker (Host Only) */
+    .team-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ft-ink);
+    }
+
+    .venue-name {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--ft-muted);
+      margin-top: 2px;
+    }
+
+    .stat-box { text-align: right; }
+
+    .net-worth {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--sim-green);
+    }
+
+    .rating-stars {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--sim-gold);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    /* Financial Times / BBC Breaking News Ticker */
     .ticker-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       width: 100%;
-      background: #dc2626;
-      color: white;
+      background: var(--ft-ink);
+      color: var(--ft-paper);
+      border-top: 3px solid var(--ft-claret);
       padding: 12px 0;
-      font-weight: bold;
-      font-size: 1.2rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 600;
+      font-size: 1.05rem;
       overflow: hidden;
       white-space: nowrap;
-      box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
       z-index: 1000;
+    }
+
+    .ticker-tag {
+      background: var(--ft-claret);
+      color: #FFF;
+      padding: 4px 10px;
+      margin-right: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
     .ticker-move {
@@ -107,16 +206,17 @@
 </head>
 <body>
 
-  <div class="header-bar">
+  <div class="masthead">
     <div>
-      <h1>🏆 BUSINESS EMPIRE CHAMPIONSHIP</h1>
-      <div id="level-subtitle" style="color: #94a3b8; font-size: 0.9rem;">LEVEL 1: CONVENIENCE STORE • LIVE MONITOR</div>
+      <h1 class="brand-title">The Business Empire</h1>
+      <div id="level-subtitle" class="edition-line">LEVEL 1: CONVENIENCE STORE • LIVE MARKET LEDGER</div>
     </div>
     <div class="host-controls">
+      <button class="btn-music" id="music-btn" onclick="toggleAudio()">🔊 Audio: OFF</button>
       <button onclick="setLevel(1)">L1: Store</button>
       <button onclick="setLevel(2)">L2: Dining</button>
       <button onclick="setLevel(3)">L3: Hotel</button>
-      <button class="btn-emerg" onclick="triggerEmergency()">🚨 Fire Emergency</button>
+      <button class="btn-emerg" onclick="triggerEmergency()">🚨 Siren Test</button>
       <button class="btn-finale" onclick="toggleFinale()">✨ Finale Bonus</button>
       <button onclick="resetGame()">🔄 Reset</button>
     </div>
@@ -126,7 +226,7 @@
 
   <div class="ticker-wrap">
     <div class="ticker-move" id="ticker-text">
-      📰 LIVE DISTRICT MONITOR: Level 1 Convenience Store active. Watch the ticker for market trends & weather alerts...
+      <span class="ticker-tag">FT LIVE WIRE</span> Level 1 Convenience Store trading floor open. Monitor district bulletins and market sentiment...
     </div>
   </div>
 
@@ -135,7 +235,150 @@
     const socket = io();
     const container = document.getElementById('leaderboard');
     const cardsMap = new Map();
-    const levelNames = { 1: "LEVEL 1: CONVENIENCE STORE", 2: "LEVEL 2: FINE-DINING RESTAURANT", 3: "LEVEL 3: LUXURY HOTEL & RESORT" };
+    const levelNames = {
+      1: "LEVEL 1: CONVENIENCE STORE • LIVE MARKET LEDGER",
+      2: "LEVEL 2: FINE-DINING RESTAURANT • LIVE MARKET LEDGER",
+      3: "LEVEL 3: LUXURY HOTEL & RESORT • LIVE MARKET LEDGER"
+    };
+
+    // --- WEB AUDIO ENGINE: WII-STYLE CALM LOUNGE + CONTINUOUS LOUD EMERGENCY SIREN ---
+    let audioCtx = null;
+    let musicPlaying = false;
+    let musicMode = 'calm';
+    let musicLoopTimer = null;
+    let stepIdx = 0;
+
+    // Continuous Siren Nodes
+    let sirenOsc1 = null;
+    let sirenOsc2 = null;
+    let sirenGain = null;
+    let sirenSweepTimer = null;
+
+    const WII_NOTES = [329.63, 0, 440.00, 523.25, 0, 440.00, 329.63, 261.63, 293.66, 329.63, 0, 293.66, 261.63, 0, 196.00, 0];
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleAudio() {
+      ensureAudioCtx();
+      musicPlaying = !musicPlaying;
+      const btn = document.getElementById('music-btn');
+
+      if (musicPlaying) {
+        if (musicMode === 'emergency') {
+          btn.innerText = "🚨 SIREN ACTIVE";
+          startContinuousSiren();
+        } else {
+          btn.innerText = "🔊 Audio: ON";
+          startCalmMusic();
+        }
+      } else {
+        btn.innerText = "🔇 Audio: OFF";
+        stopAllAudio();
+      }
+    }
+
+    function stopAllAudio() {
+      clearInterval(musicLoopTimer);
+      stopContinuousSiren();
+    }
+
+    function startCalmMusic() {
+      stopContinuousSiren();
+      clearInterval(musicLoopTimer);
+      stepIdx = 0;
+
+      musicLoopTimer = setInterval(() => {
+        if (!musicPlaying || musicMode !== 'calm') return;
+        const freq = WII_NOTES[stepIdx % WII_NOTES.length];
+        if (freq > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.18);
+        }
+        stepIdx++;
+      }, 240);
+    }
+
+    // LOUD CONTINUOUS DUAL-TONE EMERGENCY SIREN (Loops uninterrupted until emergency ends)
+    function startContinuousSiren() {
+      clearInterval(musicLoopTimer);
+      stopContinuousSiren();
+      if (!musicPlaying) return;
+      ensureAudioCtx();
+
+      sirenOsc1 = audioCtx.createOscillator();
+      sirenOsc2 = audioCtx.createOscillator();
+      sirenGain = audioCtx.createGain();
+
+      sirenOsc1.type = 'sawtooth';
+      sirenOsc2.type = 'triangle';
+
+      // High-intensity volume
+      sirenGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+
+      sirenOsc1.connect(sirenGain);
+      sirenOsc2.connect(sirenGain);
+      sirenGain.connect(audioCtx.destination);
+
+      sirenOsc1.start();
+      sirenOsc2.start();
+
+      // Continuous wailing pitch sweep (550Hz <-> 1250Hz)
+      let rising = true;
+      const sweep = () => {
+        if (!sirenOsc1 || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (rising) {
+          sirenOsc1.frequency.linearRampToValueAtTime(1250, now + 0.65);
+          sirenOsc2.frequency.linearRampToValueAtTime(1258, now + 0.65);
+        } else {
+          sirenOsc1.frequency.linearRampToValueAtTime(550, now + 0.65);
+          sirenOsc2.frequency.linearRampToValueAtTime(556, now + 0.65);
+        }
+        rising = !rising;
+      };
+
+      sirenOsc1.frequency.setValueAtTime(550, audioCtx.currentTime);
+      sirenOsc2.frequency.setValueAtTime(556, audioCtx.currentTime);
+      sweep();
+      sirenSweepTimer = setInterval(sweep, 650);
+    }
+
+    function stopContinuousSiren() {
+      clearInterval(sirenSweepTimer);
+      if (sirenOsc1) { try { sirenOsc1.stop(); sirenOsc1.disconnect(); } catch(e){} sirenOsc1 = null; }
+      if (sirenOsc2) { try { sirenOsc2.stop(); sirenOsc2.disconnect(); } catch(e){} sirenOsc2 = null; }
+      if (sirenGain) { try { sirenGain.disconnect(); } catch(e){} sirenGain = null; }
+    }
+
+    socket.on('macro_emergency_start', () => {
+      musicMode = 'emergency';
+      if (musicPlaying) {
+        document.getElementById('music-btn').innerText = "🚨 SIREN ACTIVE";
+        startContinuousSiren();
+      }
+    });
+
+    socket.on('macro_emergency_end', () => {
+      musicMode = 'calm';
+      stopContinuousSiren();
+      if (musicPlaying) {
+        document.getElementById('music-btn').innerText = "🔊 Audio: ON";
+        startCalmMusic();
+      }
+    });
 
     function getGoodwillBonus(rating) {
       if (rating >= 4.5) return 2000000;
@@ -146,7 +389,7 @@
     }
 
     socket.on('state_update', (state) => {
-      document.getElementById('level-subtitle').innerText = `${levelNames[state.currentLevel]} • LIVE MONITOR`;
+      document.getElementById('level-subtitle').innerText = levelNames[state.currentLevel];
       const activeNames = new Set(Object.keys(state.teams));
 
       for (const [name, card] of cardsMap.entries()) {
@@ -165,8 +408,8 @@
       teamsList.sort((a, b) => b.totalScore - a.totalScore);
 
       teamsList.forEach((team, index) => {
-        const topPos = index * 86;
-        const bonusBadge = state.finalRevealed ? ` <span style="color:#38bdf8; font-size:0.9rem;">(+$${(team.bonus/1000000).toFixed(1)}M Goodwill)</span>` : '';
+        const topPos = index * 90;
+        const bonusBadge = state.finalRevealed ? ` <span style="color:#990F3D; font-size:0.85rem;">(+$${(team.bonus/1000000).toFixed(1)}M Goodwill)</span>` : '';
         let card = cardsMap.get(team.persistentName);
 
         if (!card) {
@@ -176,11 +419,11 @@
             <div class="rank-badge">#${index + 1}</div>
             <div class="team-info">
               <div class="team-name">${team.persistentName}</div>
-              <div class="venue-name">Venue: ${team.venueName} • Progress: CEO (Q${team.ceoProgress + 1}) | MGR (Q${team.managerProgress + 1})</div>
+              <div class="venue-name">VENTURE: ${team.venueName.toUpperCase()} • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}</div>
             </div>
             <div class="stat-box">
               <div class="net-worth">$${team.totalScore.toLocaleString()}${bonusBadge}</div>
-              <div class="rating-stars">⭐ ${team.currentRating.toFixed(1)} / 5.0</div>
+              <div class="rating-stars">★ ${team.currentRating.toFixed(1)} / 5.0 GOODWILL</div>
             </div>
           `;
           container.appendChild(card);
@@ -188,9 +431,9 @@
         } else {
           card.className = `team-card rank-${index + 1}`;
           card.querySelector('.rank-badge').innerText = `#${index + 1}`;
-          card.querySelector('.venue-name').innerText = `Venue: ${team.venueName} • Progress: CEO (Q${team.ceoProgress + 1}) | MGR (Q${team.managerProgress + 1})`;
+          card.querySelector('.venue-name').innerText = `VENTURE: ${team.venueName.toUpperCase()} • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}`;
           card.querySelector('.net-worth').innerHTML = `$${team.totalScore.toLocaleString()}${bonusBadge}`;
-          card.querySelector('.rating-stars').innerText = `⭐ ${team.currentRating.toFixed(1)} / 5.0`;
+          card.querySelector('.rating-stars').innerText = `★ ${team.currentRating.toFixed(1)} / 5.0 GOODWILL`;
         }
 
         card.style.transform = `translateY(${topPos}px)`;
@@ -198,14 +441,14 @@
     });
 
     socket.on('host_news_ticker', (msg) => {
-      document.getElementById('ticker-text').innerText = `📰 ${msg}`;
+      document.getElementById('ticker-text').innerHTML = `<span class="ticker-tag">FT BREAKING</span> ${msg}`;
     });
 
     function setLevel(lvl) { socket.emit('set_level', lvl); }
     function triggerEmergency() { socket.emit('manual_trigger_emergency'); }
     function toggleFinale() { socket.emit('toggle_final_reveal'); }
     function resetGame() {
-      if (confirm("Clear all teams and reset the tournament board?")) {
+      if (confirm("Clear all teams and reset the tournament ledger?")) {
         socket.emit('reset_game');
       }
     }
