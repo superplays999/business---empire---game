@@ -3,95 +3,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Executive Terminal</title>
+  <title>The Business Empire — Executive Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --accent: #2563eb;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
+      /* Financial Times Warm Salmon Paper + Sim Companies Corporate Slate */
+      --ft-paper: #FFF1E5;
+      --ft-paper-tint: #F3DEC9;
+      --ft-ink: #1A1817;
+      --ft-muted: #59524C;
+      --ft-claret: #990F3D;
+      --ft-teal: #0D7680;
+      --sim-slate: #262A33;
+      --sim-border: #D6C3B2;
+      --sim-amber: #B45309;
+      --sim-red: #B91C1C;
     }
 
     body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 15px;
+      background-color: var(--ft-paper);
+      color: var(--ft-ink);
+      font-family: 'Inter', -apple-system, sans-serif;
+      padding: 16px;
       margin: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
+      background-image: radial-gradient(#E5D0BE 1px, transparent 1px);
+      background-size: 18px 18px;
     }
 
     .container { width: 100%; max-width: 480px; }
 
+    .masthead-mini {
+      border-top: 3px solid var(--ft-ink);
+      border-bottom: 1.5px solid var(--ft-ink);
+      padding: 8px 0;
+      margin-bottom: 14px;
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: var(--ft-paper);
+    }
+
     .card {
-      background: var(--card-bg);
+      background: #FFFFFF;
       padding: 20px;
-      border-radius: 16px;
-      margin-bottom: 15px;
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-      animation: fadeIn 0.3s ease-out;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--sim-border);
+      box-shadow: 0 4px 12px rgba(26, 24, 23, 0.07);
+      animation: fadeIn 0.25s ease-out;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    h2, h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      margin-top: 0;
+      color: var(--ft-ink);
+    }
+
     .concept-tag {
-      font-size: 0.85rem;
-      color: #38bdf8;
-      font-weight: bold;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--ft-teal);
+      font-weight: 700;
       display: block;
       margin-top: 6px;
       margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .cameo-badge {
+      display: inline-block;
+      background: var(--ft-claret);
+      color: #FFFFFF;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
     }
 
     input, select {
       width: 100%;
       padding: 12px;
       margin-bottom: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: white;
+      border-radius: 4px;
+      border: 1.5px solid var(--sim-border);
+      background: #FFFDFB;
+      color: var(--ft-ink);
       box-sizing: border-box;
-      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--ft-teal);
     }
 
     .btn {
       width: 100%;
-      padding: 16px;
-      margin: 8px 0;
-      border: none;
-      border-radius: 12px;
-      font-weight: bold;
-      font-size: 1rem;
+      padding: 15px 16px;
+      margin: 7px 0;
+      border: 1.5px solid transparent;
+      border-radius: 5px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
       cursor: pointer;
-      transition: transform 0.08s ease, background-color 0.2s ease;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      box-shadow: 0 2px 6px rgba(26, 24, 23, 0.12);
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      text-align: left;
+      line-height: 1.35;
     }
 
-    .btn:active { transform: scale(0.96); }
-    .btn-action { background: var(--accent); color: white; }
-    .btn-hint { background: #d97706; color: white; }
-    .btn-skip { background: #dc2626; color: white; }
+    .btn:active { transform: scale(0.97); }
+    .btn-center { text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Sim Companies Slate-Teal Action Buttons */
+    .btn-action {
+      background: var(--sim-slate);
+      color: #FFFFFF;
+      border-color: var(--ft-ink);
+    }
+    .btn-action:hover { background: var(--ft-teal); }
+
+    .btn-hint {
+      background: var(--ft-paper-tint);
+      color: var(--ft-ink);
+      border-color: var(--sim-amber);
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .btn-skip {
+      background: var(--sim-red);
+      color: #FFFFFF;
+      border-color: #7F1D1D;
+      text-align: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+    }
 
     .timer-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
-      border-left: 6px solid #38bdf8;
+      padding: 12px 18px;
+      border-left: 6px solid var(--ft-teal);
+      background: #FFFFFF;
     }
 
-    .timer-display { font-size: 1.5rem; font-weight: bold; font-family: monospace; }
+    .timer-display {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
 
     /* Sudden Macro Emergency Overlay Modal */
     #emergency-overlay {
@@ -105,77 +189,84 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      animation: pulseBg 1s infinite alternate;
+      animation: pulseBg 0.7s infinite alternate;
     }
 
     @keyframes pulseBg {
       from { background: rgba(127, 29, 29, 0.96); }
-      to { background: rgba(153, 27, 27, 0.98); }
+      to { background: rgba(185, 28, 28, 0.98); }
     }
 
     .emergency-box {
-      background: #0f172a;
-      border: 3px solid #ef4444;
-      border-radius: 18px;
+      background: var(--ft-paper);
+      color: var(--ft-ink);
+      border: 4px solid var(--ft-ink);
+      border-radius: 8px;
       padding: 22px;
       width: 100%;
       max-width: 460px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
     }
   </style>
 </head>
 <body>
 
-  <!-- Sudden Macro Emergency Modal (Interrupts current decision without incrementing Q#) -->
+  <!-- Sudden Macro Emergency Modal -->
   <div id="emergency-overlay">
     <div class="emergency-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="background:#dc2626; padding:4px 10px; border-radius:6px; font-weight:bold; font-size:0.8rem;">UNSCHEDULED INTERRUPT</span>
-        <span id="emerg-timer" style="font-size:1.6rem; font-weight:bold; color:#ef4444; font-family:monospace;">00:15</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--ft-ink); padding-bottom:8px; margin-bottom:10px;">
+        <span style="background:#B91C1C; color:#FFF; padding:4px 10px; border-radius:3px; font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:0.78rem;">🚨 DISTRICT CRISIS</span>
+        <span id="emerg-timer" style="font-size:1.6rem; font-weight:700; color:#B91C1C; font-family:'IBM Plex Mono', monospace;">00:15</span>
       </div>
-      <h2 id="emerg-title" style="color:#fca5a5; margin:8px 0;">🚨 EMERGENCY</h2>
+      <h2 id="emerg-title" style="color:#990F3D; margin:8px 0; font-size:1.4rem;">🚨 EMERGENCY</h2>
       <span id="emerg-concept" class="concept-tag"></span>
-      <p id="emerg-desc" style="color:#e2e8f0; line-height:1.5; margin-bottom:16px;"></p>
+      <p id="emerg-desc" style="color:#1A1817; line-height:1.5; margin-bottom:16px; font-weight:500;"></p>
       <div id="emerg-options"></div>
-      <div id="emerg-wait-msg" style="display:none; text-align:center; color:#facc15; font-weight:bold; padding:12px;">
-        ⏳ Response locked! Waiting for district resolution...
+      <div id="emerg-wait-msg" style="display:none; text-align:center; color:#990F3D; font-family:'IBM Plex Mono', monospace; font-weight:700; padding:12px;">
+        ⏳ DIRECTIVE LOCKED. AWAITING DISTRICT RESOLUTION...
       </div>
     </div>
   </div>
 
   <div class="container">
+    <div class="masthead-mini">The Business Empire</div>
+
     <!-- Onboarding Form -->
     <div id="setup-screen" class="card">
-      <h2>🏢 Executive Terminal</h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">Register your team to connect to the live session.</p>
+      <h2>Executive Desk Registration</h2>
+      <p style="color: var(--ft-muted); font-size: 0.9rem; line-height:1.45;">Enter your corporate credentials to connect your terminal to the live trading floor.</p>
       
-      <input type="text" id="persistentName" placeholder="Persistent Team Name (e.g. Apex Corp)">
-      <input type="text" id="venueName" placeholder="Level Venue Name (e.g. Quick Stop)">
+      <input type="text" id="persistentName" placeholder="Company Name (e.g. Apex Corp)">
+      <input type="text" id="venueName" placeholder="Venture Name (e.g. Quick Stop)">
       <select id="role">
-        <option value="CEO">CEO (Macro Strategy)</option>
-        <option value="MANAGER">Manager (Micro Operations)</option>
+        <option value="CEO">CEO — Macro Strategy & Capital</option>
+        <option value="MANAGER">Manager — Micro Operations & Floor</option>
       </select>
-      <button class="btn btn-action" onclick="register()">CONNECT TERMINAL</button>
+      <button class="btn btn-action btn-center" onclick="register()">Connect Executive Terminal</button>
     </div>
 
     <!-- Active Decision Terminal -->
     <div id="game-screen" style="display: none;">
       <div class="card timer-card">
-        <span id="team-header" style="font-weight: bold; color: var(--text-muted); font-size: 0.85rem;">DECISION TIMER</span>
-        <span id="countdown" class="timer-display" style="color: #38bdf8;">00:30</span>
+        <div>
+          <span id="team-header" style="font-family:'IBM Plex Mono', monospace; font-weight: 700; color: var(--ft-muted); font-size: 0.82rem; display:block;">DECISION TIMER</span>
+          <button onclick="toggleBgm()" id="bgm-toggle" style="background:var(--ft-paper-tint); border:1px solid var(--sim-border); color:var(--ft-ink); border-radius:4px; padding:3px 8px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:700; margin-top:4px; cursor:pointer;">🔊 BGM: ON</button>
+        </div>
+        <span id="countdown" class="timer-display" style="color: var(--ft-teal);">00:30</span>
       </div>
 
       <div class="card">
-        <h3 id="question-title">Loading Decision...</h3>
+        <div id="cameo-tag-wrap"></div>
+        <h3 id="question-title" style="margin-bottom:4px; font-size:1.3rem;">Loading Briefing...</h3>
         <span id="concept-tag" class="concept-tag"></span>
-        <p id="question-desc" style="color: var(--text-muted); line-height: 1.5;"></p>
+        <p id="question-desc" style="color: var(--ft-ink); line-height: 1.55; font-size:0.96rem;"></p>
       </div>
 
       <div id="options-container"></div>
 
       <div class="card">
-        <button class="btn btn-hint" onclick="useHint()">🔓 UNLOCK HINT (-$50,000 Cash)</button>
-        <button class="btn btn-skip" onclick="useSkip()">⏭️ SKIP QUESTION (-$300,000 Penalty)</button>
+        <button class="btn btn-hint" onclick="useHint()">🔓 UNLOCK ANALYST HINT (-$50,000 CASH)</button>
+        <button class="btn btn-skip" onclick="useSkip()">⏭️ FORFEIT DECISION (-$300,000 PENALTY)</button>
       </div>
     </div>
   </div>
@@ -191,53 +282,177 @@
     let emergInterval = null;
     let hintUsedThisQuestion = false;
 
+    // --- WEB AUDIO ENGINE: WII-STYLE CALM LOUNGE + CONTINUOUS LOUD SIREN ---
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let bgmEnabled = true;
+    let bgmMode = 'calm';
+    let bgmTimer = null;
+    let bgmStep = 0;
 
-    function playSound(freq, duration) {
+    // Continuous Siren Nodes
+    let sirenOsc1 = null;
+    let sirenOsc2 = null;
+    let sirenGain = null;
+    let sirenSweepTimer = null;
+
+    const WII_NOTES = [329.63, 0, 440.00, 523.25, 0, 440.00, 329.63, 261.63, 293.66, 329.63, 0, 293.66, 261.63, 0, 196.00, 0];
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      document.getElementById('bgm-toggle').innerText = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+      if (bgmEnabled) {
+        if (bgmMode === 'emergency') startContinuousSiren();
+        else startBgm();
+      } else {
+        clearInterval(bgmTimer);
+        stopContinuousSiren();
+      }
+    }
+
+    function startBgm() {
+      stopContinuousSiren();
+      clearInterval(bgmTimer);
+      bgmStep = 0;
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled || bgmMode !== 'calm') return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const f = WII_NOTES[bgmStep % WII_NOTES.length];
+        if (f > 0) playSynthTone(f, 0.18, 'triangle', 0.05);
+        bgmStep++;
+      }, 250);
+    }
+
+    // LOUD CONTINUOUS SIREN UNTIL EMERGENCY ENDS
+    function startContinuousSiren() {
+      clearInterval(bgmTimer);
+      stopContinuousSiren();
+      if (!bgmEnabled) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      sirenOsc1 = audioCtx.createOscillator();
+      sirenOsc2 = audioCtx.createOscillator();
+      sirenGain = audioCtx.createGain();
+
+      sirenOsc1.type = 'sawtooth';
+      sirenOsc2.type = 'triangle';
+      sirenGain.gain.setValueAtTime(0.26, audioCtx.currentTime);
+
+      sirenOsc1.connect(sirenGain);
+      sirenOsc2.connect(sirenGain);
+      sirenGain.connect(audioCtx.destination);
+
+      sirenOsc1.start();
+      sirenOsc2.start();
+
+      let rising = true;
+      const sweep = () => {
+        if (!sirenOsc1) return;
+        const now = audioCtx.currentTime;
+        if (rising) {
+          sirenOsc1.frequency.linearRampToValueAtTime(1250, now + 0.65);
+          sirenOsc2.frequency.linearRampToValueAtTime(1258, now + 0.65);
+        } else {
+          sirenOsc1.frequency.linearRampToValueAtTime(550, now + 0.65);
+          sirenOsc2.frequency.linearRampToValueAtTime(556, now + 0.65);
+        }
+        rising = !rising;
+      };
+
+      sirenOsc1.frequency.setValueAtTime(550, audioCtx.currentTime);
+      sirenOsc2.frequency.setValueAtTime(556, audioCtx.currentTime);
+      sweep();
+      sirenSweepTimer = setInterval(sweep, 650);
+    }
+
+    function stopContinuousSiren() {
+      clearInterval(sirenSweepTimer);
+      if (sirenOsc1) { try { sirenOsc1.stop(); sirenOsc1.disconnect(); } catch(e){} sirenOsc1 = null; }
+      if (sirenOsc2) { try { sirenOsc2.stop(); sirenOsc2.disconnect(); } catch(e){} sirenOsc2 = null; }
+      if (sirenGain) { try { sirenGain.disconnect(); } catch(e){} sirenGain = null; }
+    }
+
+    function playSynthTone(freq, duration, type = 'sine', vol = 0.15) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
+      osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // Separate Role-Specific Questions per Level (Emergencies are NOT in this array—they interrupt dynamically!)
+    // FULL RATIO QUESTION BANK
     const QUESTION_BANK = {
       1: {
         CEO: [
           { type: 'normal', time: 30, title: "Q1 (CEO): School District Juice Bulk Deal", concept: "[Price Elasticity of Demand (|Ed| > 1)]", desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.", options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"] },
           { type: 'numerical', time: 60, title: "Q2 (CEO): High-Interest Debt Restructuring", concept: "[Financial Leverage & Cost of Capital]", desc: "You hold $500,000 cash reserves and $400,000 in 18% short-term credit debt. Optimize net capital.", options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year bond", "Hold cash for liquidity buffer"] },
-          { type: 'cameo', time: 45, title: "Q3 (CEO): The Late-Night Traveler", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "11:58 PM: A stranded traveler begs in emotional Hindi for urgent supplies before his train departs.", options: ["Open shutters to assist him", "Keep doors locked and enforce closing policy"] }
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: SHAZAM! (2019)", time: 45, title: "Q3 (CEO): The Lightning-Bolt Hoodie Kid", concept: "[Viral Marketing vs. Property Liability]", desc: "A muscular adult in a bright red suit with a glowing yellow lightning bolt on his chest bursts in yelling 'SHAZAM!' and wants to film himself shooting sparks at your soda coolers for social media.", options: ["Sponsor his superhero livestream & cover cooler damage", "Kick him out immediately before he fries the grid"] },
+          { type: 'normal', time: 30, title: "Q4 (CEO): 24-Hour Franchise Expansion", concept: "[Marginal Revenue vs. Marginal Cost]", desc: "Overnight foot traffic is low, but keeping lights and staff on 24/7 builds neighborhood brand dominance.", options: ["Keep selective weekend late-night hours", "Go 24/7 immediately across all days", "Close at 9 PM sharp every night", "Automate night shift with self-checkout kiosks"] },
+          { type: 'numerical', time: 60, title: "Q5 (CEO): Commercial Freezer CapEx ROI", concept: "[Payback Period & Net Present Value]", desc: "A new walk-in freezer costs $600,000 upfront and cuts monthly ice-cream spoilage by $25,000/month.", options: ["Approve $600K CapEx purchase", "Lease freezer at $32,000/month", "Buy uninsulated budget chests", "Postpone upgrade indefinitely"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: DILWALE DULHANIA LE JAYENGE (DDLJ)", time: 45, title: "Q6 (CEO): 'Bade Bade Deshon Mein...'", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "It's 11:59 PM. A charismatic guy in a leather jacket carrying a mandolin knocks on your locked glass door, whispering 'Palat... Palat...' and begging in Hindi for supplies for his European train trip.", options: ["Unlock shutters & hand him supplies with a smile", "Point to the CLOSED sign & refuse entry"] },
+          { type: 'normal', time: 30, title: "Q7 (CEO): Wholesale Snack Exclusivity", concept: "[Supplier Bargaining Power]", desc: "A global chip conglomerate offers a 15% wholesale rebate if you remove all local artisanal snacks.", options: ["Negotiate a co-op slotting fee while keeping local brands", "Sign full exclusivity & drop local snacks", "Reject rebate & raise retail prices 20%", "Switch 100% to unbranded bulk bags"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Peak Hour Checkout Bottleneck", concept: "[Queuing Theory & Opportunity Cost]", desc: "Friday evening rush has created a 12-person queue at the single register.", options: ["Jump on register #2 immediately", "Offer free candy to waiting shoppers", "Leave queue as-is to finish stocking", "Close store doors temporarily"] },
-          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "[Perishable Inventory Markdown]", desc: "40 gallons of milk expire tomorrow morning.", options: ["Run a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Donate to local shelter immediately", "Hide behind fresher cartons"] },
-          { type: 'cameo', time: 45, title: "Q3 (MGR): The Late-Night Traveler", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "11:58 PM: A stranded traveler begs in emotional Hindi for urgent supplies before his train departs.", options: ["Open shutters to assist him", "Keep doors locked and enforce closing policy"] }
+          { type: 'normal', time: 30, title: "Q1 (MGR): Friday Rush Checkout Bottleneck", concept: "[Queuing Theory & Opportunity Cost]", desc: "A 12-person queue forms at register #1 while customers start putting down baskets and walking out.", options: ["Jump onto register #2 immediately", "Hand out free mints to waiting customers", "Ignore queue to finish restocking", "Lock front doors for 10 minutes"] },
+          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "[Perishable Inventory Markdown]", desc: "45 gallons of organic milk expire tomorrow morning.", options: ["Launch a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Hide them behind fresher cartons", "Throw them out at noon"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: SHAZAM! (2019)", time: 45, title: "Q3 (MGR): 'I'm a Superhero, Dude!'", concept: "[Shrinkage Control vs. Viral Publicity]", desc: "A guy in a red spandex suit and white cape is testing his 'super-speed' in Aisle 3 and accidentally knocks over a pyramid of energy drinks while yelling 'Just charging my phone!'", options: ["Turn it into a store promo photo-op & comp the cans", "Demand he pay retail price on the spot"] },
+          { type: 'normal', time: 30, title: "Q4 (MGR): Slushie Machine Breakdown", concept: "[Loss-Leader Traffic Drivers]", desc: "Your popular slushie machine breaks down on a 95°F (35°C) summer afternoon.", options: ["Pay $1,500 for same-day emergency repair", "Wait 5 days for standard warranty tech", "Put an 'Out of Order' sign & do nothing", "Sell melted syrup in cups"] },
+          { type: 'normal', time: 30, title: "Q5 (MGR): Shelf Placement Strategy", concept: "[Impulse Buying & Product Placement]", desc: "Where should high-margin miniature chocolates and lip balms be positioned?", options: ["Eye-level right beside the checkout POS", "Bottom shelf in the back corner", "Inside the locked storage room", "Next to cleaning bleach"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: DILWALE DULHANIA LE JAYENGE (DDLJ)", time: 45, title: "Q6 (MGR): Raj's Midnight Beer Run", concept: "[Strict Compliance vs. Customer Empathy]", desc: "A charming traveler in a brown leather jacket taps on the shutter after closing, saying 'Senorita, bade bade deshon mein aisi choti choti baatein hoti rehti hain'—asking for two cold drinks.", options: ["Re-open the register & serve him warmly", "Enforce strict closing policy & turn him away"] },
+          { type: 'normal', time: 30, title: "Q7 (MGR): Shoplifting Deterrence", concept: "[Shrinkage vs. Customer Experience]", desc: "Inventory audits show a 4% spike in missing cosmetics.", options: ["Install convex mirrors & greet every entrant warmly", "Search every customer's bag at the exit", "Remove all cosmetics from the store", "Ignore shrinkage completely"] },
+          { type: 'numerical', time: 60, title: "Q8 (MGR): Weekend Shift Scheduling", concept: "[Labor Cost Optimization]", desc: "Saturday sales peak between 4 PM–9 PM. Optimize your 4 part-time cashiers.", options: ["Stagger 3 cashiers during 4–9 PM peak & 1 in morning", "Schedule 2 cashiers flat all day", "Run 1 cashier all day to save wages", "Put all 4 cashiers on the 7 AM morning shift"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Local Bakery Partnership", concept: "[Cross-Merchandising Synergy]", desc: "A neighborhood bakery wants to place fresh croissants next to your self-serve coffee station.", options: ["Run a $3 Coffee + Croissant morning bundle", "Charge them high rent with no promotion", "Refuse to protect packaged donuts", "Give away croissants for free all month"] },
+          { type: 'normal', time: 30, title: "Q10 (MGR): Power Flicker Spoilage Check", concept: "[Food Safety & Brand Trust]", desc: "A brief grid dip warmed the deli sandwich cooler to 48°F (9°C) for 2 hours.", options: ["Discard questionable deli items & restock fresh", "Keep selling them at full price", "Discount them 20% with no warning", "Turn freezer to max to re-freeze"] }
         ]
       },
       2: {
         CEO: [
-          { type: 'normal', time: 30, title: "Q1 (CEO): Wine Cellar Exclusive Contract", concept: "[Supplier Exclusivity & Margin]", desc: "A vineyard offers 25% off premium wines if you remove all rival labels.", options: ["Sign exclusive vineyard contract", "Keep multi-vendor wine list", "Negotiate a 6-month trial", "Raise wine menu prices by 30%"] },
-          { type: 'numerical', time: 60, title: "Q2 (CEO): Kitchen CapEx Automation", concept: "[Net Present Value & ROI]", desc: "Smart ovens cost $1.2M upfront and save $45,000/month in labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55k/month", "Postpone upgrade to next quarter", "Buy uncertified used ovens"] }
+          { type: 'normal', time: 30, title: "Q1 (CEO): Signature Cuisine & Menu Positioning", concept: "[Product Differentiation & Menu Engineering]", desc: "Establish your restaurant's core culinary identity for the upscale dining district.", options: ["Curate a focused 3-dish artisanal signature menu", "Offer a massive 90-item multi-cuisine menu", "Copy the rival diner's menu at 5% lower prices", "Serve frozen pre-packaged entrees"] },
+          { type: 'numerical', time: 60, title: "Q2 (CEO): Smart Kitchen CapEx Automation", concept: "[Net Present Value & ROI]", desc: "Combi-ovens cost $1,200,000 upfront and save $45,000/month in kitchen labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55,000/month", "Postpone upgrade indefinitely", "Buy uncertified second-hand ovens"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: RATATOUILLE (2007)", time: 45, title: "Q3 (CEO): Anton Ego Arrives!", concept: "[Brand Prestige & Culinary Risk]", desc: "Gaunt, terrifying food critic Anton Ego walks in, narrows his eyes, and declares: 'I don't like food, I LOVE it. If I don't love it, I don't SWALLOW. Surprise me.'", options: ["Serve humble peasant-style Ratatouille with supreme confidence", "Serve your most expensive gold-leaf caviar steak"] },
+          { type: 'normal', time: 30, title: "Q4 (CEO): Vineyard Exclusivity Contract", concept: "[Supplier Bargaining Power]", desc: "A Napa vineyard offers 25% off wines if you remove every rival bottle from your cellar.", options: ["Negotiate tiered rebates while keeping flagship rivals", "Sign 100% exclusivity immediately", "Drop wine service altogether", "Double wine markups across the board"] },
+          { type: 'cameo', cameoRef: "📺 TV CAMEO: HELL'S KITCHEN — GORDON RAMSAY", time: 45, title: "Q5 (CEO): 'WHERE IS THE LAMB SAUCE?!'", concept: "[Operational Accountability & PR]", desc: "Chef Gordon Ramsay storms into your dining room during prime time, slams a pan, and roars: 'This risotto is so undercooked it's still swimming! Shut it down or fix it!'", options: ["Own the mistake publicly & let Ramsay overhaul the pass", "Argue back that customers love al-dente mush"] },
+          { type: 'normal', time: 30, title: "Q6 (CEO): Delivery App Commission Squeeze", concept: "[Channel Margin Dilution]", desc: "Third-party delivery apps demand a 30% cut per fine-dining order.", options: ["Build direct VIP takeaway portal & restrict app menu", "Put entire low-margin menu on apps at 30% loss", "Raise dine-in prices 30% to subsidize apps", "Ban all takeout packaging"] },
+          { type: 'cameo', cameoRef: "📺 TV CAMEO: THE BEAR (FX SERIES)", time: 45, title: "Q7 (CEO): 'CORNER! BEHIND! HANDS!'", concept: "[High-Performance Culture vs. Burnout]", desc: "Your newly hired Michelin-trained head chef institutes obsessive 'Yes, Chef!' brigade discipline, pushing food quality to perfection while staff stress skyrockets.", options: ["Pair brigade standards with profit-sharing & mental breaks", "Push 16-hour shifts with zero extra pay"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Saturday Night Overbooking", concept: "[Service Recovery & Capacity Management]", desc: "Three VIP tables were double-booked at 8:30 PM.", options: ["Offer complimentary lounge appetizers & champagne", "Turn away walk-ins and squeeze tables", "Cancel the latest reservation", "Offer 10% off next visit"] },
-          { type: 'cameo', time: 45, title: "Q2 (MGR): The Little Chef Inspection", concept: "[Quality Assurance & Brand Prestige]", desc: "A meticulous culinary critic requests your signature dish off-menu.", options: ["Have head chef craft bespoke tasting", "Decline off-menu requests strictly"] }
+          { type: 'normal', time: 30, title: "Q1 (MGR): Saturday Night VIP Overbooking", concept: "[Service Recovery & Capacity Management]", desc: "Three prime 8:30 PM tables were double-booked.", options: ["Host guests in lounge with complimentary champagne & amuse-bouche", "Tell guests to wait outside on the sidewalk", "Cancel the latest reservation by text", "Squeeze extra chairs into fire exits"] },
+          { type: 'numerical', time: 60, title: "Q2 (MGR): Table Turnover Optimization", concept: "[RevPASH — Revenue Per Available Seat Hour]", desc: "Average dinner duration is 2.5 hours, leaving 40 walk-ins unseated.", options: ["Streamline dessert/check drop to hit 95-minute turns", "Rush guests by clearing half-full plates", "Eliminate reservations completely", "Close the bar area"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: RATATOUILLE (2007)", time: 45, title: "Q3 (MGR): The Little Chef in the Kitchen", concept: "[Unconventional Talent vs. Health Code]", desc: "You catch your clumsy young line cook taking cooking instructions from a remarkably clean, tiny rodent hidden under his toque—and the dish tastes miraculous.", options: ["Keep the secret & let the duo plate for Anton Ego", "Panic and chase them through the dining room with a broom"] },
+          { type: 'normal', time: 30, title: "Q4 (MGR): Sommelier Pairing Training", concept: "[Upselling & Average Check Size]", desc: "Servers rarely recommend high-margin wine pairings.", options: ["Run pre-shift tastings & offer server pairing incentives", "Force a mandatory 2-drink minimum on every table", "Print a 40-page unindexed wine binder", "Discount all wines by 50%"] },
+          { type: 'cameo', cameoRef: "📺 TV CAMEO: HELL'S KITCHEN — GORDON RAMSAY", time: 45, title: "Q5 (MGR): 'IT'S RAW!!'", concept: "[Quality Gatekeeping at the Pass]", desc: "Gordon Ramsay is inspecting plates at the kitchen pass and screams 'You're going to kill someone!' over a slightly under-rested filet.", options: ["Refire the table immediately & comp their wine", "Send the plate out anyway to keep ticket times low"] },
+          { type: 'normal', time: 30, title: "Q6 (MGR): Food Waste & Prep Forecasting", concept: "[Prime Cost Control (COGS + Labor)]", desc: "Wagyu beef trimmings and truffle sauces are being discarded every Sunday.", options: ["Create a high-margin Sunday Chef's Tasting Special", "Over-order 20% extra to never run out", "Freeze cooked steaks for Tuesday", "Cut portion sizes in half silently"] },
+          { type: 'cameo', cameoRef: "📺 TV CAMEO: THE BEAR (FX SERIES)", time: 45, title: "Q7 (MGR): Online Pre-Order Ticket Printer Jam", concept: "[Crisis Composure Under Pressure]", desc: "Someone left the new online to-go system unrestricted—300 orders print out in 60 seconds right as doors open!", options: ["Pause online portal immediately & triage tickets calmly", "Try to cook all 300 orders while screaming at the line"] },
+          { type: 'normal', time: 30, title: "Q8 (MGR): Influencer Free-Meal Demand", concept: "[Earned Media ROI vs. Brand Integrity]", desc: "A lifestyle blogger with 500K followers demands a free $400 dinner for 4 in exchange for one Story.", options: ["Offer a hosted Chef's Table tasting with tracked promo code", "Comp unlimited top-shelf liquor for their whole group", "Publicly insult them on your restaurant's Instagram", "Ignore all digital marketing"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Dishwashing Machine Leak", concept: "[Sanitation & Service Continuity]", desc: "The commercial sanitizer leaks water onto the kitchen floor mid-service.", options: ["Deploy non-slip mats, call emergency tech & use backup 3-sink bay", "Shut down the entire restaurant immediately", "Let servers walk through puddles", "Stop washing glassware"] }
         ]
       },
       3: {
         CEO: [
-          { type: 'numerical', time: 60, title: "Q1 (CEO): Dynamic Conference Room Pricing", concept: "[Yield Management & RevPAR]", desc: "A tech summit wants to book 80% of your rooms at a 22% corporate discount.", options: ["Lock in guaranteed corporate block", "Hold rooms for full-rate leisure guests", "Offer 10% discount + free gala hall", "Require non-refundable 50% deposit"] },
-          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad Licensing", concept: "[Ancillary Revenue & Regulatory Risk]", desc: "Fast-track VIP helipad permits for high-net-worth arrivals.", options: ["Complete full aviation compliance first", "Operate soft-launches before final permit", "Partner with nearby private airfield", "Cancel helipad project"] }
+          { type: 'numerical', time: 60, title: "Q1 (CEO): Tech Summit Room Block Pricing", concept: "[Yield Management & RevPAR]", desc: "A global tech conference wants 80% of your 200 rooms for 3 nights at a 22% discount.", options: ["Lock in guaranteed block with F&B banquet minimum", "Reject block & gamble on full-rate last-minute tourists", "Give 40% discount with zero deposit", "Overbook 120% of rooms"] },
+          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad & VIP Arrivals", concept: "[Ancillary Luxury Revenue & Compliance]", desc: "Ultra-high-net-worth guests want direct helicopter transfers to your resort roof.", options: ["Secure full aviation & noise permits before launch", "Run unpermitted night landings for VIPs", "Ban all private transfers", "Convert the rooftop pool into a parking lot"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: HOME ALONE 2: LOST IN NEW YORK", time: 45, title: "Q3 (CEO): Kevin McCallister's Plaza Suite", concept: "[Fraud Verification vs. Ultra-VIP Hospitality]", desc: "A sharp-tongued 10-year-old boy walks up to the concierge, plays a deep adult voice recording ('This is Peter McCallister, the father'), and hands over a platinum credit card for your finest suite.", options: ["Verify cardholder authorization directly before handing keys", "Hand over the Royal Suite keys & unlimited room service"] },
+          { type: 'numerical', time: 60, title: "Q4 (CEO): Solar Microgrid Resort CapEx", concept: "[ESG Valuation & Operating Leverage]", desc: "A $2.5M solar + battery microgrid cuts resort utility bills by $70,000/month and qualifies for green bonds.", options: ["Finance microgrid via low-interest green bonds", "Keep relying on expensive diesel backup", "Cut guest air-conditioning to save power", "Sell resort land to pay power bills"] },
+          { type: 'normal', time: 30, title: "Q5 (CEO): Global Luxury Loyalty Alliance", concept: "[Customer Lifetime Value (CLV)]", desc: "Join an international 5-star hotel alliance sharing elite points across 40 countries.", options: ["Join alliance with cross-property suite upgrade perks", "Remain completely isolated with no loyalty program", "Give away free stays with zero qualification", "Charge guests $500 just to join the mailing list"] },
+          { type: 'normal', time: 30, title: "Q6 (CEO): Private Beachfront Marina Expansion", concept: "[Capital Allocation & Permitting]", desc: "Adding 15 superyacht slips could double summer spend per guest.", options: ["Conduct environmental impact study & build eco-marina", "Dredge the reef without permits", "Close the beach to hotel guests", "Build a noisy industrial pier"] },
+          { type: 'normal', time: 30, title: "Q7 (CEO): Sovereign Wealth Co-Investment", concept: "[Equity Dilution vs. Growth Capital]", desc: "An institutional fund offers $10M for 15% equity to fund your next flagship property.", options: ["Accept strategic equity with board governance protections", "Surrender 51% control for $5M", "Take predatory 24% short-term debt instead", "Reject all expansion capital"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "[Service Recovery Paradox]", desc: "The AC fails in your top suite 1 hour before a celebrity check-in.", options: ["Upgrade to Royal Penthouse + spa credit", "Place portable AC units in suite", "Offer 15% room rate discount", "Delay check-in by 3 hours"] },
-          { type: 'cameo', time: 45, title: "Q2 (MGR): Lost Kid with Stolen Credit Card", concept: "[Fraud Prevention vs. Hospitality]", desc: "A clever kid attempts to check into a luxury suite using his father's card.", options: ["Verify cardholder directly via phone", "Approve check-in immediately"] }
+          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "[Service Recovery Paradox]", desc: "AC fails in the Presidential Suite 45 minutes before a headliner celebrity checks in.", options: ["Upgrade to Royal Penthouse + private butler & spa credit", "Place noisy floor fans in the suite", "Offer a 10% discount and hope they don't notice", "Tell them to check in tomorrow"] },
+          { type: 'normal', time: 30, title: "Q2 (MGR): Bollywood Royal Wedding Takeover", concept: "[Event Operations & Crowd Flow]", desc: "A superstar wedding party arrives with 300 guests, elephants, and paparazzi blocking the main porte-cochère.", options: ["Open private VIP valet entrance & dedicated hospitality wing", "Let paparazzi flood the main guest lobby", "Cancel regular guests' spa appointments", "Lock the front gates on the wedding baraat"] },
+          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: HOME ALONE 2: LOST IN NEW YORK", time: 45, title: "Q3 (MGR): 'Keep the Change, Ya Filthy Animal!'", concept: "[Security Protocol & Guest Safety]", desc: "Room service delivers a giant ice-cream sundae to Room 411, and terrifying gangster gunfire audio blasts from behind the door—followed by a kid sneaking down the hall with a Polaroid camera.", options: ["Alert security discreetly & check on the minor's welfare", "Tackle the kid in front of lobby guests"] },
+          { type: 'numerical', time: 60, title: "Q4 (MGR): Housekeeping Turnaround Staffing", concept: "[Operational Efficiency & Overtime]", desc: "160 rooms check out at 11 AM while 160 check in at 3 PM.", options: ["Deploy cross-trained floaters & priority VIP room sequencing", "Pay 3x overtime to half the staff", "Delay check-in until 7 PM for everyone", "Skip deep sanitization"] },
+          { type: 'normal', time: 30, title: "Q5 (MGR): Infinity Pool Cabana Pricing", concept: "[Dynamic Ancillary Yield]", desc: "Poolside cabanas sit empty on Tuesdays but sell out by 8 AM on Saturdays.", options: ["Introduce dynamic weekday/weekend cabana tiers with F&B credits", "Keep flat $800/day rate all week", "Make cabanas first-come free-for-all", "Close the pool on weekdays"] },
+          { type: 'normal', time: 30, title: "Q6 (MGR): Lost Diamond Heirloom in Spa", concept: "[Trust & Chain-of-Custody Ethics]", desc: "A guest reports leaving a $90,000 diamond bracelet in a spa locker.", options: ["Lock down spa lockers, review CCTV & log chain-of-custody", "Tell the guest 'Not responsible for lost items'", "Blame the attendant publicly without investigation", "Post about the lost diamond on social media"] },
+          { type: 'normal', time: 30, title: "Q7 (MGR): International Diplomat Dietary Protocol", concept: "[Bespoke Concierge Execution]", desc: "A visiting trade delegation requires strict allergen-free & halal kitchen isolation.", options: ["Assign dedicated prep station, certified chef & sealed tableware", "Cook alongside regular banquet pans", "Serve only plain salads", "Ask guests to bring their own food"] },
+          { type: 'normal', time: 30, title: "Q8 (MGR): Valet Super-Car Scratch Incident", concept: "[Liability Transparency & Goodwill]", desc: "A valet lightly scuffs the carbon-fiber splitter of a guest's Ferrari.", options: ["Notify guest immediately, cover certified dealer repair & comp stay", "Try to hide the scuff with black marker", "Deny the car arrived unscratched", "Fire the valet in front of the guest"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Late-Night Noise Complaint", concept: "[Balancing Competing Guest Segments]", desc: "A rock band's afterparty on Floor 8 is disturbing honeymooners on Floor 7.", options: ["Move band to soundproofed private nightclub lounge with complimentary drinks", "Ignore honeymooners' calls", "Cut power to Floor 8", "Call city police without speaking to guests first"] },
+          { type: 'normal', time: 30, title: "Q10 (MGR): Departure Farewell Experience", concept: "[Peak-End Rule & 5-Star Reviews]", desc: "Guests are checking out at the end of the championship weekend.", options: ["Provide personalized handwritten note, bottled water & express billing", "Make guests wait 30 minutes in a manual checkout line", "Add surprise hidden resort fees at checkout", "Forget to return valet keys promptly"] }
         ]
       }
     };
@@ -259,15 +474,16 @@
 
       document.getElementById('setup-screen').style.display = 'none';
       document.getElementById('game-screen').style.display = 'block';
-      document.getElementById('team-header').innerText = `${team.persistentName} (${role}) • L${currentLevel}`;
+      document.getElementById('team-header').innerText = `${team.persistentName.toUpperCase()} (${role}) • L${currentLevel}`;
 
+      if (bgmEnabled) startBgm();
       renderQuestion(currentQuestionIndex);
     });
 
     socket.on('level_changed', ({ level }) => {
       currentLevel = level;
       currentQuestionIndex = 0;
-      document.getElementById('team-header').innerText = `${teamData.persistentName} (${teamData.role}) • L${currentLevel}`;
+      document.getElementById('team-header').innerText = `${teamData.persistentName.toUpperCase()} (${teamData.role}) • L${currentLevel}`;
       renderQuestion(0);
     });
 
@@ -276,13 +492,13 @@
       location.reload();
     });
 
-    // --- SUDDEN MACRO EMERGENCY INTERRUPT (PAUSES CURRENT QUESTION) ---
+    // --- SUDDEN MACRO EMERGENCY INTERRUPT WITH CONTINUOUS LOUD SIREN ---
     socket.on('macro_emergency_start', (emergency) => {
       if (!teamData.persistentName) return;
 
-      // Pause active normal question timer
       clearInterval(timerInterval);
-      playSound(440, 0.3);
+      bgmMode = 'emergency';
+      if (bgmEnabled) startContinuousSiren();
 
       const overlay = document.getElementById('emergency-overlay');
       document.getElementById('emerg-title').innerText = emergency.title;
@@ -309,13 +525,11 @@
       emergInterval = setInterval(() => {
         eTime--;
         eDisplay.innerText = `00:${eTime < 10 ? '0' + eTime : eTime}`;
-        if (eTime <= 5 && eTime > 0) playSound(950, 0.06);
         if (eTime <= 0) clearInterval(emergInterval);
       }, 1000);
     });
 
     function submitEmergency(idx) {
-      playSound(750, 0.08);
       document.getElementById('emerg-options').innerHTML = '';
       document.getElementById('emerg-wait-msg').style.display = 'block';
       socket.emit('submit_emergency_choice', {
@@ -329,7 +543,11 @@
       clearInterval(emergInterval);
       document.getElementById('emergency-overlay').style.display = 'none';
 
-      // Resume paused solo question with its remaining seconds intact!
+      // Stop continuous siren & return to calm Wii-style groove
+      bgmMode = 'calm';
+      stopContinuousSiren();
+      if (bgmEnabled) startBgm();
+
       if (pausedTimeLeft !== null && pausedTimeLeft > 0) {
         resumeTimer(pausedTimeLeft);
       }
@@ -339,8 +557,8 @@
       clearInterval(timerInterval);
       pausedTimeLeft = seconds;
       const display = document.getElementById('countdown');
-      const colors = { emergency: '#ef4444', normal: '#f59e0b', cameo: '#3b82f6', numerical: '#10b981' };
-      display.style.color = colors[categoryType] || '#38bdf8';
+      const colors = { emergency: '#B91C1C', normal: '#B45309', cameo: '#990F3D', numerical: '#0D7680' };
+      display.style.color = colors[categoryType] || '#0D7680';
       display.innerText = `00:${seconds < 10 ? '0' + seconds : seconds}`;
       resumeTimer(seconds);
     }
@@ -357,8 +575,8 @@
         display.innerText = `00:${secs}`;
 
         if (timeLeft <= 5 && timeLeft > 0) {
-          display.style.color = '#dc2626';
-          playSound(900, 0.05);
+          display.style.color = '#B91C1C';
+          playSynthTone(900, 0.05);
         }
 
         if (timeLeft <= 0) {
@@ -370,7 +588,7 @@
     }
 
     function register() {
-      playSound(600, 0.05);
+      playSynthTone(600, 0.05);
       teamData.persistentName = document.getElementById('persistentName').value.trim() || 'Apex Corp';
       teamData.venueName = document.getElementById('venueName').value.trim() || 'Quick Stop';
       teamData.role = document.getElementById('role').value;
@@ -389,13 +607,16 @@
         document.getElementById('game-screen').innerHTML = `
           <div class="card" style="text-align: center;">
             <h2>🎉 Level ${currentLevel} Decisions Complete!</h2>
-            <p style="color: var(--text-muted);">Eyes on the main projector screen for live standings & breaking news!</p>
+            <p style="color: var(--ft-muted);">Keep eyes on the main projector screen for live standings & market dispatches!</p>
           </div>
         `;
         return;
       }
 
       const q = levelSet[index];
+      const cameoWrap = document.getElementById('cameo-tag-wrap');
+      cameoWrap.innerHTML = q.cameoRef ? `<span class="cameo-badge">${q.cameoRef}</span>` : '';
+
       document.getElementById('question-title').innerText = q.title;
       document.getElementById('concept-tag').innerText = q.concept;
       document.getElementById('question-desc').innerText = q.desc;
@@ -415,7 +636,7 @@
     }
 
     function submitChoice(choiceIndex) {
-      playSound(800, 0.05);
+      playSynthTone(800, 0.05);
       socket.emit('submit_solo_choice', {
         persistentName: teamData.persistentName,
         role: teamData.role,
@@ -429,13 +650,13 @@
     }
 
     function useHint() {
-      playSound(500, 0.05);
+      playSynthTone(500, 0.05);
       hintUsedThisQuestion = true;
-      alert("💡 CONCEPT HINT: Evaluate short-term liquidity vs. long-term customer lifetime value!");
+      alert("💡 ANALYST BRIEFING: Evaluate short-term liquidity vs. long-term customer lifetime value!");
     }
 
     function useSkip() {
-      playSound(300, 0.1);
+      playSynthTone(300, 0.1);
       socket.emit('submit_solo_choice', {
         persistentName: teamData.persistentName,
         role: teamData.role,
