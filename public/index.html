@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Business Empire Championship — Host Projector</title>
+  <title>The Business Empire — Host Projector</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Financial Times Warm Salmon Paper + Sim Companies Industrial Steel */
       --ft-paper: #FFF1E5;
       --ft-paper-dark: #F2DFCE;
       --ft-ink: #1A1817;
@@ -65,11 +64,7 @@
       margin-top: 4px;
     }
 
-    .host-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .host-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .host-controls button {
       background: var(--ft-paper-dark);
@@ -86,11 +81,7 @@
       transition: all 0.12s ease;
     }
 
-    .host-controls button:hover {
-      background: var(--ft-ink);
-      color: var(--ft-paper);
-    }
-
+    .host-controls button:hover { background: var(--ft-ink); color: var(--ft-paper); }
     .btn-music { background: var(--ft-teal) !important; color: #FFF !important; border-color: var(--ft-teal) !important; }
     .btn-emerg { background: #B91C1C !important; color: #FFF !important; border-color: #7F1D1D !important; }
     .btn-finale { background: var(--ft-claret) !important; color: #FFF !important; border-color: var(--ft-claret) !important; }
@@ -133,7 +124,6 @@
     }
 
     .team-info { flex-grow: 1; }
-
     .team-name {
       font-family: 'Playfair Display', Georgia, serif;
       font-size: 1.35rem;
@@ -143,13 +133,12 @@
 
     .venue-name {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--ft-muted);
       margin-top: 2px;
     }
 
     .stat-box { text-align: right; }
-
     .net-worth {
       font-family: 'IBM Plex Mono', monospace;
       font-size: 1.4rem;
@@ -165,7 +154,6 @@
       margin-top: 2px;
     }
 
-    /* Financial Times / BBC Breaking News Ticker */
     .ticker-wrap {
       position: fixed;
       bottom: 0;
@@ -212,7 +200,7 @@
       <div id="level-subtitle" class="edition-line">LEVEL 1: CONVENIENCE STORE • LIVE MARKET LEDGER</div>
     </div>
     <div class="host-controls">
-      <button class="btn-music" id="music-btn" onclick="toggleAudio()">🔊 Audio: OFF</button>
+      <button class="btn-music" id="music-btn" onclick="toggleAudio()">🔊 Wii BGM: OFF</button>
       <button onclick="setLevel(1)">L1: Store</button>
       <button onclick="setLevel(2)">L2: Dining</button>
       <button onclick="setLevel(3)">L3: Hotel</button>
@@ -241,25 +229,47 @@
       3: "LEVEL 3: LUXURY HOTEL & RESORT • LIVE MARKET LEDGER"
     };
 
-    // --- WEB AUDIO ENGINE: WII-STYLE CALM LOUNGE + CONTINUOUS LOUD EMERGENCY SIREN ---
+    // --- AUTHENTIC WII SPORTS THEME SYNTHESIZER + CONTINUOUS EMERGENCY SIREN ---
     let audioCtx = null;
     let musicPlaying = false;
     let musicMode = 'calm';
     let musicLoopTimer = null;
     let stepIdx = 0;
 
-    // Continuous Siren Nodes
     let sirenOsc1 = null;
     let sirenOsc2 = null;
     let sirenGain = null;
     let sirenSweepTimer = null;
 
-    const WII_NOTES = [329.63, 0, 440.00, 523.25, 0, 440.00, 329.63, 261.63, 293.66, 329.63, 0, 293.66, 261.63, 0, 196.00, 0];
+    // Wii Sports Main Theme iconic brass/marimba lead notes (Hz) & durations (beats)
+    const WII_SPORTS_THEME = [
+      { f: 392.00, d: 1.5 }, // G4
+      { f: 440.00, d: 0.5 }, // A4
+      { f: 493.88, d: 1.0 }, // B4
+      { f: 587.33, d: 1.0 }, // D5
+      { f: 523.25, d: 1.5 }, // C5
+      { f: 493.88, d: 0.5 }, // B4
+      { f: 392.00, d: 2.0 }, // G4
+      { f: 0,      d: 0.5 },
+      { f: 392.00, d: 0.5 }, // G4
+      { f: 440.00, d: 0.5 }, // A4
+      { f: 493.88, d: 0.5 }, // B4
+      { f: 523.25, d: 0.5 }, // C5
+      { f: 587.33, d: 1.0 }, // D5
+      { f: 659.25, d: 1.0 }, // E5
+      { f: 587.33, d: 2.0 }, // D5
+      { f: 0,      d: 0.5 },
+      { f: 659.25, d: 1.0 }, // E5
+      { f: 587.33, d: 0.5 }, // D5
+      { f: 523.25, d: 0.5 }, // C5
+      { f: 493.88, d: 1.0 }, // B4
+      { f: 440.00, d: 1.0 }, // A4
+      { f: 392.00, d: 2.0 }, // G4
+      { f: 0,      d: 1.0 }
+    ];
 
     function ensureAudioCtx() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
@@ -273,47 +283,59 @@
           btn.innerText = "🚨 SIREN ACTIVE";
           startContinuousSiren();
         } else {
-          btn.innerText = "🔊 Audio: ON";
-          startCalmMusic();
+          btn.innerText = "🔊 Wii BGM: ON";
+          startWiiSportsTheme();
         }
       } else {
-        btn.innerText = "🔇 Audio: OFF";
-        stopAllAudio();
+        btn.innerText = "🔇 Wii BGM: OFF";
+        clearTimeout(musicLoopTimer);
+        stopContinuousSiren();
       }
     }
 
-    function stopAllAudio() {
-      clearInterval(musicLoopTimer);
+    function startWiiSportsTheme() {
       stopContinuousSiren();
-    }
-
-    function startCalmMusic() {
-      stopContinuousSiren();
-      clearInterval(musicLoopTimer);
+      clearTimeout(musicLoopTimer);
       stepIdx = 0;
 
-      musicLoopTimer = setInterval(() => {
+      const playNextNote = () => {
         if (!musicPlaying || musicMode !== 'calm') return;
-        const freq = WII_NOTES[stepIdx % WII_NOTES.length];
-        if (freq > 0) {
-          const osc = audioCtx.createOscillator();
+        const note = WII_SPORTS_THEME[stepIdx % WII_SPORTS_THEME.length];
+        const beatMs = 260;
+        const durSec = (note.d * beatMs) / 1000;
+
+        if (note.f > 0) {
+          // Warm dual-voice electric piano / brass blend
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
-          osc.connect(gain);
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(note.f, audioCtx.currentTime);
+          osc2.frequency.setValueAtTime(note.f * 0.5, audioCtx.currentTime); // Octave warmth
+
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durSec * 0.92);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.18);
+
+          osc1.start();
+          osc2.start();
+          osc1.stop(audioCtx.currentTime + durSec);
+          osc2.stop(audioCtx.currentTime + durSec);
         }
+
         stepIdx++;
-      }, 240);
+        musicLoopTimer = setTimeout(playNextNote, note.d * beatMs);
+      };
+
+      playNextNote();
     }
 
-    // LOUD CONTINUOUS DUAL-TONE EMERGENCY SIREN (Loops uninterrupted until emergency ends)
     function startContinuousSiren() {
-      clearInterval(musicLoopTimer);
+      clearTimeout(musicLoopTimer);
       stopContinuousSiren();
       if (!musicPlaying) return;
       ensureAudioCtx();
@@ -324,8 +346,6 @@
 
       sirenOsc1.type = 'sawtooth';
       sirenOsc2.type = 'triangle';
-
-      // High-intensity volume
       sirenGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
 
       sirenOsc1.connect(sirenGain);
@@ -335,10 +355,9 @@
       sirenOsc1.start();
       sirenOsc2.start();
 
-      // Continuous wailing pitch sweep (550Hz <-> 1250Hz)
       let rising = true;
       const sweep = () => {
-        if (!sirenOsc1 || !audioCtx) return;
+        if (!sirenOsc1) return;
         const now = audioCtx.currentTime;
         if (rising) {
           sirenOsc1.frequency.linearRampToValueAtTime(1250, now + 0.65);
@@ -375,8 +394,8 @@
       musicMode = 'calm';
       stopContinuousSiren();
       if (musicPlaying) {
-        document.getElementById('music-btn').innerText = "🔊 Audio: ON";
-        startCalmMusic();
+        document.getElementById('music-btn').innerText = "🔊 Wii BGM: ON";
+        startWiiSportsTheme();
       }
     });
 
@@ -410,6 +429,7 @@
       teamsList.forEach((team, index) => {
         const topPos = index * 90;
         const bonusBadge = state.finalRevealed ? ` <span style="color:#990F3D; font-size:0.85rem;">(+$${(team.bonus/1000000).toFixed(1)}M Goodwill)</span>` : '';
+        const modeTag = team.startMode === 'ESTABLISHED' ? 'ESTABLISHED' : 'SCRATCH';
         let card = cardsMap.get(team.persistentName);
 
         if (!card) {
@@ -419,7 +439,7 @@
             <div class="rank-badge">#${index + 1}</div>
             <div class="team-info">
               <div class="team-name">${team.persistentName}</div>
-              <div class="venue-name">VENTURE: ${team.venueName.toUpperCase()} • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}</div>
+              <div class="venue-name">${team.venueName.toUpperCase()} [${modeTag}] • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}</div>
             </div>
             <div class="stat-box">
               <div class="net-worth">$${team.totalScore.toLocaleString()}${bonusBadge}</div>
@@ -431,7 +451,7 @@
         } else {
           card.className = `team-card rank-${index + 1}`;
           card.querySelector('.rank-badge').innerText = `#${index + 1}`;
-          card.querySelector('.venue-name').innerText = `VENTURE: ${team.venueName.toUpperCase()} • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}`;
+          card.querySelector('.venue-name').innerText = `${team.venueName.toUpperCase()} [${modeTag}] • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}`;
           card.querySelector('.net-worth').innerHTML = `$${team.totalScore.toLocaleString()}${bonusBadge}`;
           card.querySelector('.rating-stars').innerText = `★ ${team.currentRating.toFixed(1)} / 5.0 GOODWILL`;
         }
