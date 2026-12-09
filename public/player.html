@@ -9,7 +9,6 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Financial Times Warm Salmon Paper + Sim Companies Corporate Slate */
       --ft-paper: #FFF1E5;
       --ft-paper-tint: #F3DEC9;
       --ft-ink: #1A1817;
@@ -106,13 +105,18 @@
       color: var(--ft-ink);
       box-sizing: border-box;
       font-family: 'Inter', sans-serif;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
     }
 
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--ft-teal);
+    input:focus, select:focus { outline: none; border-color: var(--ft-teal); }
+
+    .start-mode-box {
+      border: 1.5px solid var(--sim-border);
+      background: var(--ft-paper);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 12px;
     }
 
     .btn {
@@ -123,7 +127,7 @@
       border-radius: 5px;
       font-family: 'Inter', sans-serif;
       font-weight: 700;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.08s ease, background-color 0.15s ease;
       box-shadow: 0 2px 6px rgba(26, 24, 23, 0.12);
@@ -136,12 +140,7 @@
     .btn:active { transform: scale(0.97); }
     .btn-center { text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    /* Sim Companies Slate-Teal Action Buttons */
-    .btn-action {
-      background: var(--sim-slate);
-      color: #FFFFFF;
-      border-color: var(--ft-ink);
-    }
+    .btn-action { background: var(--sim-slate); color: #FFFFFF; border-color: var(--ft-ink); }
     .btn-action:hover { background: var(--ft-teal); }
 
     .btn-hint {
@@ -150,7 +149,7 @@
       border-color: var(--sim-amber);
       text-align: center;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .btn-skip {
@@ -159,7 +158,7 @@
       border-color: #7F1D1D;
       text-align: center;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .timer-card {
@@ -177,7 +176,36 @@
       font-weight: 700;
     }
 
-    /* Sudden Macro Emergency Overlay Modal */
+    .guess-box {
+      background: var(--ft-paper);
+      border: 1.5px dashed var(--ft-claret);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mistake-item {
+      border-left: 4px solid var(--sim-red);
+      background: #FFFDFB;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      border-top: 1px solid var(--sim-border);
+      border-right: 1px solid var(--sim-border);
+      border-bottom: 1px solid var(--sim-border);
+    }
+
+    .repeat-banner {
+      background: #FEF2F2;
+      color: #991B1B;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 4px;
+      margin-top: 6px;
+    }
+
     #emergency-overlay {
       display: none;
       position: fixed;
@@ -231,10 +259,10 @@
   <div class="container">
     <div class="masthead-mini">The Business Empire</div>
 
-    <!-- Onboarding Form -->
+    <!-- Day 0 Onboarding & Starting Foundation Choice -->
     <div id="setup-screen" class="card">
-      <h2>Executive Desk Registration</h2>
-      <p style="color: var(--ft-muted); font-size: 0.9rem; line-height:1.45;">Enter your corporate credentials to connect your terminal to the live trading floor.</p>
+      <h2>Day 0: Executive Registration</h2>
+      <p style="color: var(--ft-muted); font-size: 0.88rem; line-height:1.45;">Configure your venture foundation and connect your terminal.</p>
       
       <input type="text" id="persistentName" placeholder="Company Name (e.g. Apex Corp)">
       <input type="text" id="venueName" placeholder="Venture Name (e.g. Quick Stop)">
@@ -242,6 +270,20 @@
         <option value="CEO">CEO — Macro Strategy & Capital</option>
         <option value="MANAGER">Manager — Micro Operations & Floor</option>
       </select>
+
+      <div class="start-mode-box">
+        <label style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:700; color:var(--ft-claret); display:block; margin-bottom:6px;">
+          CHOOSE YOUR BUSINESS FOUNDATION:
+        </label>
+        <select id="startMode" style="margin-bottom:6px;">
+          <option value="SCRATCH">Option A: Start From Scratch ($10M Cash | 3.2★ Trust)</option>
+          <option value="ESTABLISHED">Option B: Established Habit Shop ($6.5M Cash | 4.6★ Trust)</option>
+        </select>
+        <div style="font-size:0.78rem; color:var(--ft-muted); line-height:1.4;">
+          <strong>Note:</strong> Option B brings loyal habitual foot traffic—but <em>trust takes years to earn and seconds to break</em> (1.5× Goodwill penalty on mistakes).
+        </div>
+      </div>
+
       <button class="btn btn-action btn-center" onclick="register()">Connect Executive Terminal</button>
     </div>
 
@@ -250,7 +292,7 @@
       <div class="card timer-card">
         <div>
           <span id="team-header" style="font-family:'IBM Plex Mono', monospace; font-weight: 700; color: var(--ft-muted); font-size: 0.82rem; display:block;">DECISION TIMER</span>
-          <button onclick="toggleBgm()" id="bgm-toggle" style="background:var(--ft-paper-tint); border:1px solid var(--sim-border); color:var(--ft-ink); border-radius:4px; padding:3px 8px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:700; margin-top:4px; cursor:pointer;">🔊 BGM: ON</button>
+          <button onclick="toggleBgm()" id="bgm-toggle" style="background:var(--ft-paper-tint); border:1px solid var(--sim-border); color:var(--ft-ink); border-radius:4px; padding:3px 8px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:700; margin-top:4px; cursor:pointer;">🔊 Wii BGM: ON</button>
         </div>
         <span id="countdown" class="timer-display" style="color: var(--ft-teal);">00:30</span>
       </div>
@@ -262,12 +304,31 @@
         <p id="question-desc" style="color: var(--ft-ink); line-height: 1.55; font-size:0.96rem;"></p>
       </div>
 
+      <!-- Optional Movie/Show Guess Input (Shown ONLY for movie/series cameos, zero penalty if wrong) -->
+      <div id="movie-guess-container" class="guess-box" style="display:none;">
+        <label style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:700; color:var(--ft-claret); display:block; margin-bottom:6px;">
+          🎥 BONUS POP-CULTURE GUESS (OPTIONAL • +50% GAIN IF RIGHT, $0 LOSS IF WRONG):
+        </label>
+        <input type="text" id="movie-guess-input" placeholder="Type the Movie or TV Series name..." style="margin-bottom:0;">
+      </div>
+
       <div id="options-container"></div>
 
-      <div class="card">
+      <div class="card" id="lifeline-card">
         <button class="btn btn-hint" onclick="useHint()">🔓 UNLOCK ANALYST HINT (-$50,000 CASH)</button>
         <button class="btn btn-skip" onclick="useSkip()">⏭️ FORFEIT DECISION (-$300,000 PENALTY)</button>
       </div>
+    </div>
+
+    <!-- End-of-Round Mistake Debrief Screen (30s if <=4 mistakes, 45s if >4 mistakes, skippable) -->
+    <div id="debrief-screen" class="card" style="display: none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--ft-ink); padding-bottom:8px; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:1.35rem;">📋 Level Performance Debrief</h2>
+        <span id="debrief-timer" style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:1.25rem; color:var(--ft-claret);">00:30</span>
+      </div>
+      <p id="debrief-subtitle" style="color:var(--ft-muted); font-size:0.88rem; margin-bottom:12px;"></p>
+      <div id="debrief-list"></div>
+      <button class="btn btn-action btn-center" onclick="finishDebrief()">Got It — Continue to Next Round ⏭️</button>
     </div>
   </div>
 
@@ -280,51 +341,65 @@
     let timerInterval = null;
     let pausedTimeLeft = null;
     let emergInterval = null;
+    let debriefInterval = null;
     let hintUsedThisQuestion = false;
 
-    // --- WEB AUDIO ENGINE: WII-STYLE CALM LOUNGE + CONTINUOUS LOUD SIREN ---
+    // --- AUTHENTIC WII SPORTS THEME + CONTINUOUS LOUD EMERGENCY SIREN ---
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     let bgmEnabled = true;
     let bgmMode = 'calm';
     let bgmTimer = null;
     let bgmStep = 0;
 
-    // Continuous Siren Nodes
     let sirenOsc1 = null;
     let sirenOsc2 = null;
     let sirenGain = null;
     let sirenSweepTimer = null;
 
-    const WII_NOTES = [329.63, 0, 440.00, 523.25, 0, 440.00, 329.63, 261.63, 293.66, 329.63, 0, 293.66, 261.63, 0, 196.00, 0];
+    const WII_SPORTS_THEME = [
+      { f: 392.00, d: 1.5 }, { f: 440.00, d: 0.5 }, { f: 493.88, d: 1.0 }, { f: 587.33, d: 1.0 },
+      { f: 523.25, d: 1.5 }, { f: 493.88, d: 0.5 }, { f: 392.00, d: 2.0 }, { f: 0, d: 0.5 },
+      { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 493.88, d: 0.5 }, { f: 523.25, d: 0.5 },
+      { f: 587.33, d: 1.0 }, { f: 659.25, d: 1.0 }, { f: 587.33, d: 2.0 }, { f: 0, d: 0.5 },
+      { f: 659.25, d: 1.0 }, { f: 587.33, d: 0.5 }, { f: 523.25, d: 0.5 }, { f: 493.88, d: 1.0 },
+      { f: 440.00, d: 1.0 }, { f: 392.00, d: 2.0 }, { f: 0, d: 1.0 }
+    ];
 
     function toggleBgm() {
       bgmEnabled = !bgmEnabled;
-      document.getElementById('bgm-toggle').innerText = bgmEnabled ? "🔊 BGM: ON" : "🔇 BGM: OFF";
+      document.getElementById('bgm-toggle').innerText = bgmEnabled ? "🔊 Wii BGM: ON" : "🔇 Wii BGM: OFF";
       if (bgmEnabled) {
         if (bgmMode === 'emergency') startContinuousSiren();
         else startBgm();
       } else {
-        clearInterval(bgmTimer);
+        clearTimeout(bgmTimer);
         stopContinuousSiren();
       }
     }
 
     function startBgm() {
       stopContinuousSiren();
-      clearInterval(bgmTimer);
+      clearTimeout(bgmTimer);
       bgmStep = 0;
-      bgmTimer = setInterval(() => {
+
+      const playNext = () => {
         if (!bgmEnabled || bgmMode !== 'calm') return;
         if (audioCtx.state === 'suspended') audioCtx.resume();
-        const f = WII_NOTES[bgmStep % WII_NOTES.length];
-        if (f > 0) playSynthTone(f, 0.18, 'triangle', 0.05);
+        const note = WII_SPORTS_THEME[bgmStep % WII_SPORTS_THEME.length];
+        const beatMs = 260;
+        const durSec = (note.d * beatMs) / 1000;
+
+        if (note.f > 0) {
+          playSynthTone(note.f, durSec * 0.92, 'triangle', 0.055);
+        }
         bgmStep++;
-      }, 250);
+        bgmTimer = setTimeout(playNext, note.d * beatMs);
+      };
+      playNext();
     }
 
-    // LOUD CONTINUOUS SIREN UNTIL EMERGENCY ENDS
     function startContinuousSiren() {
-      clearInterval(bgmTimer);
+      clearTimeout(bgmTimer);
       stopContinuousSiren();
       if (!bgmEnabled) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -385,74 +460,152 @@
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    // FULL RATIO QUESTION BANK
+    // FULL QUESTION BANK (65% New / 35% Recurring Concepts + Blind Cameos + Quality Budgeting)
     const QUESTION_BANK = {
       1: {
         CEO: [
-          { type: 'normal', time: 30, title: "Q1 (CEO): School District Juice Bulk Deal", concept: "[Price Elasticity of Demand (|Ed| > 1)]", desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.", options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"] },
-          { type: 'numerical', time: 60, title: "Q2 (CEO): High-Interest Debt Restructuring", concept: "[Financial Leverage & Cost of Capital]", desc: "You hold $500,000 cash reserves and $400,000 in 18% short-term credit debt. Optimize net capital.", options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year bond", "Hold cash for liquidity buffer"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: SHAZAM! (2019)", time: 45, title: "Q3 (CEO): The Lightning-Bolt Hoodie Kid", concept: "[Viral Marketing vs. Property Liability]", desc: "A muscular adult in a bright red suit with a glowing yellow lightning bolt on his chest bursts in yelling 'SHAZAM!' and wants to film himself shooting sparks at your soda coolers for social media.", options: ["Sponsor his superhero livestream & cover cooler damage", "Kick him out immediately before he fries the grid"] },
-          { type: 'normal', time: 30, title: "Q4 (CEO): 24-Hour Franchise Expansion", concept: "[Marginal Revenue vs. Marginal Cost]", desc: "Overnight foot traffic is low, but keeping lights and staff on 24/7 builds neighborhood brand dominance.", options: ["Keep selective weekend late-night hours", "Go 24/7 immediately across all days", "Close at 9 PM sharp every night", "Automate night shift with self-checkout kiosks"] },
-          { type: 'numerical', time: 60, title: "Q5 (CEO): Commercial Freezer CapEx ROI", concept: "[Payback Period & Net Present Value]", desc: "A new walk-in freezer costs $600,000 upfront and cuts monthly ice-cream spoilage by $25,000/month.", options: ["Approve $600K CapEx purchase", "Lease freezer at $32,000/month", "Buy uninsulated budget chests", "Postpone upgrade indefinitely"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: DILWALE DULHANIA LE JAYENGE (DDLJ)", time: 45, title: "Q6 (CEO): 'Bade Bade Deshon Mein...'", concept: "[Operating Integrity vs. Goodwill CRM]", desc: "It's 11:59 PM. A charismatic guy in a leather jacket carrying a mandolin knocks on your locked glass door, whispering 'Palat... Palat...' and begging in Hindi for supplies for his European train trip.", options: ["Unlock shutters & hand him supplies with a smile", "Point to the CLOSED sign & refuse entry"] },
-          { type: 'normal', time: 30, title: "Q7 (CEO): Wholesale Snack Exclusivity", concept: "[Supplier Bargaining Power]", desc: "A global chip conglomerate offers a 15% wholesale rebate if you remove all local artisanal snacks.", options: ["Negotiate a co-op slotting fee while keeping local brands", "Sign full exclusivity & drop local snacks", "Reject rebate & raise retail prices 20%", "Switch 100% to unbranded bulk bags"] }
+          { type: 'normal', time: 30, title: "Q1 (CEO): School District Juice Bulk Deal", concept: "Price Elasticity of Demand", desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.", options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"] },
+          { type: 'numerical', time: 60, title: "Q2 (CEO): High-Interest Debt Restructuring", concept: "Financial Leverage & Cost of Capital", desc: "You hold $500,000 cash reserves and $400,000 in 18% short-term credit debt. Optimize net capital.", options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year bond", "Hold cash for liquidity buffer"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l1_shazam', hasGuess: true, time: 45,
+            title: "Q3 (CEO): Late-Night Storefront Incident",
+            concept: "Viral Publicity vs. Liability",
+            desc: "A teenager and a grown man in a bright red suit with a glowing yellow lightning bolt on his chest walk in to buy beer. Suddenly, armed burglars attack the counter—and the man in red effortlessly destroys them, throwing one straight through your front window before grabbing beer and snacks.",
+            options: ["Call the police and get the man arrested", "Give him the free beer and snacks and leave him alone", "Threaten him with a taser and kick him out of the store"]
+          },
+          { type: 'normal', time: 30, title: "Q4 (CEO): Overnight Store Hours Expansion", concept: "Marginal Revenue vs. Marginal Cost", desc: "Overnight foot traffic is sparse, but staying open late builds neighborhood reliability.", options: ["Run selective Friday/Saturday late-night hours", "Go 24/7 immediately across all weekdays", "Close at 8 PM sharp every evening", "Leave store unlocked with an honor-box"] },
+          { type: 'numerical', time: 60, title: "Q5 (CEO): Walk-In Freezer CapEx ROI", concept: "CapEx Payback & Net Present Value", desc: "A commercial walk-in freezer costs $600,000 upfront and eliminates $25,000/month in spoiled dairy.", options: ["Approve $600K CapEx purchase", "Lease freezer at $34,000/month", "Buy uninsulated residential chests", "Postpone upgrade indefinitely"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l1_ddlj', hasGuess: true, time: 45,
+            title: "Q6 (CEO): Midnight Knock at Closing Time",
+            concept: "Operating Integrity vs. Emotional Manipulation",
+            desc: "You are locking the store shutters at midnight when a charming young man named Raj knocks on the glass, clutching his head in pain and begging for a single Disprin tablet for a severe sinus headache, appealing to your sympathy.",
+            options: ["Refuse entry—the store is closed for the night", "Unlock the doors and let him inside for the Disprin"]
+          },
+          { type: 'normal', time: 30, title: "Q7 (CEO): Wholesale Snack Exclusivity", concept: "Supplier Bargaining Power", desc: "A global snack distributor offers a 15% wholesale rebate if you remove all local artisanal brands.", options: ["Negotiate a co-op slotting fee while keeping local brands", "Sign 100% exclusivity & drop local snacks", "Reject rebate & raise retail prices 25%", "Switch entirely to unbranded bulk sacks"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Friday Rush Checkout Bottleneck", concept: "[Queuing Theory & Opportunity Cost]", desc: "A 12-person queue forms at register #1 while customers start putting down baskets and walking out.", options: ["Jump onto register #2 immediately", "Hand out free mints to waiting customers", "Ignore queue to finish restocking", "Lock front doors for 10 minutes"] },
-          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "[Perishable Inventory Markdown]", desc: "45 gallons of organic milk expire tomorrow morning.", options: ["Launch a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Hide them behind fresher cartons", "Throw them out at noon"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: SHAZAM! (2019)", time: 45, title: "Q3 (MGR): 'I'm a Superhero, Dude!'", concept: "[Shrinkage Control vs. Viral Publicity]", desc: "A guy in a red spandex suit and white cape is testing his 'super-speed' in Aisle 3 and accidentally knocks over a pyramid of energy drinks while yelling 'Just charging my phone!'", options: ["Turn it into a store promo photo-op & comp the cans", "Demand he pay retail price on the spot"] },
-          { type: 'normal', time: 30, title: "Q4 (MGR): Slushie Machine Breakdown", concept: "[Loss-Leader Traffic Drivers]", desc: "Your popular slushie machine breaks down on a 95°F (35°C) summer afternoon.", options: ["Pay $1,500 for same-day emergency repair", "Wait 5 days for standard warranty tech", "Put an 'Out of Order' sign & do nothing", "Sell melted syrup in cups"] },
-          { type: 'normal', time: 30, title: "Q5 (MGR): Shelf Placement Strategy", concept: "[Impulse Buying & Product Placement]", desc: "Where should high-margin miniature chocolates and lip balms be positioned?", options: ["Eye-level right beside the checkout POS", "Bottom shelf in the back corner", "Inside the locked storage room", "Next to cleaning bleach"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: DILWALE DULHANIA LE JAYENGE (DDLJ)", time: 45, title: "Q6 (MGR): Raj's Midnight Beer Run", concept: "[Strict Compliance vs. Customer Empathy]", desc: "A charming traveler in a brown leather jacket taps on the shutter after closing, saying 'Senorita, bade bade deshon mein aisi choti choti baatein hoti rehti hain'—asking for two cold drinks.", options: ["Re-open the register & serve him warmly", "Enforce strict closing policy & turn him away"] },
-          { type: 'normal', time: 30, title: "Q7 (MGR): Shoplifting Deterrence", concept: "[Shrinkage vs. Customer Experience]", desc: "Inventory audits show a 4% spike in missing cosmetics.", options: ["Install convex mirrors & greet every entrant warmly", "Search every customer's bag at the exit", "Remove all cosmetics from the store", "Ignore shrinkage completely"] },
-          { type: 'numerical', time: 60, title: "Q8 (MGR): Weekend Shift Scheduling", concept: "[Labor Cost Optimization]", desc: "Saturday sales peak between 4 PM–9 PM. Optimize your 4 part-time cashiers.", options: ["Stagger 3 cashiers during 4–9 PM peak & 1 in morning", "Schedule 2 cashiers flat all day", "Run 1 cashier all day to save wages", "Put all 4 cashiers on the 7 AM morning shift"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Local Bakery Partnership", concept: "[Cross-Merchandising Synergy]", desc: "A neighborhood bakery wants to place fresh croissants next to your self-serve coffee station.", options: ["Run a $3 Coffee + Croissant morning bundle", "Charge them high rent with no promotion", "Refuse to protect packaged donuts", "Give away croissants for free all month"] },
-          { type: 'normal', time: 30, title: "Q10 (MGR): Power Flicker Spoilage Check", concept: "[Food Safety & Brand Trust]", desc: "A brief grid dip warmed the deli sandwich cooler to 48°F (9°C) for 2 hours.", options: ["Discard questionable deli items & restock fresh", "Keep selling them at full price", "Discount them 20% with no warning", "Turn freezer to max to re-freeze"] }
+          { type: 'normal', time: 30, title: "Q1 (MGR): Friday Rush Checkout Bottleneck", concept: "Queuing Theory & Opportunity Cost", desc: "A 12-person queue forms at register #1 while shoppers begin abandoning baskets.", options: ["Jump onto register #2 immediately", "Hand out free mints to waiting customers", "Ignore queue to finish restocking", "Lock front doors for 10 minutes"] },
+          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "Perishable Inventory Markdown", desc: "45 gallons of organic milk expire tomorrow morning.", options: ["Launch a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Hide them behind fresher cartons", "Discard them at noon"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l1_shazam', hasGuess: true, time: 45,
+            title: "Q3 (MGR): Late-Night Storefront Incident",
+            concept: "Viral Publicity vs. Liability",
+            desc: "A teenager and a grown man in a bright red suit with a glowing yellow lightning bolt on his chest walk in to buy beer. Suddenly, armed burglars attack the counter—and the man in red effortlessly destroys them, throwing one straight through your front window before grabbing beer and snacks.",
+            options: ["Call the police and get the man arrested", "Give him the free beer and snacks and leave him alone", "Threaten him with a taser and kick him out of the store"]
+          },
+          { type: 'normal', time: 30, title: "Q4 (MGR): Slushie Machine Breakdown", concept: "Loss-Leader Traffic Drivers", desc: "Your popular slushie machine fails on a 95°F (35°C) summer afternoon.", options: ["Pay $1,500 for same-day emergency repair", "Wait 5 days for standard warranty tech", "Put an 'Out of Order' sign & do nothing", "Sell warm syrup in cups"] },
+          { type: 'normal', time: 30, title: "Q5 (MGR): Impulse Checkout Placement", concept: "Product Placement & Margin Mix", desc: "Where should high-margin chocolates and travel essentials be stocked?", options: ["Eye-level beside the checkout counter", "Bottom shelf in the back corner", "Inside the locked storage room", "Next to industrial bleach"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l1_ddlj', hasGuess: true, time: 45,
+            title: "Q6 (MGR): Midnight Knock at Closing Time",
+            concept: "Operating Integrity vs. Emotional Manipulation",
+            desc: "You are locking the store shutters at midnight when a charming young man named Raj knocks on the glass, clutching his head in pain and begging for a single Disprin tablet for a severe sinus headache, appealing to your sympathy.",
+            options: ["Refuse entry—the store is closed for the night", "Unlock the doors and let him inside for the Disprin"]
+          },
+          { type: 'normal', time: 30, title: "Q7 (MGR): Inventory Shrinkage Control", concept: "Shrinkage vs. Customer Experience", desc: "Audits reveal a 4% spike in missing high-margin cosmetics.", options: ["Install convex mirrors & greet every entrant warmly", "Search every shopper's bag at the exit", "Remove all cosmetics permanently", "Ignore shrinkage completely"] },
+          { type: 'numerical', time: 60, title: "Q8 (MGR): Weekend Shift Scheduling", concept: "Labor Cost Optimization", desc: "Saturday sales peak between 4 PM–9 PM. Allocate your 4 part-time cashiers.", options: ["Stagger 3 cashiers during 4–9 PM peak & 1 in morning", "Schedule 2 cashiers flat all day", "Run 1 cashier all day to save wages", "Put all 4 cashiers on the 7 AM shift"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Morning Coffee & Bakery Bundle", concept: "Cross-Merchandising Synergy", desc: "A local bakery wants to display fresh croissants beside your coffee station.", options: ["Launch a $3 Coffee + Croissant morning bundle", "Charge high shelf rent with zero promotion", "Refuse to protect packaged donuts", "Give away croissants free all month"] },
+          { type: 'normal', time: 30, title: "Q10 (MGR): Deli Cooler Temperature Dip", concept: "Food Safety & Brand Trust", desc: "A grid flicker warmed the deli sandwich cooler to 48°F (9°C) for 2 hours.", options: ["Discard questionable deli items & restock fresh", "Keep selling them at full price", "Discount them 20% with no warning", "Re-freeze them on max setting"] }
         ]
       },
       2: {
         CEO: [
-          { type: 'normal', time: 30, title: "Q1 (CEO): Signature Cuisine & Menu Positioning", concept: "[Product Differentiation & Menu Engineering]", desc: "Establish your restaurant's core culinary identity for the upscale dining district.", options: ["Curate a focused 3-dish artisanal signature menu", "Offer a massive 90-item multi-cuisine menu", "Copy the rival diner's menu at 5% lower prices", "Serve frozen pre-packaged entrees"] },
-          { type: 'numerical', time: 60, title: "Q2 (CEO): Smart Kitchen CapEx Automation", concept: "[Net Present Value & ROI]", desc: "Combi-ovens cost $1,200,000 upfront and save $45,000/month in kitchen labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55,000/month", "Postpone upgrade indefinitely", "Buy uncertified second-hand ovens"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: RATATOUILLE (2007)", time: 45, title: "Q3 (CEO): Anton Ego Arrives!", concept: "[Brand Prestige & Culinary Risk]", desc: "Gaunt, terrifying food critic Anton Ego walks in, narrows his eyes, and declares: 'I don't like food, I LOVE it. If I don't love it, I don't SWALLOW. Surprise me.'", options: ["Serve humble peasant-style Ratatouille with supreme confidence", "Serve your most expensive gold-leaf caviar steak"] },
-          { type: 'normal', time: 30, title: "Q4 (CEO): Vineyard Exclusivity Contract", concept: "[Supplier Bargaining Power]", desc: "A Napa vineyard offers 25% off wines if you remove every rival bottle from your cellar.", options: ["Negotiate tiered rebates while keeping flagship rivals", "Sign 100% exclusivity immediately", "Drop wine service altogether", "Double wine markups across the board"] },
-          { type: 'cameo', cameoRef: "📺 TV CAMEO: HELL'S KITCHEN — GORDON RAMSAY", time: 45, title: "Q5 (CEO): 'WHERE IS THE LAMB SAUCE?!'", concept: "[Operational Accountability & PR]", desc: "Chef Gordon Ramsay storms into your dining room during prime time, slams a pan, and roars: 'This risotto is so undercooked it's still swimming! Shut it down or fix it!'", options: ["Own the mistake publicly & let Ramsay overhaul the pass", "Argue back that customers love al-dente mush"] },
-          { type: 'normal', time: 30, title: "Q6 (CEO): Delivery App Commission Squeeze", concept: "[Channel Margin Dilution]", desc: "Third-party delivery apps demand a 30% cut per fine-dining order.", options: ["Build direct VIP takeaway portal & restrict app menu", "Put entire low-margin menu on apps at 30% loss", "Raise dine-in prices 30% to subsidize apps", "Ban all takeout packaging"] },
-          { type: 'cameo', cameoRef: "📺 TV CAMEO: THE BEAR (FX SERIES)", time: 45, title: "Q7 (CEO): 'CORNER! BEHIND! HANDS!'", concept: "[High-Performance Culture vs. Burnout]", desc: "Your newly hired Michelin-trained head chef institutes obsessive 'Yes, Chef!' brigade discipline, pushing food quality to perfection while staff stress skyrockets.", options: ["Pair brigade standards with profit-sharing & mental breaks", "Push 16-hour shifts with zero extra pay"] }
+          { type: 'normal', time: 30, qualityDelta: 30, title: "Q1 (CEO): Kitchen Equipment Budgeting", concept: "Capital Optimization vs. Output Quality", desc: "Set your culinary hardware budget: invest in commercial-grade precision ranges or cut costs with budget second-hand appliances?", options: ["Invest in commercial precision kitchen equipment (+Quality)", "Buy cheap second-hand appliances to minimize upfront cost (-Quality)", "Lease uncalibrated residential stoves (-Quality)", "Skip hood ventilation upgrades (-Quality)"] },
+          { type: 'numerical', time: 60, title: "Q2 (CEO): Smart Combi-Oven CapEx ROI", concept: "CapEx Payback & Net Present Value", desc: "Precision combi-ovens cost $1,200,000 upfront and save $45,000/month in labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55,000/month", "Postpone upgrade indefinitely", "Buy uncertified second-hand ovens"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l2_ratatouille', hasGuess: true, time: 45,
+            title: "Q3 (CEO): The Grim Critic at Gusteau's",
+            concept: "Brand Prestige & Quality Execution",
+            desc: "A tall, gaunt, intimidating food critic arrives at your restaurant (Gusteau's) and challenges your kitchen: 'Surprise me with a new kind of dish.'",
+            options: ["Duck à l'Orange", "Coq au Vin", "Bouillabaisse", "Layered vegetable stew with fresh basil on top"]
+          },
+          { type: 'normal', time: 30, title: "Q4 (CEO): Vineyard Exclusivity Contract", concept: "Supplier Bargaining Power", desc: "A vineyard offers 25% off wines if you remove every rival label from your cellar.", options: ["Negotiate tiered rebates while keeping flagship rivals", "Sign 100% exclusivity immediately", "Drop wine service altogether", "Double wine markups across the board"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l2_ramsay', hasGuess: true, time: 45,
+            title: "Q5 (CEO): State's Top Two Critics Arrive!",
+            concept: "Quality Assurance Under Scrutiny",
+            desc: "The two fiercest culinary critics in the state—Gordon Ramsay and Sankha Ghosh—walk in unannounced for a full tasting inspection of your kitchen and menu!",
+            options: ["Serve full signature tasting menu with pride", "Serve pre-made frozen shortcuts to speed up tickets"]
+          },
+          { type: 'normal', time: 30, title: "Q6 (CEO): Delivery App Commission Squeeze", concept: "Channel Margin Dilution", desc: "Third-party delivery apps demand a 30% cut per fine-dining order.", options: ["Build direct VIP takeaway portal & restrict app menu", "Put entire low-margin menu on apps at 30% loss", "Raise dine-in prices 30% to subsidize apps", "Ban all takeout packaging"] },
+          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q7 (CEO): Corporate Gala Catering Contract", concept: "Price Elasticity of Demand", desc: "A financial firm wants a 150-guest tasting dinner at a 20% corporate discount.", options: ["Accept with guaranteed beverage minimum & off-peak date", "Reject to protect menu pricing", "Offer 45% discount with free open bar", "Serve smaller portions silently"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Saturday Night VIP Overbooking", concept: "[Service Recovery & Capacity Management]", desc: "Three prime 8:30 PM tables were double-booked.", options: ["Host guests in lounge with complimentary champagne & amuse-bouche", "Tell guests to wait outside on the sidewalk", "Cancel the latest reservation by text", "Squeeze extra chairs into fire exits"] },
-          { type: 'numerical', time: 60, title: "Q2 (MGR): Table Turnover Optimization", concept: "[RevPASH — Revenue Per Available Seat Hour]", desc: "Average dinner duration is 2.5 hours, leaving 40 walk-ins unseated.", options: ["Streamline dessert/check drop to hit 95-minute turns", "Rush guests by clearing half-full plates", "Eliminate reservations completely", "Close the bar area"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: RATATOUILLE (2007)", time: 45, title: "Q3 (MGR): The Little Chef in the Kitchen", concept: "[Unconventional Talent vs. Health Code]", desc: "You catch your clumsy young line cook taking cooking instructions from a remarkably clean, tiny rodent hidden under his toque—and the dish tastes miraculous.", options: ["Keep the secret & let the duo plate for Anton Ego", "Panic and chase them through the dining room with a broom"] },
-          { type: 'normal', time: 30, title: "Q4 (MGR): Sommelier Pairing Training", concept: "[Upselling & Average Check Size]", desc: "Servers rarely recommend high-margin wine pairings.", options: ["Run pre-shift tastings & offer server pairing incentives", "Force a mandatory 2-drink minimum on every table", "Print a 40-page unindexed wine binder", "Discount all wines by 50%"] },
-          { type: 'cameo', cameoRef: "📺 TV CAMEO: HELL'S KITCHEN — GORDON RAMSAY", time: 45, title: "Q5 (MGR): 'IT'S RAW!!'", concept: "[Quality Gatekeeping at the Pass]", desc: "Gordon Ramsay is inspecting plates at the kitchen pass and screams 'You're going to kill someone!' over a slightly under-rested filet.", options: ["Refire the table immediately & comp their wine", "Send the plate out anyway to keep ticket times low"] },
-          { type: 'normal', time: 30, title: "Q6 (MGR): Food Waste & Prep Forecasting", concept: "[Prime Cost Control (COGS + Labor)]", desc: "Wagyu beef trimmings and truffle sauces are being discarded every Sunday.", options: ["Create a high-margin Sunday Chef's Tasting Special", "Over-order 20% extra to never run out", "Freeze cooked steaks for Tuesday", "Cut portion sizes in half silently"] },
-          { type: 'cameo', cameoRef: "📺 TV CAMEO: THE BEAR (FX SERIES)", time: 45, title: "Q7 (MGR): Online Pre-Order Ticket Printer Jam", concept: "[Crisis Composure Under Pressure]", desc: "Someone left the new online to-go system unrestricted—300 orders print out in 60 seconds right as doors open!", options: ["Pause online portal immediately & triage tickets calmly", "Try to cook all 300 orders while screaming at the line"] },
-          { type: 'normal', time: 30, title: "Q8 (MGR): Influencer Free-Meal Demand", concept: "[Earned Media ROI vs. Brand Integrity]", desc: "A lifestyle blogger with 500K followers demands a free $400 dinner for 4 in exchange for one Story.", options: ["Offer a hosted Chef's Table tasting with tracked promo code", "Comp unlimited top-shelf liquor for their whole group", "Publicly insult them on your restaurant's Instagram", "Ignore all digital marketing"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Dishwashing Machine Leak", concept: "[Sanitation & Service Continuity]", desc: "The commercial sanitizer leaks water onto the kitchen floor mid-service.", options: ["Deploy non-slip mats, call emergency tech & use backup 3-sink bay", "Shut down the entire restaurant immediately", "Let servers walk through puddles", "Stop washing glassware"] }
+          { type: 'normal', time: 30, qualityDelta: 30, title: "Q1 (MGR): Ingredient Sourcing Budget", concept: "Cost Minimization vs. Ingredient Quality", desc: "Choose your daily produce & protein procurement strategy. Remember: guests taste the difference.", options: ["Source farm-fresh organic produce & prime cuts (+Quality)", "Buy cheapest wholesale clearance ingredients (-Quality)", "Mix expired produce into sauces (-Quality)", "Use frozen pre-cooked fillers (-Quality)"] },
+          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q2 (MGR): Saturday Night VIP Overbooking", concept: "Service Recovery & Capacity Management", desc: "Three prime 8:30 PM tables were double-booked.", options: ["Host guests in lounge with complimentary amuse-bouche", "Tell guests to wait outside on the sidewalk", "Cancel latest reservation by text", "Squeeze extra chairs into fire exits"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l2_ratatouille', hasGuess: true, time: 45,
+            title: "Q3 (MGR): The Grim Critic at Gusteau's",
+            concept: "Brand Prestige & Quality Execution",
+            desc: "A tall, gaunt, intimidating food critic arrives at your restaurant (Gusteau's) and challenges your kitchen: 'Surprise me with a new kind of dish.'",
+            options: ["Duck à l'Orange", "Coq au Vin", "Bouillabaisse", "Layered vegetable stew with fresh basil on top"]
+          },
+          { type: 'numerical', time: 60, isLevel2FoodQuestion: true, title: "Q4 (MGR): Table Turnover Optimization", concept: "RevPASH (Revenue Per Seat Hour)", desc: "Average dinner duration is 2.5 hours, leaving 40 walk-ins unseated.", options: ["Streamline dessert/check drop to hit 95-minute turns", "Rush guests by clearing half-full plates", "Eliminate reservations completely", "Close the bar area"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l2_ramsay', hasGuess: true, time: 45,
+            title: "Q5 (MGR): State's Top Two Critics Arrive!",
+            concept: "Quality Assurance Under Scrutiny",
+            desc: "The two fiercest culinary critics in the state—Gordon Ramsay and Sankha Ghosh—walk in unannounced for a full tasting inspection of your kitchen and menu!",
+            options: ["Serve full signature tasting menu with pride", "Serve pre-made frozen shortcuts to speed up tickets"]
+          },
+          {
+            type: 'normal', time: 15, isLevel2FoodQuestion: true,
+            title: "Q6 (MGR): Rapid Floor Encounter (15s!)",
+            concept: "Customer-Delivered Quote & Service Surcharge",
+            desc: "A customer walks into your restaurant, orders a drink, downs it in one gulp, smashes the glass onto the floor, and bellows: 'This drink, I like it! Another!'",
+            options: ["Give him another beer and add an extra glass-damage charge to his bill", "Kick him out of the restaurant immediately"]
+          },
+          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q7 (MGR): Prime Cost & Trim Utilization", concept: "Perishable Inventory Markdown", desc: "Prime beef trimmings and truffle reductions are left over every Sunday.", options: ["Create a high-margin Sunday Chef's Tasting Special", "Over-order 20% extra to never run out", "Freeze cooked steaks for Tuesday", "Cut portion sizes in half silently"] },
+          { type: 'normal', time: 30, title: "Q8 (MGR): Influencer Free-Meal Demand", concept: "Earned Media ROI vs. Brand Integrity", desc: "A lifestyle blogger demands a free $400 dinner for 4 in exchange for one post.", options: ["Offer a hosted Chef's Table tasting with tracked promo code", "Comp unlimited top-shelf liquor for their whole group", "Publicly insult them on Instagram", "Ignore all digital marketing"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Commercial Sanitizer Leak", concept: "Food Safety & Brand Trust", desc: "The dishwashing sanitizer leaks water onto the kitchen floor mid-service.", options: ["Deploy non-slip mats, call emergency tech & use backup 3-sink bay", "Shut down the entire restaurant immediately", "Let servers walk through puddles", "Stop washing glassware"] }
         ]
       },
       3: {
         CEO: [
-          { type: 'numerical', time: 60, title: "Q1 (CEO): Tech Summit Room Block Pricing", concept: "[Yield Management & RevPAR]", desc: "A global tech conference wants 80% of your 200 rooms for 3 nights at a 22% discount.", options: ["Lock in guaranteed block with F&B banquet minimum", "Reject block & gamble on full-rate last-minute tourists", "Give 40% discount with zero deposit", "Overbook 120% of rooms"] },
-          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad & VIP Arrivals", concept: "[Ancillary Luxury Revenue & Compliance]", desc: "Ultra-high-net-worth guests want direct helicopter transfers to your resort roof.", options: ["Secure full aviation & noise permits before launch", "Run unpermitted night landings for VIPs", "Ban all private transfers", "Convert the rooftop pool into a parking lot"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: HOME ALONE 2: LOST IN NEW YORK", time: 45, title: "Q3 (CEO): Kevin McCallister's Plaza Suite", concept: "[Fraud Verification vs. Ultra-VIP Hospitality]", desc: "A sharp-tongued 10-year-old boy walks up to the concierge, plays a deep adult voice recording ('This is Peter McCallister, the father'), and hands over a platinum credit card for your finest suite.", options: ["Verify cardholder authorization directly before handing keys", "Hand over the Royal Suite keys & unlimited room service"] },
-          { type: 'numerical', time: 60, title: "Q4 (CEO): Solar Microgrid Resort CapEx", concept: "[ESG Valuation & Operating Leverage]", desc: "A $2.5M solar + battery microgrid cuts resort utility bills by $70,000/month and qualifies for green bonds.", options: ["Finance microgrid via low-interest green bonds", "Keep relying on expensive diesel backup", "Cut guest air-conditioning to save power", "Sell resort land to pay power bills"] },
-          { type: 'normal', time: 30, title: "Q5 (CEO): Global Luxury Loyalty Alliance", concept: "[Customer Lifetime Value (CLV)]", desc: "Join an international 5-star hotel alliance sharing elite points across 40 countries.", options: ["Join alliance with cross-property suite upgrade perks", "Remain completely isolated with no loyalty program", "Give away free stays with zero qualification", "Charge guests $500 just to join the mailing list"] },
-          { type: 'normal', time: 30, title: "Q6 (CEO): Private Beachfront Marina Expansion", concept: "[Capital Allocation & Permitting]", desc: "Adding 15 superyacht slips could double summer spend per guest.", options: ["Conduct environmental impact study & build eco-marina", "Dredge the reef without permits", "Close the beach to hotel guests", "Build a noisy industrial pier"] },
-          { type: 'normal', time: 30, title: "Q7 (CEO): Sovereign Wealth Co-Investment", concept: "[Equity Dilution vs. Growth Capital]", desc: "An institutional fund offers $10M for 15% equity to fund your next flagship property.", options: ["Accept strategic equity with board governance protections", "Surrender 51% control for $5M", "Take predatory 24% short-term debt instead", "Reject all expansion capital"] }
+          { type: 'numerical', time: 60, title: "Q1 (CEO): Tech Summit Room Block Pricing", concept: "Yield Management & RevPAR", desc: "A global tech conference wants 80% of your 200 rooms for 3 nights at a 22% discount.", options: ["Lock in guaranteed block with F&B banquet minimum", "Reject block & gamble on full-rate last-minute tourists", "Give 40% discount with zero deposit", "Overbook 120% of rooms"] },
+          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad Licensing", concept: "Operating Integrity vs. Regulatory Risk", desc: "Ultra-high-net-worth guests want direct helicopter transfers to your resort roof.", options: ["Secure full aviation & noise permits before launch", "Run unpermitted night landings for VIPs", "Ban all private transfers", "Convert rooftop pool into parking"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l3_homealone', hasGuess: true, time: 45,
+            title: "Q3 (CEO): Solo Kid at Reception",
+            concept: "Fraud Prevention vs. Hospitality",
+            desc: "A young boy walks into your hotel completely alone, introduces himself at reception as Kevin McCallister, claims his dad is busy on a business trip and sent him ahead with his credit card, and requests an exquisite suite.",
+            options: ["Give him the exquisite suite since he is willing to pay", "Refuse check-in, call his parents, and escort him out"]
+          },
+          { type: 'numerical', time: 60, title: "Q4 (CEO): Solar Microgrid Resort CapEx", concept: "CapEx Payback & Net Present Value", desc: "A $2.5M solar microgrid cuts utility bills by $70,000/month and qualifies for green bonds.", options: ["Finance microgrid via low-interest green bonds", "Keep relying on expensive diesel backup", "Cut guest air-conditioning to save power", "Sell resort land to pay power bills"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l3_kajol', hasGuess: false, time: 45,
+            title: "Q5 (CEO): Unbooked Celebrity Film Crew",
+            concept: "Contractual Trust vs. Celebrity PR",
+            desc: "Kajol, Sidharth Malhotra, and their entire film crew arrive at your hotel while shooting a new romantic movie—asking for rooms for the whole team. They made no advance booking, and you don't have enough empty rooms.",
+            options: ["Move existing booked guests to smaller rooms & tell them to adjust", "Politely tell no to Kajol and honor existing guest bookings"]
+          },
+          { type: 'normal', time: 30, title: "Q6 (CEO): Private Beachfront Marina Expansion", concept: "Marginal Revenue vs. Marginal Cost", desc: "Adding 15 superyacht slips could double summer spend per guest.", options: ["Conduct environmental impact study & build eco-marina", "Dredge the reef without permits", "Close the beach to hotel guests", "Build a noisy industrial pier"] },
+          { type: 'normal', time: 30, title: "Q7 (CEO): Sovereign Wealth Co-Investment", concept: "Financial Leverage & Cost of Capital", desc: "An institutional fund offers $10M for 15% equity to fund your next flagship property.", options: ["Accept strategic equity with board governance protections", "Surrender 51% control for $5M", "Take predatory 24% short-term debt instead", "Reject all expansion capital"] }
         ],
         MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "[Service Recovery Paradox]", desc: "AC fails in the Presidential Suite 45 minutes before a headliner celebrity checks in.", options: ["Upgrade to Royal Penthouse + private butler & spa credit", "Place noisy floor fans in the suite", "Offer a 10% discount and hope they don't notice", "Tell them to check in tomorrow"] },
-          { type: 'normal', time: 30, title: "Q2 (MGR): Bollywood Royal Wedding Takeover", concept: "[Event Operations & Crowd Flow]", desc: "A superstar wedding party arrives with 300 guests, elephants, and paparazzi blocking the main porte-cochère.", options: ["Open private VIP valet entrance & dedicated hospitality wing", "Let paparazzi flood the main guest lobby", "Cancel regular guests' spa appointments", "Lock the front gates on the wedding baraat"] },
-          { type: 'cameo', cameoRef: "🎬 MOVIE CAMEO: HOME ALONE 2: LOST IN NEW YORK", time: 45, title: "Q3 (MGR): 'Keep the Change, Ya Filthy Animal!'", concept: "[Security Protocol & Guest Safety]", desc: "Room service delivers a giant ice-cream sundae to Room 411, and terrifying gangster gunfire audio blasts from behind the door—followed by a kid sneaking down the hall with a Polaroid camera.", options: ["Alert security discreetly & check on the minor's welfare", "Tackle the kid in front of lobby guests"] },
-          { type: 'numerical', time: 60, title: "Q4 (MGR): Housekeeping Turnaround Staffing", concept: "[Operational Efficiency & Overtime]", desc: "160 rooms check out at 11 AM while 160 check in at 3 PM.", options: ["Deploy cross-trained floaters & priority VIP room sequencing", "Pay 3x overtime to half the staff", "Delay check-in until 7 PM for everyone", "Skip deep sanitization"] },
-          { type: 'normal', time: 30, title: "Q5 (MGR): Infinity Pool Cabana Pricing", concept: "[Dynamic Ancillary Yield]", desc: "Poolside cabanas sit empty on Tuesdays but sell out by 8 AM on Saturdays.", options: ["Introduce dynamic weekday/weekend cabana tiers with F&B credits", "Keep flat $800/day rate all week", "Make cabanas first-come free-for-all", "Close the pool on weekdays"] },
-          { type: 'normal', time: 30, title: "Q6 (MGR): Lost Diamond Heirloom in Spa", concept: "[Trust & Chain-of-Custody Ethics]", desc: "A guest reports leaving a $90,000 diamond bracelet in a spa locker.", options: ["Lock down spa lockers, review CCTV & log chain-of-custody", "Tell the guest 'Not responsible for lost items'", "Blame the attendant publicly without investigation", "Post about the lost diamond on social media"] },
-          { type: 'normal', time: 30, title: "Q7 (MGR): International Diplomat Dietary Protocol", concept: "[Bespoke Concierge Execution]", desc: "A visiting trade delegation requires strict allergen-free & halal kitchen isolation.", options: ["Assign dedicated prep station, certified chef & sealed tableware", "Cook alongside regular banquet pans", "Serve only plain salads", "Ask guests to bring their own food"] },
-          { type: 'normal', time: 30, title: "Q8 (MGR): Valet Super-Car Scratch Incident", concept: "[Liability Transparency & Goodwill]", desc: "A valet lightly scuffs the carbon-fiber splitter of a guest's Ferrari.", options: ["Notify guest immediately, cover certified dealer repair & comp stay", "Try to hide the scuff with black marker", "Deny the car arrived unscratched", "Fire the valet in front of the guest"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Late-Night Noise Complaint", concept: "[Balancing Competing Guest Segments]", desc: "A rock band's afterparty on Floor 8 is disturbing honeymooners on Floor 7.", options: ["Move band to soundproofed private nightclub lounge with complimentary drinks", "Ignore honeymooners' calls", "Cut power to Floor 8", "Call city police without speaking to guests first"] },
-          { type: 'normal', time: 30, title: "Q10 (MGR): Departure Farewell Experience", concept: "[Peak-End Rule & 5-Star Reviews]", desc: "Guests are checking out at the end of the championship weekend.", options: ["Provide personalized handwritten note, bottled water & express billing", "Make guests wait 30 minutes in a manual checkout line", "Add surprise hidden resort fees at checkout", "Forget to return valet keys promptly"] }
+          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "Service Recovery & Capacity Management", desc: "AC fails in the Presidential Suite 45 minutes before a headliner celebrity checks in.", options: ["Upgrade to Royal Penthouse + private butler & spa credit", "Place noisy floor fans in the suite", "Offer a 10% discount and hope they don't notice", "Tell them to check in tomorrow"] },
+          { type: 'normal', time: 30, title: "Q2 (MGR): Grand Gala Arrival Congestion", concept: "Queuing Theory & Opportunity Cost", desc: "300 gala guests and paparazzi block the main porte-cochère simultaneously.", options: ["Open private VIP valet entrance & dedicated hospitality wing", "Let paparazzi flood the main guest lobby", "Cancel regular guests' spa appointments", "Lock front gates on arriving guests"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l3_homealone', hasGuess: true, time: 45,
+            title: "Q3 (MGR): Solo Kid at Reception",
+            concept: "Fraud Prevention vs. Hospitality",
+            desc: "A young boy walks into your hotel completely alone, introduces himself at reception as Kevin McCallister, claims his dad is busy on a business trip and sent him ahead with his credit card, and requests an exquisite suite.",
+            options: ["Give him the exquisite suite since he is willing to pay", "Refuse check-in, call his parents, and escort him out"]
+          },
+          { type: 'numerical', time: 60, title: "Q4 (MGR): Housekeeping Turnaround Staffing", concept: "Labor Cost Optimization", desc: "160 rooms check out at 11 AM while 160 check in at 3 PM.", options: ["Deploy cross-trained floaters & priority VIP room sequencing", "Pay 3x overtime to half the staff", "Delay check-in until 7 PM for everyone", "Skip deep sanitization"] },
+          {
+            type: 'cameo', isJointCameo: true, cameoId: 'l3_kajol', hasGuess: false, time: 45,
+            title: "Q5 (MGR): Unbooked Celebrity Film Crew",
+            concept: "Contractual Trust vs. Celebrity PR",
+            desc: "Kajol, Sidharth Malhotra, and their entire film crew arrive at your hotel while shooting a new romantic movie—asking for rooms for the whole team. They made no advance booking, and you don't have enough empty rooms.",
+            options: ["Move existing booked guests to smaller rooms & tell them to adjust", "Politely tell no to Kajol and honor existing guest bookings"]
+          },
+          { type: 'normal', time: 30, title: "Q6 (MGR): Lost Diamond Heirloom in Spa", concept: "Food Safety & Brand Trust", desc: "A guest reports leaving a $90,000 diamond bracelet in a spa locker.", options: ["Lock down spa lockers, review CCTV & log chain-of-custody", "Tell guest 'Not responsible for lost items'", "Blame attendant publicly without investigation", "Post about lost diamond on social media"] },
+          { type: 'normal', time: 30, title: "Q7 (MGR): Diplomat Allergen & Halal Protocol", concept: "Bespoke Concierge Execution", desc: "A visiting delegation requires strict allergen-free & halal kitchen isolation.", options: ["Assign dedicated prep station, certified chef & sealed tableware", "Cook alongside regular banquet pans", "Serve only plain salads", "Ask guests to bring their own food"] },
+          { type: 'normal', time: 30, title: "Q8 (MGR): Valet Super-Car Scuff Incident", concept: "Liability Transparency & Goodwill", desc: "A valet lightly scuffs the carbon-fiber splitter of a guest's Ferrari.", options: ["Notify guest immediately, cover certified dealer repair & comp stay", "Try to hide the scuff with black marker", "Deny the car arrived unscratched", "Fire the valet in front of the guest"] },
+          { type: 'normal', time: 30, title: "Q9 (MGR): Late-Night Floor Noise Conflict", concept: "Balancing Competing Guest Segments", desc: "A band's afterparty on Floor 8 is disturbing honeymooners on Floor 7.", options: ["Move band to soundproofed private lounge with complimentary drinks", "Ignore honeymooners' calls", "Cut power to Floor 8", "Call police without speaking to guests first"] },
+          { type: 'normal', time: 30, title: "Q10 (MGR): Championship Checkout Farewell", concept: "Peak-End Rule & 5-Star Reviews", desc: "Guests are checking out at the end of the tournament weekend.", options: ["Provide personalized handwritten note, bottled water & express billing", "Make guests wait 30 minutes in manual checkout line", "Add surprise hidden resort fees at checkout", "Forget to return valet keys promptly"] }
         ]
       }
     };
@@ -469,10 +622,12 @@
       teamData.persistentName = team.persistentName;
       teamData.venueName = team.venueName;
       teamData.role = role;
+      teamData.startMode = team.startMode;
       currentLevel = srvLevel || 1;
       currentQuestionIndex = savedProgress;
 
       document.getElementById('setup-screen').style.display = 'none';
+      document.getElementById('debrief-screen').style.display = 'none';
       document.getElementById('game-screen').style.display = 'block';
       document.getElementById('team-header').innerText = `${team.persistentName.toUpperCase()} (${role}) • L${currentLevel}`;
 
@@ -481,8 +636,11 @@
     });
 
     socket.on('level_changed', ({ level }) => {
+      clearInterval(debriefInterval);
       currentLevel = level;
       currentQuestionIndex = 0;
+      document.getElementById('debrief-screen').style.display = 'none';
+      document.getElementById('game-screen').style.display = 'block';
       document.getElementById('team-header').innerText = `${teamData.persistentName.toUpperCase()} (${teamData.role}) • L${currentLevel}`;
       renderQuestion(0);
     });
@@ -492,7 +650,7 @@
       location.reload();
     });
 
-    // --- SUDDEN MACRO EMERGENCY INTERRUPT WITH CONTINUOUS LOUD SIREN ---
+    // --- SUDDEN MACRO EMERGENCY INTERRUPT WITH CONTINUOUS SIREN ---
     socket.on('macro_emergency_start', (emergency) => {
       if (!teamData.persistentName) return;
 
@@ -543,7 +701,6 @@
       clearInterval(emergInterval);
       document.getElementById('emergency-overlay').style.display = 'none';
 
-      // Stop continuous siren & return to calm Wii-style groove
       bgmMode = 'calm';
       stopContinuousSiren();
       if (bgmEnabled) startBgm();
@@ -552,6 +709,63 @@
         resumeTimer(pausedTimeLeft);
       }
     });
+
+    // --- END-OF-LEVEL MISTAKE DEBRIEF (30s if <=4 mistakes, 45s if >4 mistakes, skippable) ---
+    socket.on('show_level_debrief', ({ level, mistakes }) => {
+      document.getElementById('game-screen').style.display = 'none';
+      const debriefScreen = document.getElementById('debrief-screen');
+      debriefScreen.style.display = 'block';
+
+      const count = mistakes.length;
+      const duration = count > 4 ? 45 : 30;
+      document.getElementById('debrief-subtitle').innerText =
+        count === 0
+          ? `Flawless execution in Level ${level}! Zero operational mistakes recorded.`
+          : `You made ${count} mistake${count > 1 ? 's' : ''} in Level ${level}. Review below before the next sector opens:`;
+
+      const listDiv = document.getElementById('debrief-list');
+      listDiv.innerHTML = '';
+
+      if (count === 0) {
+        listDiv.innerHTML = `<div class="mistake-item" style="border-left-color:#15803D;"><strong>🌟 Clean Ledger:</strong> Every decision protected margins and customer trust.</div>`;
+      } else {
+        mistakes.forEach(m => {
+          const item = document.createElement('div');
+          item.className = 'mistake-item';
+          item.innerHTML = `
+            <div style="font-weight:700; color:var(--ft-ink);">${m.title}</div>
+            <div style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--sim-red); margin:4px 0;">
+              IMPACT: ${m.cashLoss < 0 ? '-$' + Math.abs(m.cashLoss).toLocaleString() : '$0'} | Goodwill: ${m.ratingLoss}★
+            </div>
+            <div style="font-size:0.86rem; color:var(--ft-muted); line-height:1.4;"><strong>Better Move:</strong> ${m.advice}</div>
+            ${m.isRepeat ? `<div class="repeat-banner">${m.repeatNote}</div>` : ''}
+          `;
+          listDiv.appendChild(item);
+        });
+      }
+
+      let dLeft = duration;
+      const dTimer = document.getElementById('debrief-timer');
+      dTimer.innerText = `00:${dLeft}`;
+      clearInterval(debriefInterval);
+      debriefInterval = setInterval(() => {
+        dLeft--;
+        dTimer.innerText = `00:${dLeft < 10 ? '0' + dLeft : dLeft}`;
+        if (dLeft <= 0) {
+          finishDebrief();
+        }
+      }, 1000);
+    });
+
+    function finishDebrief() {
+      clearInterval(debriefInterval);
+      document.getElementById('debrief-screen').innerHTML = `
+        <div style="text-align:center; padding:12px 0;">
+          <h2>🎉 Level ${currentLevel} Complete!</h2>
+          <p style="color: var(--ft-muted);">Eyes on the main projector screen for live standings & next round launch!</p>
+        </div>
+      `;
+    }
 
     function startTimer(seconds, categoryType) {
       clearInterval(timerInterval);
@@ -592,6 +806,7 @@
       teamData.persistentName = document.getElementById('persistentName').value.trim() || 'Apex Corp';
       teamData.venueName = document.getElementById('venueName').value.trim() || 'Quick Stop';
       teamData.role = document.getElementById('role').value;
+      teamData.startMode = document.getElementById('startMode').value;
 
       localStorage.setItem('bec_player_session', JSON.stringify(teamData));
       socket.emit('register_team', teamData);
@@ -604,21 +819,25 @@
       if (index >= levelSet.length) {
         clearInterval(timerInterval);
         pausedTimeLeft = null;
-        document.getElementById('game-screen').innerHTML = `
-          <div class="card" style="text-align: center;">
-            <h2>🎉 Level ${currentLevel} Decisions Complete!</h2>
-            <p style="color: var(--ft-muted);">Keep eyes on the main projector screen for live standings & market dispatches!</p>
-          </div>
-        `;
+        socket.emit('request_level_debrief', { persistentName: teamData.persistentName });
         return;
       }
 
       const q = levelSet[index];
       const cameoWrap = document.getElementById('cameo-tag-wrap');
-      cameoWrap.innerHTML = q.cameoRef ? `<span class="cameo-badge">${q.cameoRef}</span>` : '';
+      // Blind cameo: NO movie/series title revealed!
+      cameoWrap.innerHTML = q.isJointCameo ? `<span class="cameo-badge">🎭 SPECIAL ENCOUNTER • JOINT DECISION</span>` : '';
+
+      const guessBox = document.getElementById('movie-guess-container');
+      const guessInput = document.getElementById('movie-guess-input');
+      guessInput.value = '';
+      guessBox.style.display = q.hasGuess ? 'block' : 'none';
+
+      // Hide Hint/Skip during Joint Cameos
+      document.getElementById('lifeline-card').style.display = q.isJointCameo ? 'none' : 'block';
 
       document.getElementById('question-title').innerText = q.title;
-      document.getElementById('concept-tag').innerText = q.concept;
+      document.getElementById('concept-tag').innerText = `[Concept: ${q.concept}]`;
       document.getElementById('question-desc').innerText = q.desc;
 
       const container = document.getElementById('options-container');
@@ -628,22 +847,44 @@
         const btn = document.createElement('button');
         btn.className = 'btn btn-action';
         btn.innerText = optText;
-        btn.onclick = () => submitChoice(optIdx);
+        btn.onclick = () => submitChoice(optIdx, q);
         container.appendChild(btn);
       });
 
       startTimer(q.time, q.type);
     }
 
-    function submitChoice(choiceIndex) {
+    function submitChoice(choiceIndex, q) {
       playSynthTone(800, 0.05);
-      socket.emit('submit_solo_choice', {
-        persistentName: teamData.persistentName,
-        role: teamData.role,
-        choiceIndex: choiceIndex,
-        isHintUsed: hintUsedThisQuestion,
-        isSkipUsed: false
-      });
+      if (q && q.isJointCameo) {
+        const guessVal = document.getElementById('movie-guess-input').value;
+        socket.emit('submit_joint_cameo', {
+          persistentName: teamData.persistentName,
+          role: teamData.role,
+          cameoId: q.cameoId,
+          choiceIndex,
+          movieGuess: guessVal,
+          qTitle: q.title,
+          conceptTag: q.concept
+        });
+      } else {
+        // For Level 2 Q1 budgeting questions, option 0 adds +30 quality, others -20 quality
+        let qDelta = null;
+        if (q && typeof q.qualityDelta === 'number') {
+          qDelta = choiceIndex === 0 ? 30 : -20;
+        }
+        socket.emit('submit_solo_choice', {
+          persistentName: teamData.persistentName,
+          role: teamData.role,
+          choiceIndex,
+          isHintUsed: hintUsedThisQuestion,
+          isSkipUsed: false,
+          qTitle: q ? q.title : '',
+          conceptTag: q ? q.concept : '',
+          qualityDelta: qDelta,
+          isLevel2FoodQuestion: !!(q && q.isLevel2FoodQuestion)
+        });
+      }
 
       currentQuestionIndex++;
       renderQuestion(currentQuestionIndex);
@@ -652,17 +893,21 @@
     function useHint() {
       playSynthTone(500, 0.05);
       hintUsedThisQuestion = true;
-      alert("💡 ANALYST BRIEFING: Evaluate short-term liquidity vs. long-term customer lifetime value!");
+      alert("💡 ANALYST BRIEFING: Weigh long-term customer trust & unit economics over short-term shortcuts!");
     }
 
     function useSkip() {
       playSynthTone(300, 0.1);
+      const levelSet = (QUESTION_BANK[currentLevel] && QUESTION_BANK[currentLevel][teamData.role]) || [];
+      const q = levelSet[currentQuestionIndex];
       socket.emit('submit_solo_choice', {
         persistentName: teamData.persistentName,
         role: teamData.role,
         choiceIndex: -1,
         isHintUsed: false,
-        isSkipUsed: true
+        isSkipUsed: true,
+        qTitle: q ? q.title : 'Timed-Out Decision',
+        conceptTag: q ? q.concept : ''
       });
 
       currentQuestionIndex++;
