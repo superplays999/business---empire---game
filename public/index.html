@@ -1,477 +1,1268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>The Business Empire — Host Projector</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ft-paper: #FFF1E5;
-      --ft-paper-dark: #F2DFCE;
-      --ft-ink: #1A1817;
-      --ft-muted: #59524C;
-      --ft-claret: #990F3D;
-      --ft-teal: #0D7680;
-      --sim-slate: #262A33;
-      --sim-border: #D6C3B2;
-      --sim-green: #15803D;
-      --sim-gold: #B45309;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Business Empire Championship — Host Command Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  :root {
+    --paper-bg: #FFF1E5;
+    --paper-card: #F8E5D4;
+    --rule: #D9C3B0;
+    --ink: #1A1817;
+    --muted: #57534E;
+    --ft-claret: #990F3D;
+    --slate-dark: #262A33;
+    --slate-card: #313642;
+    --slate-border: #434A59;
+    --biz-green: #15803D;
+    --biz-green-bright: #4ADE80;
+    --danger-red: #B91C1C;
+    --gold: #D97706;
+    --indigo: #4338CA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper-bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding-bottom: 54px;
+    overflow-x: hidden;
+  }
+  body.emergency-flash { animation: crisisBg 0.8s infinite alternate; }
+  @keyframes crisisBg {
+    from { background: #3b0707; color: #fff; }
+    to { background: #7f1d1d; color: #fff; }
+  }
 
-    body {
-      background-color: var(--ft-paper);
-      color: var(--ft-ink);
-      font-family: 'Inter', -apple-system, sans-serif;
-      margin: 0;
-      padding: 24px 28px 80px 28px;
-      overflow-x: hidden;
-      background-image: radial-gradient(#E5D0BE 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
+  /* Masthead Header */
+  header {
+    border-bottom: 3px solid var(--ink);
+    background: var(--paper-bg);
+    padding: 13px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  body.emergency-flash header {
+    background: #450a0a;
+    border-color: #EF4444;
+  }
+  .masthead h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.72rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ft-claret);
+    line-height: 1.08;
+  }
+  body.emergency-flash .masthead h1 { color: #FECACA; }
+  .masthead .sub {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  body.emergency-flash .masthead .sub { color: #FEE2E2; }
 
-    .masthead {
-      max-width: 1060px;
-      margin: 0 auto 22px auto;
-      border-top: 4px solid var(--ft-ink);
-      border-bottom: 2px solid var(--ft-ink);
-      padding: 14px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--ft-paper);
-    }
+  .top-badges {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 6px 11px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+  }
+  .pill.claret {
+    background: var(--ft-claret);
+    color: #fff;
+    border-color: var(--ft-claret);
+  }
+  .pill.crisis {
+    background: #000;
+    color: #FCA5A5;
+    border-color: #EF4444;
+    display: none;
+  }
+  body.emergency-flash .pill.crisis { display: inline-block; }
 
-    .brand-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 2.1rem;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      margin: 0;
-      color: var(--ft-ink);
-      text-transform: uppercase;
-    }
+  /* Master BGM Console */
+  .audio-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border: 1.5px solid var(--slate-dark);
+    background: #fff;
+    color: var(--ink);
+    flex-wrap: wrap;
+  }
+  .audio-bar .bgm-meta { line-height: 1.15; }
+  .audio-bar .bgm-name {
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: block;
+  }
+  .audio-bar .bgm-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    display: block;
+  }
+  .audio-bar .bgm-status.err { color: var(--danger-red); font-weight: 700; }
+  .audio-bar button {
+    background: var(--slate-dark);
+    color: #fff;
+    border: none;
+    padding: 6px 11px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .audio-bar button.playing { background: var(--biz-green); }
+  .audio-bar input[type="range"] {
+    width: 74px;
+    accent-color: var(--ft-claret);
+    cursor: pointer;
+  }
 
-    .edition-line {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--ft-claret);
-      letter-spacing: 0.8px;
-      margin-top: 4px;
-    }
+  /* Main Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 20px;
+    padding: 18px 26px;
+    max-width: 1560px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .grid { grid-template-columns: 1fr; }
+  }
 
-    .host-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ft-claret);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(26, 24, 23, 0.06);
+  }
+  .card.slate {
+    background: var(--slate-dark);
+    color: #F3F4F6;
+    border: none;
+    border-top: 4px solid var(--biz-green);
+  }
+  .card h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
 
-    .host-controls button {
-      background: var(--ft-paper-dark);
-      color: var(--ft-ink);
-      border: 1.5px solid var(--ft-ink);
-      padding: 8px 13px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      transition: all 0.12s ease;
-    }
+  /* Countdown Display */
+  .timer-box {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 2.1rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    background: var(--slate-dark);
+    color: #fff;
+    border-left: 5px solid var(--biz-green);
+    min-width: 96px;
+    text-align: center;
+  }
+  .timer-box.cameo { border-color: var(--gold); color: #FDE68A; }
+  .timer-box.warn { border-color: #F59E0B; color: #FDE68A; }
+  .timer-box.crit {
+    border-color: #EF4444;
+    color: #FECACA;
+    animation: pulse 0.65s infinite alternate;
+  }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.62; } }
 
-    .host-controls button:hover { background: var(--ft-ink); color: var(--ft-paper); }
-    .btn-music { background: var(--ft-teal) !important; color: #FFF !important; border-color: var(--ft-teal) !important; }
-    .btn-emerg { background: #B91C1C !important; color: #FFF !important; border-color: #7F1D1D !important; }
-    .btn-finale { background: var(--ft-claret) !important; color: #FFF !important; border-color: var(--ft-claret) !important; }
+  .tag-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+  }
+  .tag.cameo { background: #FEF3C7; border-color: var(--gold); color: #92400E; }
+  .tag.rec { background: #E0E7FF; border-color: var(--indigo); color: #312E81; }
+  .tag.emg { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
+  .tag.concept { background: #ECFDF5; border-color: var(--biz-green); color: #065F46; }
 
-    .leaderboard-container {
-      position: relative;
-      width: 100%;
-      max-width: 1060px;
-      margin: 0 auto;
-      height: 580px;
-    }
+  .prompt-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.32rem;
+    line-height: 1.45;
+    margin: 10px 0 14px;
+    padding: 16px;
+    background: var(--paper-bg);
+    border-left: 4px solid var(--ft-claret);
+    color: var(--ink);
+    white-space: pre-line;
+  }
 
-    .team-card {
-      position: absolute;
-      width: 100%;
-      height: 78px;
-      background: #FFFFFF;
-      border: 1.5px solid var(--sim-border);
-      border-left: 6px solid var(--sim-slate);
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      box-sizing: border-box;
-      box-shadow: 0 4px 12px rgba(26, 24, 23, 0.08);
-      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
-    }
+  /* Control Deck */
+  .ctrl-group {
+    border-top: 1px solid var(--rule);
+    padding-top: 12px;
+    margin-top: 14px;
+  }
+  .ctrl-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button.ctrl {
+    padding: 9px 13px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  button.ctrl:hover { background: var(--ink); color: #fff; }
+  button.ctrl.primary { background: var(--ft-claret); color: #fff; border-color: var(--ft-claret); }
+  button.ctrl.primary:hover { background: #780A2E; }
+  button.ctrl.green { background: var(--biz-green); color: #fff; border-color: var(--biz-green); }
+  button.ctrl.green:hover { background: #166534; }
+  button.ctrl.danger { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
+  button.ctrl.danger:hover { background: #991B1B; }
+  button.ctrl.slate { background: var(--slate-dark); color: #fff; border-color: var(--slate-dark); }
 
-    .team-card.rank-1 { border-left: 8px solid var(--ft-claret); background: #FFFDFB; }
-    .team-card.rank-2 { border-left: 8px solid var(--ft-teal); }
-    .team-card.rank-3 { border-left: 8px solid var(--sim-gold); }
+  .inline-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .inline-bar input {
+    flex: 1;
+    min-width: 180px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--rule);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.86rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  .inline-bar input.cap-input {
+    flex: 0 0 96px;
+    min-width: 96px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
 
-    .rank-badge {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.7rem;
-      font-weight: 900;
-      width: 58px;
-      color: var(--ft-claret);
-    }
+  /* Tables (Results, Debrief, Podium) */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.82rem;
+  }
+  .data-table th, .data-table td {
+    border: 1px solid var(--rule);
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .data-table th {
+    background: var(--paper-card);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .pos { color: var(--biz-green); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .neg { color: var(--danger-red); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .mid { color: var(--gold); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
+  .podium-1 td { background: #FEF3C7; font-weight: 700; }
+  .dq-row td { background: #FEE2E2; opacity: 0.72; text-decoration: line-through; }
 
-    .team-info { flex-grow: 1; }
-    .team-name {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--ft-ink);
-    }
+  .rule-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.71rem;
+    color: var(--muted);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 8px 11px;
+    margin-top: 12px;
+  }
 
-    .venue-name {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--ft-muted);
-      margin-top: 2px;
-    }
+  /* Kahoot-Style Dark-Slate Animated Leaderboard */
+  .lb-head-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: #93C5FD;
+    display: flex;
+    gap: 12px;
+  }
+  .lb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+  }
+  .lb-empty {
+    color: #9CA3AF;
+    font-size: 0.85rem;
+    padding: 18px;
+    border: 1px dashed var(--slate-border);
+    text-align: center;
+  }
+  .lb-row {
+    background: var(--slate-card);
+    border: 1px solid var(--slate-border);
+    border-left: 5px solid #64748B;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 38px 1fr auto;
+    align-items: start;
+    gap: 10px;
+    will-change: transform;
+  }
+  .lb-row.rank-1 { border-left-color: #F59E0B; background: #3b3526; }
+  .lb-row.rank-2 { border-left-color: #CBD5E1; }
+  .lb-row.rank-3 { border-left-color: #B45309; }
+  .lb-row.submitted { border-left-color: #22C55E; }
+  .lb-row.dq {
+    opacity: 0.56;
+    border-left-color: #EF4444;
+    background: #3a2326;
+  }
+  .lb-rank {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #FCD34D;
+    padding-top: 2px;
+  }
+  .lb-name {
+    font-weight: 800;
+    font-size: 0.96rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .lb-meta {
+    font-size: 0.71rem;
+    color: #CBD5E1;
+    margin-top: 3px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .lb-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+    flex-wrap: wrap;
+  }
+  .lb-btn {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border: 1px solid #64748B;
+    background: #1F242D;
+    color: #F3F4F6;
+    cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .lb-btn.fine { border-color: #F59E0B; color: #FDE68A; }
+  .lb-btn.fine:hover { background: #92400E; color: #fff; }
+  .lb-btn.dq { border-color: #EF4444; color: #FCA5A5; }
+  .lb-btn.dq:hover { background: #991B1B; color: #fff; }
+  .lb-btn.reinstate { border-color: #4ADE80; color: #86EFAC; }
+  .lb-btn.reinstate:hover { background: #166534; color: #fff; }
 
-    .stat-box { text-align: right; }
-    .net-worth {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--sim-green);
-    }
+  .lb-score {
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .lb-cash {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--biz-green-bright);
+  }
+  .lb-row.dq .lb-cash { color: #FCA5A5; text-decoration: line-through; }
+  .lb-stars { font-size: 0.72rem; color: #FDE68A; margin-top: 2px; }
+  .lb-subcash { font-size: 0.68rem; color: #94A3B8; margin-top: 2px; }
 
-    .rating-stars {
-      font-family: 'IBM Plex Mono', monospace;
-      color: var(--sim-gold);
-      font-weight: 700;
-      font-size: 0.92rem;
-      margin-top: 2px;
-    }
+  .mini-badge {
+    padding: 1px 6px;
+    font-weight: 700;
+    font-size: 0.64rem;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .mini-badge.cheat { background: #DC2626; color: #fff; }
+  .mini-badge.qcut { background: #B45309; color: #fff; }
+  .mini-badge.dq { background: #000; color: #FCA5A5; border: 1px solid #EF4444; }
+  .mini-badge.sub { background: #15803D; color: #fff; }
 
-    .ticker-wrap {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background: var(--ft-ink);
-      color: var(--ft-paper);
-      border-top: 3px solid var(--ft-claret);
-      padding: 12px 0;
-      font-family: 'IBM Plex Mono', monospace;
-      font-weight: 600;
-      font-size: 1.05rem;
-      overflow: hidden;
-      white-space: nowrap;
-      z-index: 1000;
-    }
+  /* Anti-Cheat Monitor */
+  .ac-panel {
+    margin-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 12px;
+  }
+  .ac-head {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #FCA5A5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .log-list {
+    max-height: 190px;
+    overflow-y: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+  }
+  .log-item {
+    padding: 5px 4px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .log-item.strike { color: #FCA5A5; }
+  .log-item.fine { color: #FDE68A; }
+  .log-item.dq { color: #F87171; font-weight: 700; }
+  .log-item.empty { color: #9CA3AF; }
 
-    .ticker-tag {
-      background: var(--ft-claret);
-      color: #FFF;
-      padding: 4px 10px;
-      margin-right: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
+  /* Toast Alerts */
+  #toastContainer {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 500;
+    pointer-events: none;
+  }
+  .toast {
+    background: #7F1D1D;
+    color: #fff;
+    border: 2px solid #EF4444;
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    max-width: 360px;
+    animation: slideIn 0.25s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 
-    .ticker-move {
-      display: inline-block;
-      padding-left: 100%;
-      animation: ticker 22s linear infinite;
-    }
+  /* Inline Host Fine / DQ Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    padding: 16px;
+  }
+  .modal-backdrop.hidden { display: none; }
+  .modal {
+    background: var(--paper-bg);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-top: 6px solid var(--ft-claret);
+    width: 100%;
+    max-width: 430px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+  .modal h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.35rem;
+    margin-bottom: 4px;
+  }
+  .modal .modal-sub {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .modal label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+    margin-top: 10px;
+  }
+  .modal input {
+    width: 100%;
+    padding: 10px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.94rem;
+  }
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .preset-btn {
+    padding: 5px 9px;
+    border: 1px solid var(--ink);
+    background: var(--paper-card);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .preset-btn:hover { background: var(--ink); color: #fff; }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
 
-    @keyframes ticker {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-100%, 0, 0); }
-    }
-  </style>
+  /* BBC-Style Bottom Scrolling News Ticker */
+  .ticker-wrap {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: var(--slate-dark);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    border-top: 2px solid var(--ft-claret);
+    z-index: 200;
+    overflow: hidden;
+  }
+  .ticker-badge {
+    background: var(--ft-claret);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.74rem;
+    letter-spacing: 0.09em;
+    padding: 0 15px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .ticker-badge.crisis { background: #DC2626; }
+  .ticker-track {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .ticker-text {
+    display: inline-block;
+    padding-left: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.87rem;
+    font-weight: 600;
+    animation: scrollTicker 38s linear infinite;
+  }
+  @keyframes scrollTicker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+</style>
 </head>
 <body>
 
+<div id="toastContainer"></div>
+
+<header>
   <div class="masthead">
-    <div>
-      <h1 class="brand-title">The Business Empire</h1>
-      <div id="level-subtitle" class="edition-line">LEVEL 1: CONVENIENCE STORE • LIVE MARKET LEDGER</div>
-    </div>
-    <div class="host-controls">
-      <button class="btn-music" id="music-btn" onclick="toggleAudio()">🔊 Wii BGM: OFF</button>
-      <button onclick="setLevel(1)">L1: Store</button>
-      <button onclick="setLevel(2)">L2: Dining</button>
-      <button onclick="setLevel(3)">L3: Hotel</button>
-      <button class="btn-emerg" onclick="triggerEmergency()">🚨 Siren Test</button>
-      <button class="btn-finale" onclick="toggleFinale()">✨ Finale Bonus</button>
-      <button onclick="resetGame()">🔄 Reset</button>
+    <h1>Business Empire Championship</h1>
+    <div class="sub">Host Projector Command Console • Player Link: /player.html</div>
+  </div>
+  <div class="top-badges">
+    <span class="pill claret" id="levelPill">LEVEL 1 • CONVENIENCE STORE</span>
+    <span class="pill" id="phasePill">PHASE: LOBBY</span>
+    <span class="pill" id="capPill">CAP: UNLIMITED</span>
+    <span class="pill crisis">🚨 SIREN LIVE ON PLAYER PHONES</span>
+    <div class="audio-bar">
+      <div class="bgm-meta">
+        <span class="bgm-name" id="bgmLabel">BGM: Bossa Antigua</span>
+        <span class="bgm-status" id="bgmStatus">Standby</span>
+      </div>
+      <button id="bgmToggle">Play BGM</button>
+      <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.35" title="Master BGM Volume" />
     </div>
   </div>
+</header>
 
-  <div class="leaderboard-container" id="leaderboard"></div>
+<main class="grid">
+  <!-- LEFT: STAGE, QUESTION, DEBRIEF, PODIUM & HOST CONTROLS -->
+  <section class="card">
+    <h2>
+      <span id="stageTitle">Tournament Lobby</span>
+      <span class="timer-box" id="timerDisplay">--s</span>
+    </h2>
+    <div class="tag-row" id="stageTags"></div>
+    <div class="prompt-text" id="stagePrompt">
+      Students join at <strong>/player.html</strong> using the exact same team name to lock permanent <strong>CEO</strong> and <strong>Manager</strong> roles. Open <strong>Level 1 Foundations</strong> when ready.
+    </div>
+    <div id="stageExtra"></div>
 
-  <div class="ticker-wrap">
-    <div class="ticker-move" id="ticker-text">
-      <span class="ticker-tag">FT LIVE WIRE</span> Level 1 Convenience Store trading floor open. Monitor district bulletins and market sentiment...
+    <div class="ctrl-group">
+      <div class="ctrl-label">Tournament Flow</div>
+      <div class="controls">
+        <button class="ctrl" onclick="startLevel(1)">Open L1 Foundations</button>
+        <button class="ctrl" onclick="startLevel(2)">Open L2 Foundations</button>
+        <button class="ctrl" onclick="startLevel(3)">Open L3 Foundations</button>
+        <button class="ctrl primary" id="nextBtn" onclick="socket.emit('host:next_decision')">Next Decision ▸</button>
+        <button class="ctrl green" onclick="socket.emit('host:end_round')">Close &amp; Score Round</button>
+        <button class="ctrl danger" id="emgBtn" onclick="triggerEmergency()">🚨 Trigger L1 Emergency (15s)</button>
+        <button class="ctrl" onclick="socket.emit('host:start_debrief')">Level Debrief</button>
+        <button class="ctrl primary" onclick="socket.emit('host:final_results')">🏆 Final Standings</button>
+        <button class="ctrl slate" id="resetBtn" onclick="handleResetTap()">Reset Game</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-label">Live News Ticker &amp; Team Cap</div>
+      <div class="inline-bar">
+        <input id="customTicker" maxlength="140" placeholder="Broadcast BBC-style breaking desk headline..." />
+        <button class="ctrl" onclick="pushCustomTicker()">Broadcast</button>
+      </div>
+      <div class="inline-bar">
+        <input id="maxTeamsInput" class="cap-input" type="number" min="1" max="200" placeholder="Max" />
+        <button class="ctrl" onclick="applyMaxTeams()">Set Team Cap</button>
+        <button class="ctrl" onclick="clearMaxTeams()">Unlimited</button>
+      </div>
+    </div>
+
+    <div class="rule-strip">
+      <span>Scratch: $10M / 0.0★ / 1.0x loss</span>
+      <span>Established: $6.5M / 4.0★ / 1.5x loss</span>
+      <span>Hint: -$50k</span>
+      <span>Skip: -$300k</span>
+      <span>Mismatch: 50% wrong</span>
+      <span>Cameo Guess: +50% gain</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: DARK-SLATE KAHOOT-STYLE LEADERBOARD & ANTI-CHEAT -->
+  <section class="card slate">
+    <h2>
+      <span>Live Market Leaderboard</span>
+      <span class="lb-head-meta">
+        <span id="submittedCount"></span>
+        <span id="teamCount">0 teams</span>
+      </span>
+    </h2>
+    <div class="lb-list" id="leaderboard">
+      <div class="lb-empty">Waiting for teams to check in at /player.html...</div>
+    </div>
+
+    <div class="ac-panel">
+      <div class="ac-head">
+        <span>ANTI-CHEAT STRIKE &amp; ENFORCEMENT LOG</span>
+        <span id="acCount" style="color:#CBD5E1;font-family:'IBM Plex Mono';">0 events</span>
+      </div>
+      <div class="log-list" id="antiCheatLog">
+        <div class="log-item empty">No fullscreen exits, tab switches, fines, or DQs logged.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Inline Fine / Disqualify Modal -->
+<div id="actionModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="modalTitle">Issue Fine</h3>
+    <div class="modal-sub" id="modalSub"></div>
+    <div id="modalAmountWrap">
+      <label for="modalAmount">Cash Deduction ($)</label>
+      <input id="modalAmount" type="number" min="1000" step="1000" value="250000" />
+      <div class="preset-row" id="modalPresets">
+        <button type="button" class="preset-btn" data-amt="100000">$100k</button>
+        <button type="button" class="preset-btn" data-amt="250000">$250k</button>
+        <button type="button" class="preset-btn" data-amt="500000">$500k</button>
+        <button type="button" class="preset-btn" data-amt="1000000">$1M</button>
+      </div>
+    </div>
+    <label for="modalReason">Reason (shown in log &amp; ticker)</label>
+    <input id="modalReason" maxlength="80" placeholder="Repeated tab switch / anti-cheat violation" />
+    <div class="modal-actions">
+      <button type="button" class="ctrl" id="modalCancelBtn">Cancel</button>
+      <button type="button" class="ctrl danger" id="modalConfirmBtn">Confirm</button>
     </div>
   </div>
+</div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    const container = document.getElementById('leaderboard');
-    const cardsMap = new Map();
-    const levelNames = {
-      1: "LEVEL 1: CONVENIENCE STORE • LIVE MARKET LEDGER",
-      2: "LEVEL 2: FINE-DINING RESTAURANT • LIVE MARKET LEDGER",
-      3: "LEVEL 3: LUXURY HOTEL & RESORT • LIVE MARKET LEDGER"
-    };
+<!-- BBC-Style Bottom Scrolling Ticker -->
+<div class="ticker-wrap">
+  <div class="ticker-badge" id="tickerBadge">BREAKING NEWS</div>
+  <div class="ticker-track">
+    <div class="ticker-text" id="tickerText">Connecting to live tournament ledger...</div>
+  </div>
+</div>
 
-    // --- AUTHENTIC WII SPORTS THEME SYNTHESIZER + CONTINUOUS EMERGENCY SIREN ---
-    let audioCtx = null;
-    let musicPlaying = false;
-    let musicMode = 'calm';
-    let musicLoopTimer = null;
-    let stepIdx = 0;
+<audio id="bgmAudio" loop preload="auto"></audio>
 
-    let sirenOsc1 = null;
-    let sirenOsc2 = null;
-    let sirenGain = null;
-    let sirenSweepTimer = null;
+<script>
+const socket = io();
 
-    // Wii Sports Main Theme iconic brass/marimba lead notes (Hz) & durations (beats)
-    const WII_SPORTS_THEME = [
-      { f: 392.00, d: 1.5 }, // G4
-      { f: 440.00, d: 0.5 }, // A4
-      { f: 493.88, d: 1.0 }, // B4
-      { f: 587.33, d: 1.0 }, // D5
-      { f: 523.25, d: 1.5 }, // C5
-      { f: 493.88, d: 0.5 }, // B4
-      { f: 392.00, d: 2.0 }, // G4
-      { f: 0,      d: 0.5 },
-      { f: 392.00, d: 0.5 }, // G4
-      { f: 440.00, d: 0.5 }, // A4
-      { f: 493.88, d: 0.5 }, // B4
-      { f: 523.25, d: 0.5 }, // C5
-      { f: 587.33, d: 1.0 }, // D5
-      { f: 659.25, d: 1.0 }, // E5
-      { f: 587.33, d: 2.0 }, // D5
-      { f: 0,      d: 0.5 },
-      { f: 659.25, d: 1.0 }, // E5
-      { f: 587.33, d: 0.5 }, // D5
-      { f: 523.25, d: 0.5 }, // C5
-      { f: 493.88, d: 1.0 }, // B4
-      { f: 440.00, d: 1.0 }, // A4
-      { f: 392.00, d: 2.0 }, // G4
-      { f: 0,      d: 1.0 }
-    ];
+const bgmAudio = document.getElementById('bgmAudio');
+const bgmToggle = document.getElementById('bgmToggle');
+const bgmVol = document.getElementById('bgmVol');
+const bgmLabel = document.getElementById('bgmLabel');
+const bgmStatus = document.getElementById('bgmStatus');
 
-    function ensureAudioCtx() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+const BGM_TRACKS = {
+  1: { src: '/audio/bgm-level1.mp3', label: 'Bossa Antigua' },
+  2: { src: '/audio/bgm-level2.mp3', label: 'Lobby Time' },
+  3: { src: '/audio/bgm-level3.mp3', label: 'Chopin Nocturne Eb' }
+};
+
+let bgmWanted = false;
+let currentLevel = 1;
+let latestState = null;
+let lastRoundOutcomes = null;
+let lastTickerStr = '';
+let emergencyActive = false;
+let resetArmed = false;
+let resetTimer = null;
+let activeModal = null; // { mode: 'fine'|'dq', teamKey, teamName }
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+function fmtMoney(n) {
+  const num = Math.round(Number(n || 0));
+  return (num < 0 ? '-$' : '$') + Math.abs(num).toLocaleString('en-US');
+}
+
+function fmtSignedMoney(n) {
+  const num = Math.round(Number(n || 0));
+  if (num > 0) return '+$' + num.toLocaleString('en-US');
+  if (num < 0) return '-$' + Math.abs(num).toLocaleString('en-US');
+  return '$0';
+}
+
+// ================= MASTER BGM ENGINE =================
+function setBgmStatus(text, isErr = false) {
+  bgmStatus.textContent = text;
+  bgmStatus.className = 'bgm-status' + (isErr ? ' err' : '');
+}
+
+function syncBgmTrack(lvl) {
+  const tr = BGM_TRACKS[lvl] || BGM_TRACKS[1];
+  bgmLabel.textContent = `BGM: ${tr.label}`;
+  const curPath = bgmAudio.getAttribute('src') || '';
+  if (curPath !== tr.src) {
+    bgmAudio.setAttribute('src', tr.src);
+    bgmAudio.load();
+    bgmAudio.volume = Number(bgmVol.value);
+    if (bgmWanted && !emergencyActive) {
+      bgmAudio.play()
+        .then(() => setBgmStatus(`Playing L${lvl}`))
+        .catch(() => setBgmStatus(`Upload ${tr.src}`, true));
     }
+  }
+}
 
-    function toggleAudio() {
-      ensureAudioCtx();
-      musicPlaying = !musicPlaying;
-      const btn = document.getElementById('music-btn');
+bgmAudio.addEventListener('error', () => {
+  const src = bgmAudio.getAttribute('src') || 'MP3';
+  setBgmStatus(`Missing ${src}`, true);
+});
 
-      if (musicPlaying) {
-        if (musicMode === 'emergency') {
-          btn.innerText = "🚨 SIREN ACTIVE";
-          startContinuousSiren();
-        } else {
-          btn.innerText = "🔊 Wii BGM: ON";
-          startWiiSportsTheme();
-        }
-      } else {
-        btn.innerText = "🔇 Wii BGM: OFF";
-        clearTimeout(musicLoopTimer);
-        stopContinuousSiren();
-      }
+bgmToggle.addEventListener('click', () => {
+  bgmWanted = !bgmWanted;
+  bgmAudio.volume = Number(bgmVol.value);
+  if (bgmWanted) {
+    syncBgmTrack(currentLevel);
+    bgmToggle.textContent = 'Pause BGM';
+    bgmToggle.classList.add('playing');
+    if (emergencyActive) {
+      setBgmStatus('Paused (Crisis)');
+    } else {
+      bgmAudio.play()
+        .then(() => setBgmStatus(`Playing L${currentLevel}`))
+        .catch(() => setBgmStatus('File missing / blocked', true));
     }
+  } else {
+    bgmAudio.pause();
+    bgmToggle.textContent = 'Play BGM';
+    bgmToggle.classList.remove('playing');
+    setBgmStatus('Paused');
+  }
+});
 
-    function startWiiSportsTheme() {
-      stopContinuousSiren();
-      clearTimeout(musicLoopTimer);
-      stepIdx = 0;
+bgmVol.addEventListener('input', () => {
+  bgmAudio.volume = Number(bgmVol.value);
+});
 
-      const playNextNote = () => {
-        if (!musicPlaying || musicMode !== 'calm') return;
-        const note = WII_SPORTS_THEME[stepIdx % WII_SPORTS_THEME.length];
-        const beatMs = 260;
-        const durSec = (note.d * beatMs) / 1000;
+// ================= HOST ACTIONS =================
+function startLevel(lvl) {
+  lastRoundOutcomes = null;
+  socket.emit('host:start_level', { level: lvl });
+}
 
-        if (note.f > 0) {
-          // Warm dual-voice electric piano / brass blend
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc1.type = 'triangle';
-          osc2.type = 'sine';
-          osc1.frequency.setValueAtTime(note.f, audioCtx.currentTime);
-          osc2.frequency.setValueAtTime(note.f * 0.5, audioCtx.currentTime); // Octave warmth
+function triggerEmergency() {
+  socket.emit('host:trigger_emergency', { level: currentLevel });
+}
 
-          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durSec * 0.92);
+function pushCustomTicker() {
+  const el = document.getElementById('customTicker');
+  if (!el.value.trim()) return;
+  socket.emit('host:push_ticker', { text: el.value.trim() });
+  el.value = '';
+}
 
-          osc1.connect(gain);
-          osc2.connect(gain);
-          gain.connect(audioCtx.destination);
+document.getElementById('customTicker').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') pushCustomTicker();
+});
 
-          osc1.start();
-          osc2.start();
-          osc1.stop(audioCtx.currentTime + durSec);
-          osc2.stop(audioCtx.currentTime + durSec);
-        }
+function applyMaxTeams() {
+  const val = Number(document.getElementById('maxTeamsInput').value);
+  if (!val || val < 1) return;
+  socket.emit('host:set_max_teams', { maxTeams: Math.floor(val) });
+}
 
-        stepIdx++;
-        musicLoopTimer = setTimeout(playNextNote, note.d * beatMs);
+function clearMaxTeams() {
+  document.getElementById('maxTeamsInput').value = '';
+  socket.emit('host:set_max_teams', { maxTeams: null });
+}
+
+function handleResetTap() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Confirm Reset!';
+    btn.className = 'ctrl danger';
+    resetTimer = setTimeout(() => {
+      resetArmed = false;
+      btn.textContent = 'Reset Game';
+      btn.className = 'ctrl slate';
+    }, 4500);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  btn.textContent = 'Reset Game';
+  btn.className = 'ctrl slate';
+  lastRoundOutcomes = null;
+  socket.emit('host:reset_game');
+}
+
+// ================= INLINE FINE / DQ MODAL =================
+const actionModal = document.getElementById('actionModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalSub = document.getElementById('modalSub');
+const modalAmountWrap = document.getElementById('modalAmountWrap');
+const modalAmount = document.getElementById('modalAmount');
+const modalReason = document.getElementById('modalReason');
+const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+
+function openTeamModal(mode, teamKey, teamName) {
+  activeModal = { mode, teamKey, teamName };
+  if (mode === 'fine') {
+    modalTitle.textContent = `Fine Team — ${teamName}`;
+    modalSub.textContent = 'Deducts directly from current level cash balance and logs on the ticker.';
+    modalAmountWrap.style.display = 'block';
+    modalAmount.value = 250000;
+    modalReason.value = 'Anti-cheat strike penalty';
+    modalConfirmBtn.textContent = 'Deduct Fine';
+  } else {
+    modalTitle.textContent = `Disqualify — ${teamName}`;
+    modalSub.textContent = 'Locks out both terminals immediately and zeros podium ranking (can reinstate later).';
+    modalAmountWrap.style.display = 'none';
+    modalReason.value = 'Repeated anti-cheat violations';
+    modalConfirmBtn.textContent = 'Disqualify Team';
+  }
+  actionModal.classList.remove('hidden');
+  setTimeout(() => modalReason.focus(), 40);
+}
+
+function closeTeamModal() {
+  activeModal = null;
+  actionModal.classList.add('hidden');
+}
+
+document.getElementById('modalCancelBtn').addEventListener('click', closeTeamModal);
+document.getElementById('modalPresets').addEventListener('click', (e) => {
+  const btn = e.target.closest('.preset-btn');
+  if (btn) modalAmount.value = btn.getAttribute('data-amt');
+});
+modalConfirmBtn.addEventListener('click', () => {
+  if (!activeModal) return;
+  const reason = modalReason.value.trim();
+  if (activeModal.mode === 'fine') {
+    const amount = Math.round(Number(modalAmount.value) || 0);
+    if (amount <= 0) return;
+    socket.emit('host:fine_team', { teamKey: activeModal.teamKey, amount, reason });
+  } else {
+    socket.emit('host:disqualify_team', { teamKey: activeModal.teamKey, reason });
+  }
+  closeTeamModal();
+});
+actionModal.addEventListener('click', (e) => {
+  if (e.target === actionModal) closeTeamModal();
+});
+
+// Delegated listeners for leaderboard & anti-cheat buttons (apostrophe-safe!)
+document.getElementById('leaderboard').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.getAttribute('data-action');
+  const teamKey = btn.getAttribute('data-key');
+  const teamName = btn.getAttribute('data-name');
+  if (action === 'fine') openTeamModal('fine', teamKey, teamName);
+  else if (action === 'dq') openTeamModal('dq', teamKey, teamName);
+  else if (action === 'reinstate') socket.emit('host:reinstate_team', { teamKey });
+});
+
+document.getElementById('antiCheatLog').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.getAttribute('data-action');
+  const teamKey = btn.getAttribute('data-key');
+  const teamName = btn.getAttribute('data-name');
+  if (action === 'fine') openTeamModal('fine', teamKey, teamName);
+  else if (action === 'dq') openTeamModal('dq', teamKey, teamName);
+});
+
+// ================= TOASTS & TICKER =================
+function showToast(msg) {
+  const box = document.getElementById('toastContainer');
+  const div = document.createElement('div');
+  div.className = 'toast';
+  div.textContent = msg;
+  box.appendChild(div);
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transition = 'opacity 0.35s';
+    setTimeout(() => div.remove(), 380);
+  }, 5000);
+}
+
+function updateTicker(items) {
+  const joined = (items || []).join('   •   ');
+  if (joined === lastTickerStr) return;
+  lastTickerStr = joined;
+  const el = document.getElementById('tickerText');
+  el.textContent = joined || 'Live tournament feed standby...';
+}
+
+// ================= KAHOOT-STYLE FLIP LEADERBOARD RENDER =================
+function renderLeaderboard(teams) {
+  const lb = document.getElementById('leaderboard');
+  if (!teams.length) {
+    lb.innerHTML = '<div class="lb-empty">Waiting for teams to check in at /player.html...</div>';
+    return;
+  }
+
+  // Record previous vertical positions for smooth rank swap animation
+  const prevTops = {};
+  lb.querySelectorAll('.lb-row[data-key]').forEach((row) => {
+    prevTops[row.getAttribute('data-key')] = row.getBoundingClientRect().top;
+  });
+
+  lb.innerHTML = teams.map((t, i) => {
+    const rankCls = t.disqualified ? 'dq' : i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+    const subCls = !t.disqualified && t.submitted ? 'submitted' : '';
+    const fdnLabel = t.foundation === 'established' ? 'EST(1.5x)' : t.foundation === 'scratch' ? 'SCRATCH(1x)' : 'NO FDN';
+    return `
+      <div class="lb-row ${rankCls} ${subCls}" data-key="${esc(t.teamKey)}">
+        <div class="lb-rank">${t.disqualified ? 'DQ' : '#' + (i + 1)}</div>
+        <div>
+          <div class="lb-name">
+            <span>${esc(t.teamName)}</span>
+            ${t.disqualified ? '<span class="mini-badge dq">DISQUALIFIED</span>' : ''}
+            ${t.submitted && !t.disqualified ? '<span class="mini-badge sub">LOCKED</span>' : ''}
+            ${t.cheatAlerts > 0 ? `<span class="mini-badge cheat">⚠ ${t.cheatAlerts}</span>` : ''}
+            ${t.kitchenQualityCut ? '<span class="mini-badge qcut">QUALITY CUT</span>' : ''}
+          </div>
+          <div class="lb-meta">
+            <span>CEO:${t.ceoConnected ? '🟢' : t.ceoPresent ? '🟡' : '⚪'}</span>
+            <span>MGR:${t.managerConnected ? '🟢' : t.managerPresent ? '🟡' : '⚪'}</span>
+            <span>${fdnLabel}</span>
+            <span>ERR:${t.mistakes}(${t.recurringMistakes}R)</span>
+            ${t.totalFines > 0 ? `<span style="color:#FDE68A;">FINED:-${fmtMoney(t.totalFines)}</span>` : ''}
+          </div>
+          <div class="lb-actions">
+            ${t.disqualified
+              ? `<button class="lb-btn reinstate" data-action="reinstate" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Reinstate</button>`
+              : `<button class="lb-btn fine" data-action="fine" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Fine $</button>
+                 <button class="lb-btn dq" data-action="dq" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Disqualify</button>`}
+          </div>
+        </div>
+        <div class="lb-score">
+          <div class="lb-cash">${fmtMoney(t.projectedScore)}</div>
+          <div class="lb-stars">${Number(t.avgGoodwill).toFixed(2)}★ • Bonus +${fmtMoney(t.goodwillBonus)}</div>
+          <div class="lb-subcash">L${currentLevel}: ${fmtMoney(t.currentCash)} | ${Number(t.currentGoodwill).toFixed(2)}★</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Play smooth FLIP slide transitions when team positions change
+  lb.querySelectorAll('.lb-row[data-key]').forEach((row) => {
+    const key = row.getAttribute('data-key');
+    if (prevTops[key] === undefined) return;
+    const deltaY = prevTops[key] - row.getBoundingClientRect().top;
+    if (Math.abs(deltaY) < 2) return;
+    row.style.transform = `translateY(${deltaY}px)`;
+    row.style.transition = 'none';
+    requestAnimationFrame(() => {
+      row.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+      row.style.transform = 'translateY(0)';
+    });
+  });
+}
+
+// ================= SOCKET HANDLERS =================
+socket.on('connect', () => socket.emit('host:join'));
+
+socket.on('ticker:update', ({ items }) => updateTicker(items));
+
+socket.on('anti_cheat:alert', (log) => {
+  showToast(`🚨 STRIKE #${log.count}: ${log.teamName} (${log.role}) — ${log.reason}`);
+});
+
+socket.on('round:result', (payload) => {
+  lastRoundOutcomes = payload;
+});
+
+socket.on('siren:play', ({ active }) => {
+  emergencyActive = !!active;
+  document.body.classList.toggle('emergency-flash', emergencyActive);
+  const badge = document.getElementById('tickerBadge');
+  badge.textContent = active ? 'CRISIS ALERT' : 'BREAKING NEWS';
+  badge.className = 'ticker-badge' + (active ? ' crisis' : '');
+  if (active && bgmWanted) {
+    bgmAudio.pause();
+    setBgmStatus('Paused (Crisis)');
+  } else if (!active && bgmWanted) {
+    bgmAudio.play()
+      .then(() => setBgmStatus(`Playing L${currentLevel}`))
+      .catch(() => {});
+  }
+});
+
+socket.on('state:sync', (st) => {
+  latestState = st;
+  currentLevel = st.level;
+  syncBgmTrack(st.level);
+
+  document.getElementById('levelPill').textContent = `LEVEL ${st.level} • ${st.levelMeta.name.toUpperCase()}`;
+  document.getElementById('phasePill').textContent = `PHASE: ${st.phase.replace('_', ' ').toUpperCase()}`;
+  document.getElementById('capPill').textContent = st.maxTeams ? `CAP: ${st.teams.length}/${st.maxTeams}` : 'CAP: UNLIMITED';
+  document.getElementById('emgBtn').textContent = `🚨 Trigger L${st.level} Emergency (15s)`;
+  document.getElementById('teamCount').textContent = `${st.teams.length} team${st.teams.length === 1 ? '' : 's'}`;
+
+  const activeTeams = st.teams.filter((t) => !t.disqualified);
+  const subCount = activeTeams.filter((t) => t.submitted).length;
+  document.getElementById('submittedCount').textContent = (st.phase === 'active' || st.phase === 'emergency')
+    ? `${subCount}/${activeTeams.length} locked`
+    : '';
+
+  updateTicker(st.ticker);
+
+  // Sync emergency visual overlay safely on host reload
+  if (st.phase === 'emergency' && !emergencyActive) {
+    emergencyActive = true;
+    document.body.classList.add('emergency-flash');
+    document.getElementById('tickerBadge').textContent = 'CRISIS ALERT';
+    document.getElementById('tickerBadge').className = 'ticker-badge crisis';
+  } else if (st.phase !== 'emergency' && emergencyActive) {
+    emergencyActive = false;
+    document.body.classList.remove('emergency-flash');
+    document.getElementById('tickerBadge').textContent = 'BREAKING NEWS';
+    document.getElementById('tickerBadge').className = 'ticker-badge';
+  }
+
+  // Stage Display
+  const title = document.getElementById('stageTitle');
+  const tags = document.getElementById('stageTags');
+  const prompt = document.getElementById('stagePrompt');
+  const extra = document.getElementById('stageExtra');
+  tags.innerHTML = '';
+  extra.innerHTML = '';
+
+  if (st.phase === 'lobby') {
+    title.textContent = 'Tournament Lobby';
+    prompt.innerHTML = 'Students join at <strong>/player.html</strong> using identical team names and permanent <strong>CEO</strong> / <strong>Manager</strong> roles. Click <strong>Open L1 Foundations</strong> to begin.';
+  } else if (st.phase === 'foundation') {
+    title.textContent = `Level ${st.level} Foundation Lock — ${st.levelMeta.name}`;
+    prompt.innerHTML = 'Teams choose either <strong>Scratch Start ($10,000,000 • 0.00★ • 1.0x penalty)</strong> or <strong>Established Venture ($6,500,000 • 4.00★ • 1.5x penalty)</strong>.';
+  } else if (st.phase === 'active' || st.phase === 'emergency' || st.phase === 'round_result') {
+    const it = st.activeItem;
+    if (it) {
+      title.textContent = it.isEmergency
+        ? `🚨 ${it.title}`
+        : `Level ${st.level}: ${it.title} (${Math.max(1, st.decisionCursor + 1)}/${st.totalInLevel})`;
+      tags.innerHTML = `
+        <span class="tag">ROLE: ${esc(it.role)}</span>
+        <span class="tag">TIMER: ${it.timer}s</span>
+        ${it.isCameo ? '<span class="tag cameo">🎬 CAMEO • +50% GUESS BONUS</span>' : ''}
+        ${it.isRecurring ? '<span class="tag rec">RECURRING CONCEPT</span>' : ''}
+        ${it.isEmergency ? '<span class="tag emg">UNMUTABLE SIREN ACTIVE</span>' : ''}
+        ${st.phase === 'round_result' ? `<span class="tag concept">${esc(it.concept)}</span>` : '<span class="tag">CONCEPT HIDDEN</span>'}
+      `;
+      prompt.textContent = it.prompt;
+    }
+    if (st.phase === 'round_result' && lastRoundOutcomes && (!st.activeItem || lastRoundOutcomes.id === st.activeItem.id)) {
+      const outcomeLabels = {
+        win: ['Correct', 'pos'],
+        mismatch_half: ['Mismatch (50%)', 'mid'],
+        skip: ['Skipped (-$300k)', 'mid'],
+        wrong: ['Wrong (Full)', 'neg'],
+        timeout: ['Timeout (Full)', 'neg'],
+        locked: ['Quality Lock', 'neg']
       };
-
-      playNextNote();
+      extra.innerHTML = `
+        <table class="data-table">
+          <tr><th>Team</th><th>Outcome</th><th>Cash Δ</th><th>Cameo</th><th>Goodwill Δ</th></tr>
+          ${lastRoundOutcomes.outcomes.map((o) => {
+            const [lbl, cls] = outcomeLabels[o.outcomeType] || ['Resolved', ''];
+            return `<tr>
+              <td><strong>${esc(o.teamName)}</strong></td>
+              <td class="${cls}">${lbl}</td>
+              <td class="${o.cashDelta >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(o.cashDelta)}</td>
+              <td class="pos">${o.cameoBonus ? '+' + fmtMoney(o.cameoBonus) : '—'}</td>
+              <td class="${o.goodwillDelta >= 0 ? 'pos' : 'neg'}">${o.goodwillDelta >= 0 ? '+' : ''}${o.goodwillDelta}★</td>
+            </tr>`;
+          }).join('')}
+        </table>`;
     }
+  } else if (st.phase === 'debrief' && st.debriefPayload) {
+    const d = st.debriefPayload;
+    title.textContent = `Level ${d.level} Debrief — ${d.levelName} (${d.durationSec}s)`;
+    prompt.textContent = `Class error rate: ${d.errorPercent}%. Academic concepts mapped from team decisions and recurring mistakes flagged below:`;
+    extra.innerHTML = `
+      <table class="data-table">
+        <tr><th>Decision</th><th>Academic Concept</th><th>Type</th><th>Misses</th></tr>
+        ${d.missedConcepts.length
+          ? d.missedConcepts.map((m) => `
+              <tr>
+                <td><strong>${esc(m.title)}</strong></td>
+                <td>${esc(m.concept)}</td>
+                <td>${m.isRecurring ? 'Recurring' : 'New'}</td>
+                <td class="neg">${m.misses}</td>
+              </tr>`).join('')
+          : '<tr><td colspan="4" class="pos">Clean sweep — zero mistakes recorded this level!</td></tr>'}
+      </table>`;
+  } else if (st.phase === 'final' && st.finalStandings) {
+    title.textContent = '🏆 Championship Final Standings';
+    prompt.textContent = 'Final Score = Average Net Worth across 3 levels + Goodwill Cash Bonus ($2M for 4.5–5.0★ | $1.5M for 4.0–4.49★ | $1M for 3.5–3.99★ | $0 below 3.5★).';
+    extra.innerHTML = `
+      <table class="data-table">
+        <tr><th>#</th><th>Team</th><th>Avg Net Worth</th><th>Avg Goodwill</th><th>Goodwill Bonus</th><th>Final Score</th></tr>
+        ${st.finalStandings.map((s, i) => `
+          <tr class="${s.disqualified ? 'dq-row' : i === 0 ? 'podium-1' : ''}">
+            <td>${s.disqualified ? 'DQ' : i + 1}</td>
+            <td><strong>${esc(s.teamName)}</strong>${s.disqualified ? ` (${esc(s.disqualifyReason)})` : ''}</td>
+            <td>${fmtMoney(s.avgNetWorth)}</td>
+            <td>${Number(s.avgGoodwill).toFixed(2)}★</td>
+            <td class="pos">+${fmtMoney(s.goodwillBonus)}</td>
+            <td><strong>${fmtMoney(s.projectedScore)}</strong></td>
+          </tr>`).join('')}
+      </table>`;
+  }
 
-    function startContinuousSiren() {
-      clearTimeout(musicLoopTimer);
-      stopContinuousSiren();
-      if (!musicPlaying) return;
-      ensureAudioCtx();
+  renderLeaderboard(st.teams);
 
-      sirenOsc1 = audioCtx.createOscillator();
-      sirenOsc2 = audioCtx.createOscillator();
-      sirenGain = audioCtx.createGain();
+  // Anti-cheat & enforcement log
+  const logEl = document.getElementById('antiCheatLog');
+  document.getElementById('acCount').textContent = `${st.antiCheatLogs.length} event${st.antiCheatLogs.length === 1 ? '' : 's'}`;
+  logEl.innerHTML = st.antiCheatLogs.length
+    ? st.antiCheatLogs.map((l) => `
+        <div class="log-item ${esc(l.type || 'strike')}">
+          <span>[${esc(l.timestamp)}] <strong>${esc(l.teamName)}</strong> (${esc(l.role)}) — ${esc(l.reason)}</span>
+          ${l.type === 'strike' && l.teamKey
+            ? `<span style="display:flex;gap:4px;">
+                 <button class="lb-btn fine" data-action="fine" data-key="${esc(l.teamKey)}" data-name="${esc(l.teamName)}">Fine</button>
+                 <button class="lb-btn dq" data-action="dq" data-key="${esc(l.teamKey)}" data-name="${esc(l.teamName)}">DQ</button>
+               </span>`
+            : ''}
+        </div>`).join('')
+    : '<div class="log-item empty">No fullscreen exits, tab switches, fines, or DQs logged.</div>';
+});
 
-      sirenOsc1.type = 'sawtooth';
-      sirenOsc2.type = 'triangle';
-      sirenGain.gain.setValueAtTime(0.28, audioCtx.currentTime);
-
-      sirenOsc1.connect(sirenGain);
-      sirenOsc2.connect(sirenGain);
-      sirenGain.connect(audioCtx.destination);
-
-      sirenOsc1.start();
-      sirenOsc2.start();
-
-      let rising = true;
-      const sweep = () => {
-        if (!sirenOsc1) return;
-        const now = audioCtx.currentTime;
-        if (rising) {
-          sirenOsc1.frequency.linearRampToValueAtTime(1250, now + 0.65);
-          sirenOsc2.frequency.linearRampToValueAtTime(1258, now + 0.65);
-        } else {
-          sirenOsc1.frequency.linearRampToValueAtTime(550, now + 0.65);
-          sirenOsc2.frequency.linearRampToValueAtTime(556, now + 0.65);
-        }
-        rising = !rising;
-      };
-
-      sirenOsc1.frequency.setValueAtTime(550, audioCtx.currentTime);
-      sirenOsc2.frequency.setValueAtTime(556, audioCtx.currentTime);
-      sweep();
-      sirenSweepTimer = setInterval(sweep, 650);
-    }
-
-    function stopContinuousSiren() {
-      clearInterval(sirenSweepTimer);
-      if (sirenOsc1) { try { sirenOsc1.stop(); sirenOsc1.disconnect(); } catch(e){} sirenOsc1 = null; }
-      if (sirenOsc2) { try { sirenOsc2.stop(); sirenOsc2.disconnect(); } catch(e){} sirenOsc2 = null; }
-      if (sirenGain) { try { sirenGain.disconnect(); } catch(e){} sirenGain = null; }
-    }
-
-    socket.on('macro_emergency_start', () => {
-      musicMode = 'emergency';
-      if (musicPlaying) {
-        document.getElementById('music-btn').innerText = "🚨 SIREN ACTIVE";
-        startContinuousSiren();
-      }
-    });
-
-    socket.on('macro_emergency_end', () => {
-      musicMode = 'calm';
-      stopContinuousSiren();
-      if (musicPlaying) {
-        document.getElementById('music-btn').innerText = "🔊 Wii BGM: ON";
-        startWiiSportsTheme();
-      }
-    });
-
-    function getGoodwillBonus(rating) {
-      if (rating >= 4.5) return 2000000;
-      if (rating >= 4.0) return 1400000;
-      if (rating >= 3.5) return 800000;
-      if (rating >= 3.0) return 400000;
-      return 0;
-    }
-
-    socket.on('state_update', (state) => {
-      document.getElementById('level-subtitle').innerText = levelNames[state.currentLevel];
-      const activeNames = new Set(Object.keys(state.teams));
-
-      for (const [name, card] of cardsMap.entries()) {
-        if (!activeNames.has(name)) {
-          card.remove();
-          cardsMap.delete(name);
-        }
-      }
-
-      const teamsList = Object.values(state.teams).map(t => {
-        const baseNetWorth = t.cash + t.assets - t.debt;
-        const bonus = state.finalRevealed ? getGoodwillBonus(t.currentRating) : 0;
-        return { ...t, totalScore: baseNetWorth + bonus, bonus };
-      });
-
-      teamsList.sort((a, b) => b.totalScore - a.totalScore);
-
-      teamsList.forEach((team, index) => {
-        const topPos = index * 90;
-        const bonusBadge = state.finalRevealed ? ` <span style="color:#990F3D; font-size:0.85rem;">(+$${(team.bonus/1000000).toFixed(1)}M Goodwill)</span>` : '';
-        const modeTag = team.startMode === 'ESTABLISHED' ? 'ESTABLISHED' : 'SCRATCH';
-        let card = cardsMap.get(team.persistentName);
-
-        if (!card) {
-          card = document.createElement('div');
-          card.className = `team-card rank-${index + 1}`;
-          card.innerHTML = `
-            <div class="rank-badge">#${index + 1}</div>
-            <div class="team-info">
-              <div class="team-name">${team.persistentName}</div>
-              <div class="venue-name">${team.venueName.toUpperCase()} [${modeTag}] • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}</div>
-            </div>
-            <div class="stat-box">
-              <div class="net-worth">$${team.totalScore.toLocaleString()}${bonusBadge}</div>
-              <div class="rating-stars">★ ${team.currentRating.toFixed(1)} / 5.0 GOODWILL</div>
-            </div>
-          `;
-          container.appendChild(card);
-          cardsMap.set(team.persistentName, card);
-        } else {
-          card.className = `team-card rank-${index + 1}`;
-          card.querySelector('.rank-badge').innerText = `#${index + 1}`;
-          card.querySelector('.venue-name').innerText = `${team.venueName.toUpperCase()} [${modeTag}] • CEO Q${team.ceoProgress + 1} | MGR Q${team.managerProgress + 1}`;
-          card.querySelector('.net-worth').innerHTML = `$${team.totalScore.toLocaleString()}${bonusBadge}`;
-          card.querySelector('.rating-stars').innerText = `★ ${team.currentRating.toFixed(1)} / 5.0 GOODWILL`;
-        }
-
-        card.style.transform = `translateY(${topPos}px)`;
-      });
-    });
-
-    socket.on('host_news_ticker', (msg) => {
-      document.getElementById('ticker-text').innerHTML = `<span class="ticker-tag">FT BREAKING</span> ${msg}`;
-    });
-
-    function setLevel(lvl) { socket.emit('set_level', lvl); }
-    function triggerEmergency() { socket.emit('manual_trigger_emergency'); }
-    function toggleFinale() { socket.emit('toggle_final_reveal'); }
-    function resetGame() {
-      if (confirm("Clear all teams and reset the tournament ledger?")) {
-        socket.emit('reset_game');
-      }
-    }
-  </script>
+// ================= LIVE COUNTDOWN TICK =================
+setInterval(() => {
+  const el = document.getElementById('timerDisplay');
+  if (!latestState || !latestState.roundEndsAt) {
+    el.textContent = '--s';
+    el.className = 'timer-box';
+    return;
+  }
+  const left = Math.max(0, Math.ceil((latestState.roundEndsAt - Date.now()) / 1000));
+  el.textContent = `${left}s`;
+  const isEmergency = latestState.phase === 'emergency';
+  const isCameo = latestState.activeItem?.isCameo;
+  let cls = 'timer-box';
+  if (isEmergency || left <= 5) cls += ' crit';
+  else if (left <= 12) cls += ' warn';
+  else if (isCameo) cls += ' cameo';
+  el.className = cls;
+}, 250);
+</script>
 </body>
 </html>
