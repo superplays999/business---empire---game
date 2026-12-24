@@ -1,918 +1,1109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>The Business Empire — Executive Terminal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Inter:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ft-paper: #FFF1E5;
-      --ft-paper-tint: #F3DEC9;
-      --ft-ink: #1A1817;
-      --ft-muted: #59524C;
-      --ft-claret: #990F3D;
-      --ft-teal: #0D7680;
-      --sim-slate: #262A33;
-      --sim-border: #D6C3B2;
-      --sim-amber: #B45309;
-      --sim-red: #B91C1C;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Business Empire Championship — Player Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  :root {
+    --paper-bg: #FFF1E5;
+    --paper-card: #F8E5D4;
+    --rule: #D9C3B0;
+    --ink: #1A1817;
+    --muted: #57534E;
+    --ft-claret: #990F3D;
+    --slate-dark: #262A33;
+    --biz-green: #15803D;
+    --danger-red: #B91C1C;
+    --gold: #B45309;
+    --indigo: #3730A3;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--paper-bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 12px 14px 28px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input, select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  body.emergency-active {
+    animation: crisisPulse 0.65s infinite alternate;
+  }
+  @keyframes crisisPulse {
+    from { background: #450a0a; color: #fff; }
+    to { background: #991b1b; color: #fff; }
+  }
 
-    body {
-      background-color: var(--ft-paper);
-      color: var(--ft-ink);
-      font-family: 'Inter', -apple-system, sans-serif;
-      padding: 16px;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background-image: radial-gradient(#E5D0BE 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
+  /* Masthead */
+  .masthead {
+    border-bottom: 2.5px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  body.emergency-active .masthead { border-color: #FCA5A5; }
+  .masthead h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ft-claret);
+    line-height: 1.1;
+  }
+  body.emergency-active .masthead h1 { color: #FECACA; }
+  .masthead .edition {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  body.emergency-active .masthead .edition { color: #FEE2E2; }
+  .role-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    background: var(--slate-dark);
+    color: #fff;
+    text-align: right;
+    max-width: 52%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-    .container { width: 100%; max-width: 480px; }
+  .conn-banner {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid var(--gold);
+    padding: 7px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .conn-banner.show { display: block; }
 
-    .masthead-mini {
-      border-top: 3px solid var(--ft-ink);
-      border-bottom: 1.5px solid var(--ft-ink);
-      padding: 8px 0;
-      margin-bottom: 14px;
-      text-align: center;
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 900;
-      font-size: 1.25rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      background: var(--ft-paper);
-    }
+  /* HUD Metrics */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .stat {
+    background: #fff;
+    border: 1px solid var(--rule);
+    padding: 7px 6px;
+    text-align: center;
+    color: var(--ink);
+  }
+  .stat label {
+    display: block;
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .stat strong {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--ink);
+    display: block;
+    margin-top: 2px;
+  }
+  .stat strong.green { color: var(--biz-green); }
+  .alert-strip {
+    background: #FEE2E2;
+    border: 1px solid var(--danger-red);
+    color: var(--danger-red);
+    padding: 6px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
-    .card {
-      background: #FFFFFF;
-      padding: 20px;
-      border-radius: 6px;
-      margin-bottom: 14px;
-      border: 1.5px solid var(--sim-border);
-      box-shadow: 0 4px 12px rgba(26, 24, 23, 0.07);
-      animation: fadeIn 0.25s ease-out;
-    }
+  /* Panels */
+  .panel {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ft-claret);
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(26, 24, 23, 0.06);
+  }
+  .panel.green-top { border-top-color: var(--biz-green); }
+  .panel.gold-top { border-top-color: var(--gold); }
+  .panel.red-top { border-top-color: var(--danger-red); }
+  .panel.slate-top { border-top-color: var(--slate-dark); }
+  .panel h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    line-height: 1.25;
+  }
+  .prompt {
+    font-size: 0.96rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    white-space: pre-line;
+  }
+  .sub-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+  /* Color-Coded Timer Strip */
+  .timer-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    background: var(--biz-green);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+  }
+  .timer-strip.cameo { background: var(--gold); }
+  .timer-strip.math { background: var(--slate-dark); }
+  .timer-strip.warn { background: #D97706; }
+  .timer-strip.crit {
+    background: var(--danger-red);
+    animation: timerBlink 0.55s infinite alternate;
+  }
+  @keyframes timerBlink { from { opacity: 1; } to { opacity: 0.72; } }
 
-    h2, h3 {
-      font-family: 'Playfair Display', Georgia, serif;
-      margin-top: 0;
-      color: var(--ft-ink);
-    }
+  /* Tags & Badges */
+  .badge-row { margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border: 1px solid var(--rule);
+    background: var(--paper-card);
+    color: var(--ink);
+  }
+  .badge.cameo { background: #FEF3C7; color: #92400E; border-color: var(--gold); }
+  .badge.rec { background: #E0E7FF; color: var(--indigo); border-color: #6366F1; }
+  .badge.lock { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
+  .badge.role-tag { background: var(--slate-dark); color: #fff; border-color: var(--slate-dark); }
 
-    .concept-tag {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--ft-teal);
-      font-weight: 700;
-      display: block;
-      margin-top: 6px;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
+  /* Inputs */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-bg);
+    color: var(--ink);
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    border-radius: 0;
+  }
+  .field input:focus, .field select:focus {
+    outline: 2px solid var(--ft-claret);
+    outline-offset: -1px;
+  }
 
-    .cameo-badge {
-      display: inline-block;
-      background: var(--ft-claret);
-      color: #FFFFFF;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 3px;
-      margin-bottom: 8px;
-      letter-spacing: 0.4px;
-    }
+  /* Buttons & Options */
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 13px 12px;
+    margin-bottom: 9px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    min-height: 48px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .opt-btn small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.78rem;
+    margin-top: 3px;
+    opacity: 0.85;
+  }
+  .opt-btn.selected {
+    background: var(--slate-dark);
+    color: #fff;
+    border-color: var(--slate-dark);
+  }
+  .opt-btn.fdn-established { border-left: 5px solid var(--gold); }
+  .opt-btn.fdn-scratch { border-left: 5px solid var(--biz-green); }
+  .opt-btn:disabled {
+    opacity: 0.42;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
 
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 12px;
-      border-radius: 4px;
-      border: 1.5px solid var(--sim-border);
-      background: #FFFDFB;
-      color: var(--ft-ink);
-      box-sizing: border-box;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.96rem;
-      font-weight: 600;
-    }
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    background: var(--ft-claret);
+    color: #fff;
+    margin-top: 6px;
+    min-height: 46px;
+    letter-spacing: 0.02em;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.green { background: var(--biz-green); }
+  .btn.slate { background: var(--slate-dark); }
+  .btn.danger { background: var(--danger-red); }
+  .btn.outline {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+  }
+  .btn.sm { font-size: 0.8rem; padding: 10px 8px; }
 
-    input:focus, select:focus { outline: none; border-color: var(--ft-teal); }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
 
-    .start-mode-box {
-      border: 1.5px solid var(--sim-border);
-      background: var(--ft-paper);
-      border-radius: 6px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
+  .hint-box {
+    background: #FEF3C7;
+    border-left: 4px solid var(--gold);
+    padding: 10px 11px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 10px 0;
+  }
+  .inline-err {
+    color: var(--danger-red);
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin: 6px 0;
+    min-height: 18px;
+  }
 
-    .btn {
-      width: 100%;
-      padding: 15px 16px;
-      margin: 7px 0;
-      border: 1.5px solid transparent;
-      border-radius: 5px;
-      font-family: 'Inter', sans-serif;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: transform 0.08s ease, background-color 0.15s ease;
-      box-shadow: 0 2px 6px rgba(26, 24, 23, 0.12);
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      text-align: left;
-      line-height: 1.35;
-    }
+  .siren-banner {
+    background: #000;
+    color: #FECACA;
+    padding: 10px;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+    border: 2px solid #EF4444;
+    letter-spacing: 0.04em;
+  }
 
-    .btn:active { transform: scale(0.97); }
-    .btn-center { text-align: center; text-transform: uppercase; letter-spacing: 0.5px; }
+  /* Result & Debrief rows */
+  .kv-list { border-top: 1px solid var(--rule); margin-top: 10px; }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.86rem;
+  }
+  .kv-row strong { font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  .pos { color: var(--biz-green); }
+  .neg { color: var(--danger-red); }
+  .mid { color: var(--gold); }
 
-    .btn-action { background: var(--sim-slate); color: #FFFFFF; border-color: var(--ft-ink); }
-    .btn-action:hover { background: var(--ft-teal); }
+  .debrief-item {
+    border-left: 3px solid var(--ft-claret);
+    background: var(--paper-bg);
+    padding: 7px 10px;
+    margin-top: 7px;
+    font-size: 0.82rem;
+  }
+  .debrief-item.rec { border-left-color: var(--indigo); }
 
-    .btn-hint {
-      background: var(--ft-paper-tint);
-      color: var(--ft-ink);
-      border-color: var(--sim-amber);
-      text-align: center;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.84rem;
-    }
+  .rules-note {
+    font-size: 0.74rem;
+    color: var(--muted);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 9px 10px;
+    margin-top: 10px;
+    line-height: 1.45;
+  }
 
-    .btn-skip {
-      background: var(--sim-red);
-      color: #FFFFFF;
-      border-color: #7F1D1D;
-      text-align: center;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.84rem;
-    }
-
-    .timer-card {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 18px;
-      border-left: 6px solid var(--ft-teal);
-      background: #FFFFFF;
-    }
-
-    .timer-display {
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 1.55rem;
-      font-weight: 700;
-    }
-
-    .guess-box {
-      background: var(--ft-paper);
-      border: 1.5px dashed var(--ft-claret);
-      border-radius: 6px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .mistake-item {
-      border-left: 4px solid var(--sim-red);
-      background: #FFFDFB;
-      padding: 12px;
-      margin-bottom: 10px;
-      border-radius: 4px;
-      border-top: 1px solid var(--sim-border);
-      border-right: 1px solid var(--sim-border);
-      border-bottom: 1px solid var(--sim-border);
-    }
-
-    .repeat-banner {
-      background: #FEF2F2;
-      color: #991B1B;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 6px 8px;
-      border-radius: 4px;
-      margin-top: 6px;
-    }
-
-    #emergency-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(127, 29, 29, 0.96);
-      z-index: 9999;
-      padding: 20px;
-      box-sizing: border-box;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      animation: pulseBg 0.7s infinite alternate;
-    }
-
-    @keyframes pulseBg {
-      from { background: rgba(127, 29, 29, 0.96); }
-      to { background: rgba(185, 28, 28, 0.98); }
-    }
-
-    .emergency-box {
-      background: var(--ft-paper);
-      color: var(--ft-ink);
-      border: 4px solid var(--ft-ink);
-      border-radius: 8px;
-      padding: 22px;
-      width: 100%;
-      max-width: 460px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.65);
-    }
-  </style>
+  /* Fullscreen Anti-Cheat Overlay */
+  #fsOverlay {
+    position: fixed;
+    inset: 0;
+    background: var(--slate-dark);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+    text-align: center;
+    z-index: 9999;
+  }
+  #fsOverlay.hidden { display: none; }
+  #fsOverlay h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.55rem;
+    color: #FCD34D;
+    margin-bottom: 10px;
+  }
+  #fsOverlay p {
+    font-size: 0.9rem;
+    max-width: 340px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    color: #E5E7EB;
+  }
+  #fsOverlay .strike-warn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    color: #FCA5A5;
+    margin-bottom: 16px;
+    border: 1px solid #EF4444;
+    padding: 6px 10px;
+  }
+</style>
 </head>
 <body>
 
-  <!-- Sudden Macro Emergency Modal -->
-  <div id="emergency-overlay">
-    <div class="emergency-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--ft-ink); padding-bottom:8px; margin-bottom:10px;">
-        <span style="background:#B91C1C; color:#FFF; padding:4px 10px; border-radius:3px; font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:0.78rem;">🚨 DISTRICT CRISIS</span>
-        <span id="emerg-timer" style="font-size:1.6rem; font-weight:700; color:#B91C1C; font-family:'IBM Plex Mono', monospace;">00:15</span>
-      </div>
-      <h2 id="emerg-title" style="color:#990F3D; margin:8px 0; font-size:1.4rem;">🚨 EMERGENCY</h2>
-      <span id="emerg-concept" class="concept-tag"></span>
-      <p id="emerg-desc" style="color:#1A1817; line-height:1.5; margin-bottom:16px; font-weight:500;"></p>
-      <div id="emerg-options"></div>
-      <div id="emerg-wait-msg" style="display:none; text-align:center; color:#990F3D; font-family:'IBM Plex Mono', monospace; font-weight:700; padding:12px;">
-        ⏳ DIRECTIVE LOCKED. AWAITING DISTRICT RESOLUTION...
-      </div>
-    </div>
+<div id="fsOverlay">
+  <h2>Tournament Lock Required</h2>
+  <p>Enter fullscreen to activate your terminal and emergency siren audio. Exiting fullscreen, switching tabs, or leaving this browser logs a live strike on the Host Projector.</p>
+  <div class="strike-warn">Repeated strikes may result in cash fines or disqualification.</div>
+  <button class="btn green" style="max-width:270px;" id="enterFsBtn">Enter Fullscreen &amp; Play</button>
+</div>
+
+<div class="masthead">
+  <div>
+    <h1>Business Empire</h1>
+    <div class="edition">Championship Ledger Terminal</div>
   </div>
+  <span class="role-chip" id="roleChip">UNREGISTERED</span>
+</div>
 
-  <div class="container">
-    <div class="masthead-mini">The Business Empire</div>
+<div id="connBanner" class="conn-banner">Reconnecting to live tournament server...</div>
 
-    <!-- Day 0 Onboarding & Starting Foundation Choice -->
-    <div id="setup-screen" class="card">
-      <h2>Day 0: Executive Registration</h2>
-      <p style="color: var(--ft-muted); font-size: 0.88rem; line-height:1.45;">Configure your venture foundation and connect your terminal.</p>
-      
-      <input type="text" id="persistentName" placeholder="Company Name (e.g. Apex Corp)">
-      <input type="text" id="venueName" placeholder="Venture Name (e.g. Quick Stop)">
-      <select id="role">
-        <option value="CEO">CEO — Macro Strategy & Capital</option>
-        <option value="MANAGER">Manager — Micro Operations & Floor</option>
-      </select>
+<div id="statsBar" class="stats-bar" style="display:none;">
+  <div class="stat"><label>Cash</label><strong id="statCash" class="green">$0</strong></div>
+  <div class="stat"><label>Goodwill</label><strong id="statStars">0.00★</strong></div>
+  <div class="stat"><label>Mistakes</label><strong id="statErr">0</strong></div>
+</div>
 
-      <div class="start-mode-box">
-        <label style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:700; color:var(--ft-claret); display:block; margin-bottom:6px;">
-          CHOOSE YOUR BUSINESS FOUNDATION:
-        </label>
-        <select id="startMode" style="margin-bottom:6px;">
-          <option value="SCRATCH">Option A: Start From Scratch ($10M Cash | 3.2★ Trust)</option>
-          <option value="ESTABLISHED">Option B: Established Habit Shop ($6.5M Cash | 4.6★ Trust)</option>
-        </select>
-        <div style="font-size:0.78rem; color:var(--ft-muted); line-height:1.4;">
-          <strong>Note:</strong> Option B brings loyal habitual foot traffic—but <em>trust takes years to earn and seconds to break</em> (1.5× Goodwill penalty on mistakes).
-        </div>
-      </div>
+<div id="alertStrip" class="alert-strip" style="display:none;"></div>
 
-      <button class="btn btn-action btn-center" onclick="register()">Connect Executive Terminal</button>
-    </div>
+<div id="app"></div>
 
-    <!-- Active Decision Terminal -->
-    <div id="game-screen" style="display: none;">
-      <div class="card timer-card">
-        <div>
-          <span id="team-header" style="font-family:'IBM Plex Mono', monospace; font-weight: 700; color: var(--ft-muted); font-size: 0.82rem; display:block;">DECISION TIMER</span>
-          <button onclick="toggleBgm()" id="bgm-toggle" style="background:var(--ft-paper-tint); border:1px solid var(--sim-border); color:var(--ft-ink); border-radius:4px; padding:3px 8px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; font-weight:700; margin-top:4px; cursor:pointer;">🔊 Wii BGM: ON</button>
-        </div>
-        <span id="countdown" class="timer-display" style="color: var(--ft-teal);">00:30</span>
-      </div>
+<audio id="sirenAudio" src="/audio/emergency-siren.mp3" loop preload="auto"></audio>
 
-      <div class="card">
-        <div id="cameo-tag-wrap"></div>
-        <h3 id="question-title" style="margin-bottom:4px; font-size:1.3rem;">Loading Briefing...</h3>
-        <span id="concept-tag" class="concept-tag"></span>
-        <p id="question-desc" style="color: var(--ft-ink); line-height: 1.55; font-size:0.96rem;"></p>
-      </div>
+<script>
+const socket = io();
+const STORAGE_KEY = 'bec_session_token_v1';
 
-      <!-- Optional Movie/Show Guess Input (Shown ONLY for movie/series cameos, zero penalty if wrong) -->
-      <div id="movie-guess-container" class="guess-box" style="display:none;">
-        <label style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:700; color:var(--ft-claret); display:block; margin-bottom:6px;">
-          🎥 BONUS POP-CULTURE GUESS (OPTIONAL • +50% GAIN IF RIGHT, $0 LOSS IF WRONG):
-        </label>
-        <input type="text" id="movie-guess-input" placeholder="Type the Movie or TV Series name..." style="margin-bottom:0;">
-      </div>
+let sessionToken = localStorage.getItem(STORAGE_KEY) || '';
+let me = null;
+let selectedIdx = null;
+let movieGuessDraft = '';
+let confirmSkip = false;
+let confirmSkipTimer = null;
+let lastRenderKey = '';
+let emergencyActive = false;
+let audioUnlocked = false;
+let lastStrikeAt = 0;
 
-      <div id="options-container"></div>
+// Web Audio fallback siren state (only used if MP3 fails/missing)
+let sirenCtx = null;
+let sirenOsc = null;
+let sirenGain = null;
+let sirenSweepTimer = null;
 
-      <div class="card" id="lifeline-card">
-        <button class="btn btn-hint" onclick="useHint()">🔓 UNLOCK ANALYST HINT (-$50,000 CASH)</button>
-        <button class="btn btn-skip" onclick="useSkip()">⏭️ FORFEIT DECISION (-$300,000 PENALTY)</button>
-      </div>
-    </div>
+const sirenAudio = document.getElementById('sirenAudio');
+const fsOverlay = document.getElementById('fsOverlay');
+const connBanner = document.getElementById('connBanner');
 
-    <!-- End-of-Round Mistake Debrief Screen (30s if <=4 mistakes, 45s if >4 mistakes, skippable) -->
-    <div id="debrief-screen" class="card" style="display: none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--ft-ink); padding-bottom:8px; margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.35rem;">📋 Level Performance Debrief</h2>
-        <span id="debrief-timer" style="font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:1.25rem; color:var(--ft-claret);">00:30</span>
-      </div>
-      <p id="debrief-subtitle" style="color:var(--ft-muted); font-size:0.88rem; margin-bottom:12px;"></p>
-      <div id="debrief-list"></div>
-      <button class="btn btn-action btn-center" onclick="finishDebrief()">Got It — Continue to Next Round ⏭️</button>
-    </div>
-  </div>
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    let teamData = {};
-    let currentLevel = 1;
-    let currentQuestionIndex = 0;
-    let timerInterval = null;
-    let pausedTimeLeft = null;
-    let emergInterval = null;
-    let debriefInterval = null;
-    let hintUsedThisQuestion = false;
+function fmtMoney(n) {
+  const num = Number(n || 0);
+  const sign = num < 0 ? '-' : '';
+  return sign + '$' + Math.abs(Math.round(num)).toLocaleString('en-US');
+}
 
-    // --- AUTHENTIC WII SPORTS THEME + CONTINUOUS LOUD EMERGENCY SIREN ---
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let bgmEnabled = true;
-    let bgmMode = 'calm';
-    let bgmTimer = null;
-    let bgmStep = 0;
+function fmtSignedMoney(n) {
+  const num = Math.round(Number(n || 0));
+  if (num > 0) return '+$' + num.toLocaleString('en-US');
+  if (num < 0) return '-$' + Math.abs(num).toLocaleString('en-US');
+  return '$0';
+}
 
-    let sirenOsc1 = null;
-    let sirenOsc2 = null;
-    let sirenGain = null;
-    let sirenSweepTimer = null;
-
-    const WII_SPORTS_THEME = [
-      { f: 392.00, d: 1.5 }, { f: 440.00, d: 0.5 }, { f: 493.88, d: 1.0 }, { f: 587.33, d: 1.0 },
-      { f: 523.25, d: 1.5 }, { f: 493.88, d: 0.5 }, { f: 392.00, d: 2.0 }, { f: 0, d: 0.5 },
-      { f: 392.00, d: 0.5 }, { f: 440.00, d: 0.5 }, { f: 493.88, d: 0.5 }, { f: 523.25, d: 0.5 },
-      { f: 587.33, d: 1.0 }, { f: 659.25, d: 1.0 }, { f: 587.33, d: 2.0 }, { f: 0, d: 0.5 },
-      { f: 659.25, d: 1.0 }, { f: 587.33, d: 0.5 }, { f: 523.25, d: 0.5 }, { f: 493.88, d: 1.0 },
-      { f: 440.00, d: 1.0 }, { f: 392.00, d: 2.0 }, { f: 0, d: 1.0 }
-    ];
-
-    function toggleBgm() {
-      bgmEnabled = !bgmEnabled;
-      document.getElementById('bgm-toggle').innerText = bgmEnabled ? "🔊 Wii BGM: ON" : "🔇 Wii BGM: OFF";
-      if (bgmEnabled) {
-        if (bgmMode === 'emergency') startContinuousSiren();
-        else startBgm();
-      } else {
-        clearTimeout(bgmTimer);
-        stopContinuousSiren();
-      }
+// ================= AUDIO (EMERGENCY SIREN ONLY) =================
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  sirenAudio.volume = 1.0;
+  sirenAudio.play().then(() => {
+    if (!emergencyActive) {
+      sirenAudio.pause();
+      sirenAudio.currentTime = 0;
     }
-
-    function startBgm() {
-      stopContinuousSiren();
-      clearTimeout(bgmTimer);
-      bgmStep = 0;
-
-      const playNext = () => {
-        if (!bgmEnabled || bgmMode !== 'calm') return;
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const note = WII_SPORTS_THEME[bgmStep % WII_SPORTS_THEME.length];
-        const beatMs = 260;
-        const durSec = (note.d * beatMs) / 1000;
-
-        if (note.f > 0) {
-          playSynthTone(note.f, durSec * 0.92, 'triangle', 0.055);
-        }
-        bgmStep++;
-        bgmTimer = setTimeout(playNext, note.d * beatMs);
-      };
-      playNext();
+  }).catch(() => {});
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      sirenCtx = new AudioCtx();
+      if (sirenCtx.state === 'suspended') sirenCtx.resume().catch(() => {});
     }
+  } catch (_) {}
+}
 
-    function startContinuousSiren() {
-      clearTimeout(bgmTimer);
-      stopContinuousSiren();
-      if (!bgmEnabled) return;
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+function stopFallbackSiren() {
+  if (sirenSweepTimer) {
+    clearInterval(sirenSweepTimer);
+    sirenSweepTimer = null;
+  }
+  if (sirenOsc) {
+    try { sirenOsc.stop(); } catch (_) {}
+    try { sirenOsc.disconnect(); } catch (_) {}
+    sirenOsc = null;
+  }
+  if (sirenGain) {
+    try { sirenGain.disconnect(); } catch (_) {}
+    sirenGain = null;
+  }
+}
 
-      sirenOsc1 = audioCtx.createOscillator();
-      sirenOsc2 = audioCtx.createOscillator();
-      sirenGain = audioCtx.createGain();
-
-      sirenOsc1.type = 'sawtooth';
-      sirenOsc2.type = 'triangle';
-      sirenGain.gain.setValueAtTime(0.26, audioCtx.currentTime);
-
-      sirenOsc1.connect(sirenGain);
-      sirenOsc2.connect(sirenGain);
-      sirenGain.connect(audioCtx.destination);
-
-      sirenOsc1.start();
-      sirenOsc2.start();
-
-      let rising = true;
-      const sweep = () => {
-        if (!sirenOsc1) return;
-        const now = audioCtx.currentTime;
-        if (rising) {
-          sirenOsc1.frequency.linearRampToValueAtTime(1250, now + 0.65);
-          sirenOsc2.frequency.linearRampToValueAtTime(1258, now + 0.65);
-        } else {
-          sirenOsc1.frequency.linearRampToValueAtTime(550, now + 0.65);
-          sirenOsc2.frequency.linearRampToValueAtTime(556, now + 0.65);
-        }
-        rising = !rising;
-      };
-
-      sirenOsc1.frequency.setValueAtTime(550, audioCtx.currentTime);
-      sirenOsc2.frequency.setValueAtTime(556, audioCtx.currentTime);
-      sweep();
-      sirenSweepTimer = setInterval(sweep, 650);
+function startFallbackSiren() {
+  if (!emergencyActive) return;
+  try {
+    if (!sirenCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      sirenCtx = new AudioCtx();
     }
-
-    function stopContinuousSiren() {
-      clearInterval(sirenSweepTimer);
-      if (sirenOsc1) { try { sirenOsc1.stop(); sirenOsc1.disconnect(); } catch(e){} sirenOsc1 = null; }
-      if (sirenOsc2) { try { sirenOsc2.stop(); sirenOsc2.disconnect(); } catch(e){} sirenOsc2 = null; }
-      if (sirenGain) { try { sirenGain.disconnect(); } catch(e){} sirenGain = null; }
-    }
-
-    function playSynthTone(freq, duration, type = 'sine', vol = 0.15) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    // FULL QUESTION BANK (65% New / 35% Recurring Concepts + Blind Cameos + Quality Budgeting)
-    const QUESTION_BANK = {
-      1: {
-        CEO: [
-          { type: 'normal', time: 30, title: "Q1 (CEO): School District Juice Bulk Deal", concept: "Price Elasticity of Demand", desc: "The local school board offers to buy 500 juice boxes daily if you grant a 30% bulk discount.", options: ["Accept 30% bulk discount", "Reject deal to protect unit margin", "Counter-offer 10% discount", "Propose mandatory combo bundle"] },
-          { type: 'numerical', time: 60, title: "Q2 (CEO): High-Interest Debt Restructuring", concept: "Financial Leverage & Cost of Capital", desc: "You hold $500,000 cash reserves and $400,000 in 18% short-term credit debt. Optimize net capital.", options: ["Pay off short-term debt completely", "Reinvest cash into inventory expansion", "Refinance debt into 3-year bond", "Hold cash for liquidity buffer"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l1_shazam', hasGuess: true, time: 45,
-            title: "Q3 (CEO): Late-Night Storefront Incident",
-            concept: "Viral Publicity vs. Liability",
-            desc: "A teenager and a grown man in a bright red suit with a glowing yellow lightning bolt on his chest walk in to buy beer. Suddenly, armed burglars attack the counter—and the man in red effortlessly destroys them, throwing one straight through your front window before grabbing beer and snacks.",
-            options: ["Call the police and get the man arrested", "Give him the free beer and snacks and leave him alone", "Threaten him with a taser and kick him out of the store"]
-          },
-          { type: 'normal', time: 30, title: "Q4 (CEO): Overnight Store Hours Expansion", concept: "Marginal Revenue vs. Marginal Cost", desc: "Overnight foot traffic is sparse, but staying open late builds neighborhood reliability.", options: ["Run selective Friday/Saturday late-night hours", "Go 24/7 immediately across all weekdays", "Close at 8 PM sharp every evening", "Leave store unlocked with an honor-box"] },
-          { type: 'numerical', time: 60, title: "Q5 (CEO): Walk-In Freezer CapEx ROI", concept: "CapEx Payback & Net Present Value", desc: "A commercial walk-in freezer costs $600,000 upfront and eliminates $25,000/month in spoiled dairy.", options: ["Approve $600K CapEx purchase", "Lease freezer at $34,000/month", "Buy uninsulated residential chests", "Postpone upgrade indefinitely"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l1_ddlj', hasGuess: true, time: 45,
-            title: "Q6 (CEO): Midnight Knock at Closing Time",
-            concept: "Operating Integrity vs. Emotional Manipulation",
-            desc: "You are locking the store shutters at midnight when a charming young man named Raj knocks on the glass, clutching his head in pain and begging for a single Disprin tablet for a severe sinus headache, appealing to your sympathy.",
-            options: ["Refuse entry—the store is closed for the night", "Unlock the doors and let him inside for the Disprin"]
-          },
-          { type: 'normal', time: 30, title: "Q7 (CEO): Wholesale Snack Exclusivity", concept: "Supplier Bargaining Power", desc: "A global snack distributor offers a 15% wholesale rebate if you remove all local artisanal brands.", options: ["Negotiate a co-op slotting fee while keeping local brands", "Sign 100% exclusivity & drop local snacks", "Reject rebate & raise retail prices 25%", "Switch entirely to unbranded bulk sacks"] }
-        ],
-        MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Friday Rush Checkout Bottleneck", concept: "Queuing Theory & Opportunity Cost", desc: "A 12-person queue forms at register #1 while shoppers begin abandoning baskets.", options: ["Jump onto register #2 immediately", "Hand out free mints to waiting customers", "Ignore queue to finish restocking", "Lock front doors for 10 minutes"] },
-          { type: 'normal', time: 30, title: "Q2 (MGR): Expiring Dairy Batch", concept: "Perishable Inventory Markdown", desc: "45 gallons of organic milk expire tomorrow morning.", options: ["Launch a 50% Buy-One-Get-One flash sale", "Keep full price and hope they sell", "Hide them behind fresher cartons", "Discard them at noon"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l1_shazam', hasGuess: true, time: 45,
-            title: "Q3 (MGR): Late-Night Storefront Incident",
-            concept: "Viral Publicity vs. Liability",
-            desc: "A teenager and a grown man in a bright red suit with a glowing yellow lightning bolt on his chest walk in to buy beer. Suddenly, armed burglars attack the counter—and the man in red effortlessly destroys them, throwing one straight through your front window before grabbing beer and snacks.",
-            options: ["Call the police and get the man arrested", "Give him the free beer and snacks and leave him alone", "Threaten him with a taser and kick him out of the store"]
-          },
-          { type: 'normal', time: 30, title: "Q4 (MGR): Slushie Machine Breakdown", concept: "Loss-Leader Traffic Drivers", desc: "Your popular slushie machine fails on a 95°F (35°C) summer afternoon.", options: ["Pay $1,500 for same-day emergency repair", "Wait 5 days for standard warranty tech", "Put an 'Out of Order' sign & do nothing", "Sell warm syrup in cups"] },
-          { type: 'normal', time: 30, title: "Q5 (MGR): Impulse Checkout Placement", concept: "Product Placement & Margin Mix", desc: "Where should high-margin chocolates and travel essentials be stocked?", options: ["Eye-level beside the checkout counter", "Bottom shelf in the back corner", "Inside the locked storage room", "Next to industrial bleach"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l1_ddlj', hasGuess: true, time: 45,
-            title: "Q6 (MGR): Midnight Knock at Closing Time",
-            concept: "Operating Integrity vs. Emotional Manipulation",
-            desc: "You are locking the store shutters at midnight when a charming young man named Raj knocks on the glass, clutching his head in pain and begging for a single Disprin tablet for a severe sinus headache, appealing to your sympathy.",
-            options: ["Refuse entry—the store is closed for the night", "Unlock the doors and let him inside for the Disprin"]
-          },
-          { type: 'normal', time: 30, title: "Q7 (MGR): Inventory Shrinkage Control", concept: "Shrinkage vs. Customer Experience", desc: "Audits reveal a 4% spike in missing high-margin cosmetics.", options: ["Install convex mirrors & greet every entrant warmly", "Search every shopper's bag at the exit", "Remove all cosmetics permanently", "Ignore shrinkage completely"] },
-          { type: 'numerical', time: 60, title: "Q8 (MGR): Weekend Shift Scheduling", concept: "Labor Cost Optimization", desc: "Saturday sales peak between 4 PM–9 PM. Allocate your 4 part-time cashiers.", options: ["Stagger 3 cashiers during 4–9 PM peak & 1 in morning", "Schedule 2 cashiers flat all day", "Run 1 cashier all day to save wages", "Put all 4 cashiers on the 7 AM shift"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Morning Coffee & Bakery Bundle", concept: "Cross-Merchandising Synergy", desc: "A local bakery wants to display fresh croissants beside your coffee station.", options: ["Launch a $3 Coffee + Croissant morning bundle", "Charge high shelf rent with zero promotion", "Refuse to protect packaged donuts", "Give away croissants free all month"] },
-          { type: 'normal', time: 30, title: "Q10 (MGR): Deli Cooler Temperature Dip", concept: "Food Safety & Brand Trust", desc: "A grid flicker warmed the deli sandwich cooler to 48°F (9°C) for 2 hours.", options: ["Discard questionable deli items & restock fresh", "Keep selling them at full price", "Discount them 20% with no warning", "Re-freeze them on max setting"] }
-        ]
-      },
-      2: {
-        CEO: [
-          { type: 'normal', time: 30, qualityDelta: 30, title: "Q1 (CEO): Kitchen Equipment Budgeting", concept: "Capital Optimization vs. Output Quality", desc: "Set your culinary hardware budget: invest in commercial-grade precision ranges or cut costs with budget second-hand appliances?", options: ["Invest in commercial precision kitchen equipment (+Quality)", "Buy cheap second-hand appliances to minimize upfront cost (-Quality)", "Lease uncalibrated residential stoves (-Quality)", "Skip hood ventilation upgrades (-Quality)"] },
-          { type: 'numerical', time: 60, title: "Q2 (CEO): Smart Combi-Oven CapEx ROI", concept: "CapEx Payback & Net Present Value", desc: "Precision combi-ovens cost $1,200,000 upfront and save $45,000/month in labor and energy.", options: ["Approve $1.2M CapEx purchase", "Lease equipment at $55,000/month", "Postpone upgrade indefinitely", "Buy uncertified second-hand ovens"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l2_ratatouille', hasGuess: true, time: 45,
-            title: "Q3 (CEO): The Grim Critic at Gusteau's",
-            concept: "Brand Prestige & Quality Execution",
-            desc: "A tall, gaunt, intimidating food critic arrives at your restaurant (Gusteau's) and challenges your kitchen: 'Surprise me with a new kind of dish.'",
-            options: ["Duck à l'Orange", "Coq au Vin", "Bouillabaisse", "Layered vegetable stew with fresh basil on top"]
-          },
-          { type: 'normal', time: 30, title: "Q4 (CEO): Vineyard Exclusivity Contract", concept: "Supplier Bargaining Power", desc: "A vineyard offers 25% off wines if you remove every rival label from your cellar.", options: ["Negotiate tiered rebates while keeping flagship rivals", "Sign 100% exclusivity immediately", "Drop wine service altogether", "Double wine markups across the board"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l2_ramsay', hasGuess: true, time: 45,
-            title: "Q5 (CEO): State's Top Two Critics Arrive!",
-            concept: "Quality Assurance Under Scrutiny",
-            desc: "The two fiercest culinary critics in the state—Gordon Ramsay and Sankha Ghosh—walk in unannounced for a full tasting inspection of your kitchen and menu!",
-            options: ["Serve full signature tasting menu with pride", "Serve pre-made frozen shortcuts to speed up tickets"]
-          },
-          { type: 'normal', time: 30, title: "Q6 (CEO): Delivery App Commission Squeeze", concept: "Channel Margin Dilution", desc: "Third-party delivery apps demand a 30% cut per fine-dining order.", options: ["Build direct VIP takeaway portal & restrict app menu", "Put entire low-margin menu on apps at 30% loss", "Raise dine-in prices 30% to subsidize apps", "Ban all takeout packaging"] },
-          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q7 (CEO): Corporate Gala Catering Contract", concept: "Price Elasticity of Demand", desc: "A financial firm wants a 150-guest tasting dinner at a 20% corporate discount.", options: ["Accept with guaranteed beverage minimum & off-peak date", "Reject to protect menu pricing", "Offer 45% discount with free open bar", "Serve smaller portions silently"] }
-        ],
-        MANAGER: [
-          { type: 'normal', time: 30, qualityDelta: 30, title: "Q1 (MGR): Ingredient Sourcing Budget", concept: "Cost Minimization vs. Ingredient Quality", desc: "Choose your daily produce & protein procurement strategy. Remember: guests taste the difference.", options: ["Source farm-fresh organic produce & prime cuts (+Quality)", "Buy cheapest wholesale clearance ingredients (-Quality)", "Mix expired produce into sauces (-Quality)", "Use frozen pre-cooked fillers (-Quality)"] },
-          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q2 (MGR): Saturday Night VIP Overbooking", concept: "Service Recovery & Capacity Management", desc: "Three prime 8:30 PM tables were double-booked.", options: ["Host guests in lounge with complimentary amuse-bouche", "Tell guests to wait outside on the sidewalk", "Cancel latest reservation by text", "Squeeze extra chairs into fire exits"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l2_ratatouille', hasGuess: true, time: 45,
-            title: "Q3 (MGR): The Grim Critic at Gusteau's",
-            concept: "Brand Prestige & Quality Execution",
-            desc: "A tall, gaunt, intimidating food critic arrives at your restaurant (Gusteau's) and challenges your kitchen: 'Surprise me with a new kind of dish.'",
-            options: ["Duck à l'Orange", "Coq au Vin", "Bouillabaisse", "Layered vegetable stew with fresh basil on top"]
-          },
-          { type: 'numerical', time: 60, isLevel2FoodQuestion: true, title: "Q4 (MGR): Table Turnover Optimization", concept: "RevPASH (Revenue Per Seat Hour)", desc: "Average dinner duration is 2.5 hours, leaving 40 walk-ins unseated.", options: ["Streamline dessert/check drop to hit 95-minute turns", "Rush guests by clearing half-full plates", "Eliminate reservations completely", "Close the bar area"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l2_ramsay', hasGuess: true, time: 45,
-            title: "Q5 (MGR): State's Top Two Critics Arrive!",
-            concept: "Quality Assurance Under Scrutiny",
-            desc: "The two fiercest culinary critics in the state—Gordon Ramsay and Sankha Ghosh—walk in unannounced for a full tasting inspection of your kitchen and menu!",
-            options: ["Serve full signature tasting menu with pride", "Serve pre-made frozen shortcuts to speed up tickets"]
-          },
-          {
-            type: 'normal', time: 15, isLevel2FoodQuestion: true,
-            title: "Q6 (MGR): Rapid Floor Encounter (15s!)",
-            concept: "Customer-Delivered Quote & Service Surcharge",
-            desc: "A customer walks into your restaurant, orders a drink, downs it in one gulp, smashes the glass onto the floor, and bellows: 'This drink, I like it! Another!'",
-            options: ["Give him another beer and add an extra glass-damage charge to his bill", "Kick him out of the restaurant immediately"]
-          },
-          { type: 'normal', time: 30, isLevel2FoodQuestion: true, title: "Q7 (MGR): Prime Cost & Trim Utilization", concept: "Perishable Inventory Markdown", desc: "Prime beef trimmings and truffle reductions are left over every Sunday.", options: ["Create a high-margin Sunday Chef's Tasting Special", "Over-order 20% extra to never run out", "Freeze cooked steaks for Tuesday", "Cut portion sizes in half silently"] },
-          { type: 'normal', time: 30, title: "Q8 (MGR): Influencer Free-Meal Demand", concept: "Earned Media ROI vs. Brand Integrity", desc: "A lifestyle blogger demands a free $400 dinner for 4 in exchange for one post.", options: ["Offer a hosted Chef's Table tasting with tracked promo code", "Comp unlimited top-shelf liquor for their whole group", "Publicly insult them on Instagram", "Ignore all digital marketing"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Commercial Sanitizer Leak", concept: "Food Safety & Brand Trust", desc: "The dishwashing sanitizer leaks water onto the kitchen floor mid-service.", options: ["Deploy non-slip mats, call emergency tech & use backup 3-sink bay", "Shut down the entire restaurant immediately", "Let servers walk through puddles", "Stop washing glassware"] }
-        ]
-      },
-      3: {
-        CEO: [
-          { type: 'numerical', time: 60, title: "Q1 (CEO): Tech Summit Room Block Pricing", concept: "Yield Management & RevPAR", desc: "A global tech conference wants 80% of your 200 rooms for 3 nights at a 22% discount.", options: ["Lock in guaranteed block with F&B banquet minimum", "Reject block & gamble on full-rate last-minute tourists", "Give 40% discount with zero deposit", "Overbook 120% of rooms"] },
-          { type: 'normal', time: 30, title: "Q2 (CEO): Rooftop Helipad Licensing", concept: "Operating Integrity vs. Regulatory Risk", desc: "Ultra-high-net-worth guests want direct helicopter transfers to your resort roof.", options: ["Secure full aviation & noise permits before launch", "Run unpermitted night landings for VIPs", "Ban all private transfers", "Convert rooftop pool into parking"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l3_homealone', hasGuess: true, time: 45,
-            title: "Q3 (CEO): Solo Kid at Reception",
-            concept: "Fraud Prevention vs. Hospitality",
-            desc: "A young boy walks into your hotel completely alone, introduces himself at reception as Kevin McCallister, claims his dad is busy on a business trip and sent him ahead with his credit card, and requests an exquisite suite.",
-            options: ["Give him the exquisite suite since he is willing to pay", "Refuse check-in, call his parents, and escort him out"]
-          },
-          { type: 'numerical', time: 60, title: "Q4 (CEO): Solar Microgrid Resort CapEx", concept: "CapEx Payback & Net Present Value", desc: "A $2.5M solar microgrid cuts utility bills by $70,000/month and qualifies for green bonds.", options: ["Finance microgrid via low-interest green bonds", "Keep relying on expensive diesel backup", "Cut guest air-conditioning to save power", "Sell resort land to pay power bills"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l3_kajol', hasGuess: false, time: 45,
-            title: "Q5 (CEO): Unbooked Celebrity Film Crew",
-            concept: "Contractual Trust vs. Celebrity PR",
-            desc: "Kajol, Sidharth Malhotra, and their entire film crew arrive at your hotel while shooting a new romantic movie—asking for rooms for the whole team. They made no advance booking, and you don't have enough empty rooms.",
-            options: ["Move existing booked guests to smaller rooms & tell them to adjust", "Politely tell no to Kajol and honor existing guest bookings"]
-          },
-          { type: 'normal', time: 30, title: "Q6 (CEO): Private Beachfront Marina Expansion", concept: "Marginal Revenue vs. Marginal Cost", desc: "Adding 15 superyacht slips could double summer spend per guest.", options: ["Conduct environmental impact study & build eco-marina", "Dredge the reef without permits", "Close the beach to hotel guests", "Build a noisy industrial pier"] },
-          { type: 'normal', time: 30, title: "Q7 (CEO): Sovereign Wealth Co-Investment", concept: "Financial Leverage & Cost of Capital", desc: "An institutional fund offers $10M for 15% equity to fund your next flagship property.", options: ["Accept strategic equity with board governance protections", "Surrender 51% control for $5M", "Take predatory 24% short-term debt instead", "Reject all expansion capital"] }
-        ],
-        MANAGER: [
-          { type: 'normal', time: 30, title: "Q1 (MGR): Presidential Suite HVAC Failure", concept: "Service Recovery & Capacity Management", desc: "AC fails in the Presidential Suite 45 minutes before a headliner celebrity checks in.", options: ["Upgrade to Royal Penthouse + private butler & spa credit", "Place noisy floor fans in the suite", "Offer a 10% discount and hope they don't notice", "Tell them to check in tomorrow"] },
-          { type: 'normal', time: 30, title: "Q2 (MGR): Grand Gala Arrival Congestion", concept: "Queuing Theory & Opportunity Cost", desc: "300 gala guests and paparazzi block the main porte-cochère simultaneously.", options: ["Open private VIP valet entrance & dedicated hospitality wing", "Let paparazzi flood the main guest lobby", "Cancel regular guests' spa appointments", "Lock front gates on arriving guests"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l3_homealone', hasGuess: true, time: 45,
-            title: "Q3 (MGR): Solo Kid at Reception",
-            concept: "Fraud Prevention vs. Hospitality",
-            desc: "A young boy walks into your hotel completely alone, introduces himself at reception as Kevin McCallister, claims his dad is busy on a business trip and sent him ahead with his credit card, and requests an exquisite suite.",
-            options: ["Give him the exquisite suite since he is willing to pay", "Refuse check-in, call his parents, and escort him out"]
-          },
-          { type: 'numerical', time: 60, title: "Q4 (MGR): Housekeeping Turnaround Staffing", concept: "Labor Cost Optimization", desc: "160 rooms check out at 11 AM while 160 check in at 3 PM.", options: ["Deploy cross-trained floaters & priority VIP room sequencing", "Pay 3x overtime to half the staff", "Delay check-in until 7 PM for everyone", "Skip deep sanitization"] },
-          {
-            type: 'cameo', isJointCameo: true, cameoId: 'l3_kajol', hasGuess: false, time: 45,
-            title: "Q5 (MGR): Unbooked Celebrity Film Crew",
-            concept: "Contractual Trust vs. Celebrity PR",
-            desc: "Kajol, Sidharth Malhotra, and their entire film crew arrive at your hotel while shooting a new romantic movie—asking for rooms for the whole team. They made no advance booking, and you don't have enough empty rooms.",
-            options: ["Move existing booked guests to smaller rooms & tell them to adjust", "Politely tell no to Kajol and honor existing guest bookings"]
-          },
-          { type: 'normal', time: 30, title: "Q6 (MGR): Lost Diamond Heirloom in Spa", concept: "Food Safety & Brand Trust", desc: "A guest reports leaving a $90,000 diamond bracelet in a spa locker.", options: ["Lock down spa lockers, review CCTV & log chain-of-custody", "Tell guest 'Not responsible for lost items'", "Blame attendant publicly without investigation", "Post about lost diamond on social media"] },
-          { type: 'normal', time: 30, title: "Q7 (MGR): Diplomat Allergen & Halal Protocol", concept: "Bespoke Concierge Execution", desc: "A visiting delegation requires strict allergen-free & halal kitchen isolation.", options: ["Assign dedicated prep station, certified chef & sealed tableware", "Cook alongside regular banquet pans", "Serve only plain salads", "Ask guests to bring their own food"] },
-          { type: 'normal', time: 30, title: "Q8 (MGR): Valet Super-Car Scuff Incident", concept: "Liability Transparency & Goodwill", desc: "A valet lightly scuffs the carbon-fiber splitter of a guest's Ferrari.", options: ["Notify guest immediately, cover certified dealer repair & comp stay", "Try to hide the scuff with black marker", "Deny the car arrived unscratched", "Fire the valet in front of the guest"] },
-          { type: 'normal', time: 30, title: "Q9 (MGR): Late-Night Floor Noise Conflict", concept: "Balancing Competing Guest Segments", desc: "A band's afterparty on Floor 8 is disturbing honeymooners on Floor 7.", options: ["Move band to soundproofed private lounge with complimentary drinks", "Ignore honeymooners' calls", "Cut power to Floor 8", "Call police without speaking to guests first"] },
-          { type: 'normal', time: 30, title: "Q10 (MGR): Championship Checkout Farewell", concept: "Peak-End Rule & 5-Star Reviews", desc: "Guests are checking out at the end of the tournament weekend.", options: ["Provide personalized handwritten note, bottled water & express billing", "Make guests wait 30 minutes in manual checkout line", "Add surprise hidden resort fees at checkout", "Forget to return valet keys promptly"] }
-        ]
-      }
-    };
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem('bec_player_session');
-      if (saved) {
-        teamData = JSON.parse(saved);
-        socket.emit('register_team', teamData);
-      }
-    });
-
-    socket.on('resume_session', ({ team, role, savedProgress, currentLevel: srvLevel }) => {
-      teamData.persistentName = team.persistentName;
-      teamData.venueName = team.venueName;
-      teamData.role = role;
-      teamData.startMode = team.startMode;
-      currentLevel = srvLevel || 1;
-      currentQuestionIndex = savedProgress;
-
-      document.getElementById('setup-screen').style.display = 'none';
-      document.getElementById('debrief-screen').style.display = 'none';
-      document.getElementById('game-screen').style.display = 'block';
-      document.getElementById('team-header').innerText = `${team.persistentName.toUpperCase()} (${role}) • L${currentLevel}`;
-
-      if (bgmEnabled) startBgm();
-      renderQuestion(currentQuestionIndex);
-    });
-
-    socket.on('level_changed', ({ level }) => {
-      clearInterval(debriefInterval);
-      currentLevel = level;
-      currentQuestionIndex = 0;
-      document.getElementById('debrief-screen').style.display = 'none';
-      document.getElementById('game-screen').style.display = 'block';
-      document.getElementById('team-header').innerText = `${teamData.persistentName.toUpperCase()} (${teamData.role}) • L${currentLevel}`;
-      renderQuestion(0);
-    });
-
-    socket.on('force_client_reset', () => {
-      localStorage.removeItem('bec_player_session');
-      location.reload();
-    });
-
-    // --- SUDDEN MACRO EMERGENCY INTERRUPT WITH CONTINUOUS SIREN ---
-    socket.on('macro_emergency_start', (emergency) => {
-      if (!teamData.persistentName) return;
-
-      clearInterval(timerInterval);
-      bgmMode = 'emergency';
-      if (bgmEnabled) startContinuousSiren();
-
-      const overlay = document.getElementById('emergency-overlay');
-      document.getElementById('emerg-title').innerText = emergency.title;
-      document.getElementById('emerg-concept').innerText = emergency.concept;
-      document.getElementById('emerg-desc').innerText = emergency.desc;
-      document.getElementById('emerg-wait-msg').style.display = 'none';
-
-      const optDiv = document.getElementById('emerg-options');
-      optDiv.innerHTML = '';
-      emergency.options.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-skip';
-        btn.innerText = optText;
-        btn.onclick = () => submitEmergency(idx);
-        optDiv.appendChild(btn);
-      });
-
-      overlay.style.display = 'flex';
-
-      let eTime = 15;
-      const eDisplay = document.getElementById('emerg-timer');
-      eDisplay.innerText = '00:15';
-      clearInterval(emergInterval);
-      emergInterval = setInterval(() => {
-        eTime--;
-        eDisplay.innerText = `00:${eTime < 10 ? '0' + eTime : eTime}`;
-        if (eTime <= 0) clearInterval(emergInterval);
-      }, 1000);
-    });
-
-    function submitEmergency(idx) {
-      document.getElementById('emerg-options').innerHTML = '';
-      document.getElementById('emerg-wait-msg').style.display = 'block';
-      socket.emit('submit_emergency_choice', {
-        persistentName: teamData.persistentName,
-        role: teamData.role,
-        choiceIndex: idx
-      });
-    }
-
-    socket.on('macro_emergency_end', () => {
-      clearInterval(emergInterval);
-      document.getElementById('emergency-overlay').style.display = 'none';
-
-      bgmMode = 'calm';
-      stopContinuousSiren();
-      if (bgmEnabled) startBgm();
-
-      if (pausedTimeLeft !== null && pausedTimeLeft > 0) {
-        resumeTimer(pausedTimeLeft);
-      }
-    });
-
-    // --- END-OF-LEVEL MISTAKE DEBRIEF (30s if <=4 mistakes, 45s if >4 mistakes, skippable) ---
-    socket.on('show_level_debrief', ({ level, mistakes }) => {
-      document.getElementById('game-screen').style.display = 'none';
-      const debriefScreen = document.getElementById('debrief-screen');
-      debriefScreen.style.display = 'block';
-
-      const count = mistakes.length;
-      const duration = count > 4 ? 45 : 30;
-      document.getElementById('debrief-subtitle').innerText =
-        count === 0
-          ? `Flawless execution in Level ${level}! Zero operational mistakes recorded.`
-          : `You made ${count} mistake${count > 1 ? 's' : ''} in Level ${level}. Review below before the next sector opens:`;
-
-      const listDiv = document.getElementById('debrief-list');
-      listDiv.innerHTML = '';
-
-      if (count === 0) {
-        listDiv.innerHTML = `<div class="mistake-item" style="border-left-color:#15803D;"><strong>🌟 Clean Ledger:</strong> Every decision protected margins and customer trust.</div>`;
-      } else {
-        mistakes.forEach(m => {
-          const item = document.createElement('div');
-          item.className = 'mistake-item';
-          item.innerHTML = `
-            <div style="font-weight:700; color:var(--ft-ink);">${m.title}</div>
-            <div style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--sim-red); margin:4px 0;">
-              IMPACT: ${m.cashLoss < 0 ? '-$' + Math.abs(m.cashLoss).toLocaleString() : '$0'} | Goodwill: ${m.ratingLoss}★
-            </div>
-            <div style="font-size:0.86rem; color:var(--ft-muted); line-height:1.4;"><strong>Better Move:</strong> ${m.advice}</div>
-            ${m.isRepeat ? `<div class="repeat-banner">${m.repeatNote}</div>` : ''}
-          `;
-          listDiv.appendChild(item);
-        });
-      }
-
-      let dLeft = duration;
-      const dTimer = document.getElementById('debrief-timer');
-      dTimer.innerText = `00:${dLeft}`;
-      clearInterval(debriefInterval);
-      debriefInterval = setInterval(() => {
-        dLeft--;
-        dTimer.innerText = `00:${dLeft < 10 ? '0' + dLeft : dLeft}`;
-        if (dLeft <= 0) {
-          finishDebrief();
-        }
-      }, 1000);
-    });
-
-    function finishDebrief() {
-      clearInterval(debriefInterval);
-      document.getElementById('debrief-screen').innerHTML = `
-        <div style="text-align:center; padding:12px 0;">
-          <h2>🎉 Level ${currentLevel} Complete!</h2>
-          <p style="color: var(--ft-muted);">Eyes on the main projector screen for live standings & next round launch!</p>
-        </div>
-      `;
-    }
-
-    function startTimer(seconds, categoryType) {
-      clearInterval(timerInterval);
-      pausedTimeLeft = seconds;
-      const display = document.getElementById('countdown');
-      const colors = { emergency: '#B91C1C', normal: '#B45309', cameo: '#990F3D', numerical: '#0D7680' };
-      display.style.color = colors[categoryType] || '#0D7680';
-      display.innerText = `00:${seconds < 10 ? '0' + seconds : seconds}`;
-      resumeTimer(seconds);
-    }
-
-    function resumeTimer(seconds) {
-      clearInterval(timerInterval);
-      let timeLeft = seconds;
-      const display = document.getElementById('countdown');
-
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        pausedTimeLeft = timeLeft;
-        const secs = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
-        display.innerText = `00:${secs}`;
-
-        if (timeLeft <= 5 && timeLeft > 0) {
-          display.style.color = '#B91C1C';
-          playSynthTone(900, 0.05);
-        }
-
-        if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          pausedTimeLeft = null;
-          useSkip();
-        }
-      }, 1000);
-    }
-
-    function register() {
-      playSynthTone(600, 0.05);
-      teamData.persistentName = document.getElementById('persistentName').value.trim() || 'Apex Corp';
-      teamData.venueName = document.getElementById('venueName').value.trim() || 'Quick Stop';
-      teamData.role = document.getElementById('role').value;
-      teamData.startMode = document.getElementById('startMode').value;
-
-      localStorage.setItem('bec_player_session', JSON.stringify(teamData));
-      socket.emit('register_team', teamData);
-    }
-
-    function renderQuestion(index) {
-      hintUsedThisQuestion = false;
-      const levelSet = (QUESTION_BANK[currentLevel] && QUESTION_BANK[currentLevel][teamData.role]) || [];
-
-      if (index >= levelSet.length) {
-        clearInterval(timerInterval);
-        pausedTimeLeft = null;
-        socket.emit('request_level_debrief', { persistentName: teamData.persistentName });
+    if (sirenOsc) return;
+    if (sirenCtx.state === 'suspended') sirenCtx.resume().catch(() => {});
+    const osc = sirenCtx.createOscillator();
+    const gain = sirenCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 620;
+    gain.gain.value = 0.25;
+    osc.connect(gain);
+    gain.connect(sirenCtx.destination);
+    osc.start();
+    sirenOsc = osc;
+    sirenGain = gain;
+    let high = true;
+    sirenSweepTimer = setInterval(() => {
+      if (!emergencyActive || !sirenOsc || !sirenCtx) {
+        stopFallbackSiren();
         return;
       }
+      sirenOsc.frequency.setTargetAtTime(high ? 980 : 540, sirenCtx.currentTime, 0.22);
+      high = !high;
+    }, 520);
+  } catch (_) {}
+}
 
-      const q = levelSet[index];
-      const cameoWrap = document.getElementById('cameo-tag-wrap');
-      // Blind cameo: NO movie/series title revealed!
-      cameoWrap.innerHTML = q.isJointCameo ? `<span class="cameo-badge">🎭 SPECIAL ENCOUNTER • JOINT DECISION</span>` : '';
+function startSiren() {
+  if (me?.disqualified) return;
+  emergencyActive = true;
+  document.body.classList.add('emergency-active');
+  sirenAudio.muted = false;
+  sirenAudio.volume = 1.0;
+  sirenAudio.play().then(() => {
+    stopFallbackSiren();
+  }).catch(() => {
+    startFallbackSiren();
+  });
+}
 
-      const guessBox = document.getElementById('movie-guess-container');
-      const guessInput = document.getElementById('movie-guess-input');
-      guessInput.value = '';
-      guessBox.style.display = q.hasGuess ? 'block' : 'none';
+function stopSiren() {
+  emergencyActive = false;
+  document.body.classList.remove('emergency-active');
+  try {
+    sirenAudio.pause();
+    sirenAudio.currentTime = 0;
+  } catch (_) {}
+  stopFallbackSiren();
+}
 
-      // Hide Hint/Skip during Joint Cameos
-      document.getElementById('lifeline-card').style.display = q.isJointCameo ? 'none' : 'block';
+// Keep siren unmutable while macro emergency is active
+setInterval(() => {
+  if (!emergencyActive || me?.disqualified) return;
+  sirenAudio.muted = false;
+  sirenAudio.volume = 1.0;
+  if (sirenAudio.paused) {
+    sirenAudio.play().catch(() => startFallbackSiren());
+  }
+}, 500);
 
-      document.getElementById('question-title').innerText = q.title;
-      document.getElementById('concept-tag').innerText = `[Concept: ${q.concept}]`;
-      document.getElementById('question-desc').innerText = q.desc;
+// ================= FULLSCREEN & ANTI-CHEAT =================
+function reportCheat(reason) {
+  if (!sessionToken || !me || me.disqualified) return;
+  if (me.phase === 'lobby' || me.phase === 'final') return;
+  const now = Date.now();
+  if (now - lastStrikeAt < 1500) return;
+  lastStrikeAt = now;
+  socket.emit('player:anti_cheat', { sessionToken, reason });
+}
 
-      const container = document.getElementById('options-container');
-      container.innerHTML = '';
+document.getElementById('enterFsBtn').addEventListener('click', () => {
+  unlockAudio();
+  const el = document.documentElement;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (fn) {
+    Promise.resolve(fn.call(el)).catch(() => {});
+  }
+  fsOverlay.classList.add('hidden');
+  if (emergencyActive) startSiren();
+});
 
-      q.options.forEach((optText, optIdx) => {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-action';
-        btn.innerText = optText;
-        btn.onclick = () => submitChoice(optIdx, q);
-        container.appendChild(btn);
+function onFullscreenChange() {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  if (!isFs && sessionToken && me && !me.disqualified) {
+    fsOverlay.classList.remove('hidden');
+    reportCheat('fullscreen_exit');
+  }
+}
+document.addEventListener('fullscreenchange', onFullscreenChange);
+document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) reportCheat('tab_switch');
+});
+
+window.addEventListener('blur', () => {
+  if (document.hidden) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT') return;
+  reportCheat('window_blur');
+});
+
+// ================= SOCKET EVENTS =================
+socket.on('connect', () => {
+  connBanner.classList.remove('show');
+  if (sessionToken) {
+    socket.emit('player:resume', { sessionToken });
+  } else if (!me) {
+    renderRegister();
+  }
+});
+
+socket.on('disconnect', () => {
+  connBanner.classList.add('show');
+});
+
+socket.on('player:error', ({ message }) => {
+  if (sessionToken && !me) {
+    localStorage.removeItem(STORAGE_KEY);
+    sessionToken = '';
+    lastRenderKey = '';
+    renderRegister(message);
+    return;
+  }
+  const el = document.getElementById('errBanner');
+  if (el) el.textContent = message;
+});
+
+socket.on('siren:play', ({ active }) => {
+  if (active) startSiren();
+  else stopSiren();
+});
+
+socket.on('player:session', (payload) => {
+  if (!payload) return;
+  const prevItemId = me?.activeItem?.id;
+  me = payload;
+  sessionToken = payload.sessionToken;
+  localStorage.setItem(STORAGE_KEY, sessionToken);
+
+  if (payload.disqualified) {
+    stopSiren();
+    fsOverlay.classList.add('hidden');
+  }
+
+  // Reset per-question draft state only when a new decision/emergency starts
+  if (payload.activeItem?.id !== prevItemId) {
+    selectedIdx = null;
+    movieGuessDraft = '';
+    resetSkipConfirm();
+    if (payload.activeItem?.qualityLocked) {
+      const fb = payload.activeItem.options.find((o) => !o.disabled);
+      if (fb) selectedIdx = fb.index;
+    }
+  }
+
+  // Sync siren state strictly with phase
+  if (payload.phase === 'emergency' && !payload.disqualified) {
+    if (!emergencyActive) startSiren();
+  } else if (emergencyActive) {
+    stopSiren();
+  }
+
+  updateHud();
+  renderScreen();
+});
+
+function resetSkipConfirm() {
+  confirmSkip = false;
+  if (confirmSkipTimer) {
+    clearTimeout(confirmSkipTimer);
+    confirmSkipTimer = null;
+  }
+}
+
+function updateHud() {
+  if (!me) return;
+  document.getElementById('roleChip').textContent = `${me.teamName} • ${me.role}`;
+  document.getElementById('statsBar').style.display = 'grid';
+  document.getElementById('statCash').textContent = fmtMoney(me.cash);
+  document.getElementById('statStars').textContent = `${Number(me.goodwill || 0).toFixed(2)}★`;
+  document.getElementById('statErr').textContent = `${me.mistakes}${me.recurringMistakes ? ` (${me.recurringMistakes}R)` : ''}`;
+
+  const strip = document.getElementById('alertStrip');
+  if (!me.disqualified && (me.cheatAlerts > 0 || me.totalFines > 0 || me.kitchenQualityCut)) {
+    const parts = [];
+    if (me.cheatAlerts > 0) parts.push(`STRIKES: ${me.cheatAlerts}`);
+    if (me.totalFines > 0) parts.push(`FINES: -${fmtMoney(me.totalFines)}`);
+    if (me.kitchenQualityCut) parts.push(`⚠ KITCHEN QUALITY CUT`);
+    strip.innerHTML = parts.map((p) => `<span>${esc(p)}</span>`).join('');
+    strip.style.display = 'flex';
+  } else {
+    strip.style.display = 'none';
+  }
+}
+
+// ================= REGISTER SCREEN =================
+function renderRegister(errMsg = '') {
+  document.getElementById('statsBar').style.display = 'none';
+  document.getElementById('alertStrip').style.display = 'none';
+  document.getElementById('roleChip').textContent = 'UNREGISTERED';
+  document.getElementById('app').innerHTML = `
+    <div class="panel">
+      <h2>Team Terminal Check-In</h2>
+      <p class="prompt">Both partners must enter the exact same team name. Roles lock permanently across all 3 levels.</p>
+      <div class="field">
+        <label>Team Name</label>
+        <input id="teamNameInput" placeholder="e.g. Dalal Street Duo" maxlength="32" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Permanent Role</label>
+        <select id="roleInput">
+          <option value="CEO">CEO</option>
+          <option value="Manager">Manager</option>
+        </select>
+      </div>
+      <button class="btn" id="regBtn">Lock Role &amp; Join Tournament</button>
+      <div id="errBanner" class="inline-err">${esc(errMsg)}</div>
+      <div class="rules-note">
+        <strong>Quick Rules:</strong> Hint costs <strong>$50,000</strong> (once per team/round) • Skip costs <strong>$300,000</strong> • Joint mismatch = <strong>half wrong penalty</strong> (timeout or both wrong = full penalty) • Cameo title guess = <strong>+50% bonus</strong> on gains.
+      </div>
+    </div>`;
+  document.getElementById('regBtn').addEventListener('click', () => {
+    unlockAudio();
+    const teamName = document.getElementById('teamNameInput').value.trim();
+    const role = document.getElementById('roleInput').value;
+    socket.emit('player:register', { sessionToken, teamName, role });
+  });
+}
+
+// ================= MAIN STATE ROUTER (TYPING-SAFE PATCHING) =================
+function getRenderKey() {
+  if (me.disqualified) return 'dq';
+  if (me.phase === 'foundation') return `fdn:${me.level}:${me.foundation || 'pick'}`;
+  if (me.phase === 'active' || me.phase === 'emergency') {
+    const it = me.activeItem;
+    const canAct = it ? (it.role === 'BOTH' || it.role === me.role) : false;
+    return `${me.phase}:${it?.id || 'none'}:${me.mySubmitted ? 1 : 0}:${canAct ? 1 : 0}:${it?.qualityLocked ? 1 : 0}`;
+  }
+  if (me.phase === 'round_result') return `res:${me.lastResult?.id || 'none'}`;
+  if (me.phase === 'debrief') return `deb:${me.debriefPayload?.level || me.level}`;
+  if (me.phase === 'final') return 'final';
+  return `lobby:${me.level}`;
+}
+
+function renderScreen() {
+  const key = getRenderKey();
+  const app = document.getElementById('app');
+
+  if (key === lastRenderKey) {
+    patchDynamicFields();
+    return;
+  }
+  lastRenderKey = key;
+
+  // Disqualified Lockout
+  if (me.disqualified) {
+    app.innerHTML = `
+      <div class="panel red-top">
+        <h2>Team Disqualified</h2>
+        <p class="prompt"><strong>${esc(me.teamName)}</strong> has been removed from active play by the Host.</p>
+        <div class="kv-list">
+          <div class="kv-row"><span>Reason</span><strong class="neg">${esc(me.disqualifyReason || 'Anti-cheat violation')}</strong></div>
+          <div class="kv-row"><span>Total Strikes</span><strong>${me.cheatAlerts}</strong></div>
+          <div class="kv-row"><span>Total Fines</span><strong class="neg">-${fmtMoney(me.totalFines)}</strong></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Lobby
+  if (me.phase === 'lobby') {
+    app.innerHTML = `
+      <div class="panel">
+        <h2>Connected — Waiting for Host</h2>
+        <p class="prompt">Registered as <strong>${esc(me.role)}</strong> for <strong>${esc(me.teamName)}</strong>. Keep this screen open in fullscreen until Level 1 begins.</p>
+        <div class="kv-list">
+          <div class="kv-row"><span>Partner Status</span><strong id="partnerStatus">${me.partnerConnected ? '🟢 Connected' : '⚪ Waiting to join'}</strong></div>
+          <div class="kv-row"><span>Hint Fee</span><strong>${fmtMoney(me.hintCost)}</strong></div>
+          <div class="kv-row"><span>Skip Penalty</span><strong>${fmtMoney(me.skipPenalty)}</strong></div>
+          <div class="kv-row"><span>Joint Mismatch</span><strong>50% Wrong Penalty</strong></div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Foundation Selection
+  if (me.phase === 'foundation') {
+    if (me.foundation) {
+      const fLabel = me.foundation === 'scratch' ? 'Scratch Start ($10M • 0.00★ • 1.0x penalty)' : 'Established Venture ($6.5M • 4.00★ • 1.5x penalty)';
+      app.innerHTML = `
+        <div class="panel green-top">
+          <h2>Level ${me.level}: ${esc(me.levelName)}</h2>
+          <p class="prompt">Foundation locked: <strong>${esc(fLabel)}</strong>. Eyes on the Host Projector for Decision #1.</p>
+          <div class="kv-list">
+            <div class="kv-row"><span>Starting Cash</span><strong class="pos">${fmtMoney(me.cash)}</strong></div>
+            <div class="kv-row"><span>Starting Goodwill</span><strong>${Number(me.goodwill).toFixed(2)}★</strong></div>
+            <div class="kv-row"><span>Partner Status</span><strong id="partnerStatus">${me.partnerConnected ? '🟢 Connected' : '⚪ Offline'}</strong></div>
+          </div>
+        </div>`;
+      return;
+    }
+    app.innerHTML = `
+      <div class="panel">
+        <h2>Level ${me.level}: ${esc(me.levelName)}</h2>
+        <p class="prompt">Choose your team’s starting foundation (first partner tap locks it for both):</p>
+        <button class="opt-btn fdn-scratch" onclick="selectFoundation('scratch')">
+          <strong>Scratch Start — $10,000,000</strong>
+          <small>0.00★ starting goodwill (earn from zero) • Standard 1.0x goodwill loss penalty</small>
+        </button>
+        <button class="opt-btn fdn-established" onclick="selectFoundation('established')">
+          <strong>Established Venture — $6,500,000</strong>
+          <small>4.00★ starting goodwill • Stricter 1.5x goodwill loss penalty on mistakes</small>
+        </button>
+      </div>`;
+    return;
+  }
+
+  // Active Decision / Macro Emergency
+  if (me.phase === 'active' || me.phase === 'emergency') {
+    const it = me.activeItem;
+    if (!it) return;
+    const canAct = it.role === 'BOTH' || it.role === me.role;
+    const sirenBanner = it.isEmergency
+      ? `<div class="siren-banner">🚨 MACRO EMERGENCY ACTIVE — SIREN UNMUTABLE</div>`
+      : '';
+
+    if (me.mySubmitted || !canAct) {
+      app.innerHTML = `
+        ${sirenBanner}
+        <div class="panel ${me.mySubmitted ? 'green-top' : 'slate-top'}">
+          <div class="timer-strip" id="pTimer"><span>${it.isEmergency ? 'CRISIS TIMER' : esc(it.title)}</span><span id="pTimerSec">--s</span></div>
+          <h2>${me.mySubmitted ? 'Response Locked ✓' : `${esc(it.role)} Decision`}</h2>
+          <p class="prompt">${me.mySubmitted
+            ? (it.role === 'BOTH'
+              ? 'Your call is locked. Waiting for your partner / remaining teams to finish.'
+              : 'Waiting for timer or remaining teams to close.')
+            : `Coordinate verbally—your <strong>${esc(it.role)}</strong> submits this round.`}</p>
+          <div class="kv-list">
+            <div class="kv-row"><span>Partner</span><strong id="partnerStatus"></strong></div>
+          </div>
+        </div>`;
+      patchDynamicFields();
+      return;
+    }
+
+    app.innerHTML = `
+      ${sirenBanner}
+      <div class="panel ${it.isEmergency ? 'red-top' : it.isCameo ? 'gold-top' : ''}">
+        <div class="timer-strip" id="pTimer">
+          <span>${it.isEmergency ? 'CRISIS TIMER' : esc(it.title)}</span>
+          <span id="pTimerSec">--s</span>
+        </div>
+        <div class="badge-row">
+          <span class="badge role-tag">${it.role === 'BOTH' ? 'JOINT • BOTH SUBMIT' : `${esc(it.role)} TURN`}</span>
+          ${it.isCameo ? '<span class="badge cameo">🎬 CAMEO • +50% GUESS BONUS</span>' : ''}
+          ${it.isRecurring ? '<span class="badge rec">RECURRING</span>' : ''}
+          ${it.qualityLocked ? '<span class="badge lock">QUALITY LOCKED</span>' : ''}
+        </div>
+        ${it.role === 'BOTH' ? `<div class="sub-meta"><span>Discuss before locking in!</span><span id="partnerStatus"></span></div>` : ''}
+        <div class="prompt">${esc(it.prompt)}</div>
+        <div id="optsWrap">
+          ${it.options.map((o) => `
+            <button type="button" class="opt-btn ${selectedIdx === o.index ? 'selected' : ''}" data-idx="${o.index}" ${o.disabled ? 'disabled' : ''}>
+              ${esc(o.text)}
+            </button>`).join('')}
+        </div>
+        ${it.isCameo ? `
+          <div class="field" style="margin-top:8px;">
+            <label>Optional Movie / Show Guess (+50% Bonus on Gain, No Penalty)</label>
+            <input id="movieGuessInput" placeholder="Type title..." maxlength="60" autocomplete="off" />
+          </div>` : ''}
+        <div id="hintContainer"></div>
+        <div id="errBanner" class="inline-err"></div>
+        <button type="button" class="btn green" id="submitBtn">Lock In Decision</button>
+        <div class="row-2">
+          <button type="button" class="btn outline sm" id="hintBtn"></button>
+          <button type="button" class="btn slate sm" id="skipBtn"></button>
+        </div>
+      </div>`;
+
+    // Bind option taps
+    document.querySelectorAll('#optsWrap .opt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.disabled) return;
+        selectedIdx = Number(btn.getAttribute('data-idx'));
+        document.querySelectorAll('#optsWrap .opt-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const err = document.getElementById('errBanner');
+        if (err) err.textContent = '';
       });
+    });
 
-      startTimer(q.time, q.type);
-    }
-
-    function submitChoice(choiceIndex, q) {
-      playSynthTone(800, 0.05);
-      if (q && q.isJointCameo) {
-        const guessVal = document.getElementById('movie-guess-input').value;
-        socket.emit('submit_joint_cameo', {
-          persistentName: teamData.persistentName,
-          role: teamData.role,
-          cameoId: q.cameoId,
-          choiceIndex,
-          movieGuess: guessVal,
-          qTitle: q.title,
-          conceptTag: q.concept
-        });
-      } else {
-        // For Level 2 Q1 budgeting questions, option 0 adds +30 quality, others -20 quality
-        let qDelta = null;
-        if (q && typeof q.qualityDelta === 'number') {
-          qDelta = choiceIndex === 0 ? 30 : -20;
-        }
-        socket.emit('submit_solo_choice', {
-          persistentName: teamData.persistentName,
-          role: teamData.role,
-          choiceIndex,
-          isHintUsed: hintUsedThisQuestion,
-          isSkipUsed: false,
-          qTitle: q ? q.title : '',
-          conceptTag: q ? q.concept : '',
-          qualityDelta: qDelta,
-          isLevel2FoodQuestion: !!(q && q.isLevel2FoodQuestion)
-        });
-      }
-
-      currentQuestionIndex++;
-      renderQuestion(currentQuestionIndex);
-    }
-
-    function useHint() {
-      playSynthTone(500, 0.05);
-      hintUsedThisQuestion = true;
-      alert("💡 ANALYST BRIEFING: Weigh long-term customer trust & unit economics over short-term shortcuts!");
-    }
-
-    function useSkip() {
-      playSynthTone(300, 0.1);
-      const levelSet = (QUESTION_BANK[currentLevel] && QUESTION_BANK[currentLevel][teamData.role]) || [];
-      const q = levelSet[currentQuestionIndex];
-      socket.emit('submit_solo_choice', {
-        persistentName: teamData.persistentName,
-        role: teamData.role,
-        choiceIndex: -1,
-        isHintUsed: false,
-        isSkipUsed: true,
-        qTitle: q ? q.title : 'Timed-Out Decision',
-        conceptTag: q ? q.concept : ''
+    // Preserve movie guess across live state broadcasts
+    const guessEl = document.getElementById('movieGuessInput');
+    if (guessEl) {
+      guessEl.value = movieGuessDraft;
+      guessEl.addEventListener('input', (e) => {
+        movieGuessDraft = e.target.value;
       });
-
-      currentQuestionIndex++;
-      renderQuestion(currentQuestionIndex);
     }
-  </script>
+
+    document.getElementById('submitBtn').addEventListener('click', () => submitChoice(false));
+    document.getElementById('hintBtn').addEventListener('click', useHint);
+    document.getElementById('skipBtn').addEventListener('click', handleSkipTap);
+
+    patchDynamicFields();
+    return;
+  }
+
+  // Round Result
+  if (me.phase === 'round_result' && me.lastResult) {
+    const r = me.lastResult;
+    const outcomeMeta = {
+      win: { title: 'Positive Outcome ✓', cls: 'green-top', tagCls: 'pos', label: 'Correct Consensus' },
+      mismatch_half: { title: 'Joint Mismatch — Half Penalty', cls: 'gold-top', tagCls: 'mid', label: '1 Right / 1 Wrong (50%)' },
+      skip: { title: 'Round Skipped', cls: 'slate-top', tagCls: 'mid', label: `Flat Skip Penalty (-${fmtMoney(me.skipPenalty)})` },
+      wrong: { title: 'Strategic Loss ✗', cls: 'red-top', tagCls: 'neg', label: 'Full Wrong Penalty' },
+      timeout: { title: 'Time Expired — Full Penalty', cls: 'red-top', tagCls: 'neg', label: 'No Submission / Timeout' },
+      locked: { title: 'Quality Lock Fallout ✗', cls: 'red-top', tagCls: 'neg', label: 'Skimped Earlier in L2' }
+    }[r.outcomeType] || { title: r.won ? 'Positive Outcome ✓' : 'Strategic Loss ✗', cls: r.won ? 'green-top' : 'red-top', tagCls: r.won ? 'pos' : 'neg', label: r.outcomeType };
+
+    app.innerHTML = `
+      <div class="panel ${outcomeMeta.cls}">
+        <h2>${outcomeMeta.title}</h2>
+        <div class="kv-list">
+          <div class="kv-row"><span>Result</span><strong class="${outcomeMeta.tagCls}">${esc(outcomeMeta.label)}</strong></div>
+          <div class="kv-row"><span>Cash Impact</span><strong class="${r.cashDelta >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(r.cashDelta)}</strong></div>
+          ${r.cameoBonus > 0 ? `<div class="kv-row"><span>Cameo Title Bonus</span><strong class="pos">+${fmtMoney(r.cameoBonus)} (+50%)</strong></div>` : ''}
+          <div class="kv-row"><span>Goodwill Impact</span><strong class="${r.goodwillDelta >= 0 ? 'pos' : 'neg'}">${r.goodwillDelta >= 0 ? '+' : ''}${r.goodwillDelta}★</strong></div>
+          <div class="kv-row"><span>Academic Concept</span><strong>${esc(r.concept)}</strong></div>
+        </div>
+        <div class="rules-note"><strong>Optimal Move:</strong> ${esc(r.bestMove)}</div>
+      </div>`;
+    return;
+  }
+
+  // Post-Level Debrief
+  if (me.phase === 'debrief' && me.debriefPayload) {
+    const d = me.debriefPayload;
+    app.innerHTML = `
+      <div class="panel gold-top">
+        <div class="timer-strip math" id="pTimer"><span>LEVEL ${d.level} DEBRIEF</span><span id="pTimerSec">${d.durationSec}s</span></div>
+        <h2>${esc(d.levelName)} Review</h2>
+        <p class="prompt">Class error rate: <strong>${d.errorPercent}%</strong>. Review flagged concepts below and on the Host Projector:</p>
+        ${d.missedConcepts?.length
+          ? d.missedConcepts.slice(0, 8).map((m) => `
+              <div class="debrief-item ${m.isRecurring ? 'rec' : ''}">
+                <strong>${esc(m.title)}</strong> (${m.misses} miss${m.misses === 1 ? '' : 'es'})${m.isRecurring ? ' • <em>RECURRING</em>' : ''}<br/>
+                ${esc(m.concept)}
+              </div>`).join('')
+          : '<div class="rules-note">Clean sweep—zero mistakes recorded this level!</div>'}
+      </div>`;
+    return;
+  }
+
+  // Final Standings
+  if (me.phase === 'final' && me.finalStanding) {
+    const s = me.finalStanding;
+    app.innerHTML = `
+      <div class="panel gold-top">
+        <h2>🏆 Championship Final</h2>
+        <p class="prompt"><strong>${esc(s.teamName)}</strong> — Check the Host Projector for the official podium.</p>
+        <div class="kv-list">
+          <div class="kv-row"><span>Avg Net Worth</span><strong>${fmtMoney(s.avgNetWorth)}</strong></div>
+          <div class="kv-row"><span>Avg Goodwill</span><strong>${Number(s.avgGoodwill).toFixed(2)}★</strong></div>
+          <div class="kv-row"><span>Goodwill Cash Bonus</span><strong class="pos">+${fmtMoney(s.goodwillBonus)}</strong></div>
+          <div class="kv-row"><span>Final Score</span><strong class="pos">${fmtMoney(s.projectedScore)}</strong></div>
+          <div class="kv-row"><span>Mistakes (Recurring)</span><strong>${s.mistakes} (${s.recurringMistakes})</strong></div>
+          ${s.totalFines > 0 ? `<div class="kv-row"><span>Host Fines</span><strong class="neg">-${fmtMoney(s.totalFines)}</strong></div>` : ''}
+          ${s.cheatAlerts > 0 ? `<div class="kv-row"><span>Anti-Cheat Strikes</span><strong class="neg">${s.cheatAlerts}</strong></div>` : ''}
+        </div>
+      </div>`;
+  }
+}
+
+function patchDynamicFields() {
+  if (!me) return;
+  const pStat = document.getElementById('partnerStatus');
+  if (pStat) {
+    if (me.partnerSubmitted) pStat.textContent = 'Partner: 🟢 Submitted';
+    else if (me.partnerConnected) pStat.textContent = 'Partner: 🟡 Connected';
+    else pStat.textContent = 'Partner: ⚪ Offline';
+  }
+
+  const hintContainer = document.getElementById('hintContainer');
+  if (hintContainer) {
+    hintContainer.innerHTML = me.hintText
+      ? `<div class="hint-box"><strong>Hint Unlocked:</strong> ${esc(me.hintText)}</div>`
+      : '';
+  }
+
+  const hintBtn = document.getElementById('hintBtn');
+  if (hintBtn) {
+    if (me.hintUsed) {
+      hintBtn.textContent = '💡 Hint Unlocked';
+      hintBtn.disabled = true;
+    } else if (me.cash < me.hintCost) {
+      hintBtn.textContent = `💡 Hint (${fmtMoney(me.hintCost)})`;
+      hintBtn.disabled = true;
+    } else {
+      hintBtn.textContent = `💡 Hint (-${fmtMoney(me.hintCost)})`;
+      hintBtn.disabled = false;
+    }
+  }
+
+  const skipBtn = document.getElementById('skipBtn');
+  if (skipBtn) {
+    skipBtn.className = confirmSkip ? 'btn danger sm' : 'btn slate sm';
+    skipBtn.textContent = confirmSkip
+      ? `Confirm Skip (-${fmtMoney(me.skipPenalty)})`
+      : `Skip (-${fmtMoney(me.skipPenalty)})`;
+  }
+}
+
+function selectFoundation(foundation) {
+  unlockAudio();
+  socket.emit('player:select_foundation', { sessionToken, foundation });
+}
+
+function useHint() {
+  if (me.hintUsed || me.cash < me.hintCost) return;
+  socket.emit('player:use_hint', { sessionToken });
+}
+
+function handleSkipTap() {
+  if (!confirmSkip) {
+    confirmSkip = true;
+    patchDynamicFields();
+    confirmSkipTimer = setTimeout(() => {
+      confirmSkip = false;
+      patchDynamicFields();
+    }, 4000);
+    return;
+  }
+  resetSkipConfirm();
+  submitChoice(true);
+}
+
+function submitChoice(skipped) {
+  if (!skipped && selectedIdx === null) {
+    const err = document.getElementById('errBanner');
+    if (err) err.textContent = 'Select an option before locking in.';
+    return;
+  }
+  const guessEl = document.getElementById('movieGuessInput');
+  const guessVal = guessEl ? guessEl.value.trim() : movieGuessDraft.trim();
+  socket.emit('player:submit_answer', {
+    sessionToken,
+    optionIndex: skipped ? null : selectedIdx,
+    movieGuess: guessVal,
+    skipped: !!skipped
+  });
+}
+
+// ================= COLOR-CODED COUNTDOWN TIMER =================
+setInterval(() => {
+  const secEl = document.getElementById('pTimerSec');
+  const barEl = document.getElementById('pTimer');
+  if (!secEl || !barEl || !me?.roundEndsAt) return;
+  const left = Math.max(0, Math.ceil((me.roundEndsAt - Date.now()) / 1000));
+  secEl.textContent = `${left}s`;
+
+  const total = me.activeItem?.timer || me.debriefPayload?.durationSec || 30;
+  let cls = 'timer-strip';
+  if (me.phase === 'emergency' || left <= 5) cls += ' crit';
+  else if (left <= (total >= 60 ? 15 : 10)) cls += ' warn';
+  else if (me.activeItem?.isCameo) cls += ' cameo';
+  else if (total >= 60 || me.phase === 'debrief') cls += ' math';
+  barEl.className = cls;
+}, 250);
+</script>
 </body>
 </html>
