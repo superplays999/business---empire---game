@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Business Empire Championship — Host Command Console</title>
+<title>Business Empire Championship — Host Projector Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
 <script src="/socket.io/socket.io.js"></script>
@@ -16,13 +16,11 @@
     --muted: #57534E;
     --ft-claret: #990F3D;
     --slate-dark: #262A33;
-    --slate-card: #313642;
-    --slate-border: #434A59;
     --biz-green: #15803D;
-    --biz-green-bright: #4ADE80;
     --danger-red: #B91C1C;
-    --gold: #D97706;
-    --indigo: #4338CA;
+    --gold: #B45309;
+    --gold-bright: #FCD34D;
+    --indigo: #3730A3;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -30,762 +28,767 @@
     color: var(--ink);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
-    padding-bottom: 54px;
+    padding-bottom: 92px;
     overflow-x: hidden;
   }
-  body.emergency-flash { animation: crisisBg 0.8s infinite alternate; }
-  @keyframes crisisBg {
-    from { background: #3b0707; color: #fff; }
-    to { background: #7f1d1d; color: #fff; }
+  body.emergency-active {
+    animation: bgCrisis 0.7s infinite alternate;
+  }
+  @keyframes bgCrisis {
+    from { background: #3b0a0a; }
+    to { background: #6e1111; }
   }
 
-  /* Masthead Header */
-  header {
+  /* ===== TOP MASTHEAD & AUDIO BAR ===== */
+  .topbar {
+    background: #fff;
     border-bottom: 3px solid var(--ink);
-    background: var(--paper-bg);
-    padding: 13px 26px;
+    padding: 10px 18px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 14px;
     flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 50;
   }
-  body.emergency-flash header {
-    background: #450a0a;
-    border-color: #EF4444;
+  body.emergency-active .topbar {
+    background: #1C0505;
+    color: #fff;
+    border-bottom-color: #EF4444;
   }
-  .masthead h1 {
+  .brand h1 {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.72rem;
+    font-size: 1.55rem;
     font-weight: 900;
-    letter-spacing: -0.02em;
     color: var(--ft-claret);
-    line-height: 1.08;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
   }
-  body.emergency-flash .masthead h1 { color: #FECACA; }
-  .masthead .sub {
-    font-size: 0.72rem;
+  body.emergency-active .brand h1 { color: #FCA5A5; }
+  .brand-sub {
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     color: var(--muted);
-    margin-top: 3px;
-    font-weight: 600;
+    margin-top: 2px;
+    font-weight: 700;
   }
-  body.emergency-flash .masthead .sub { color: #FEE2E2; }
+  body.emergency-active .brand-sub { color: #FECACA; }
 
   .top-badges {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .pill {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     font-weight: 700;
-    padding: 6px 11px;
-    border: 1.5px solid var(--ink);
-    background: var(--paper-card);
-    color: var(--ink);
-  }
-  .pill.claret {
-    background: var(--ft-claret);
+    padding: 4px 8px;
+    background: var(--slate-dark);
     color: #fff;
-    border-color: var(--ft-claret);
+    border: 1px solid var(--slate-dark);
+    white-space: nowrap;
   }
-  .pill.crisis {
-    background: #000;
-    color: #FCA5A5;
-    border-color: #EF4444;
-    display: none;
+  .pill.emg { background: var(--danger-red); border-color: #EF4444; }
+  .pill.clue {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: var(--gold);
+    animation: pulseSoft 1.2s infinite alternate;
   }
-  body.emergency-flash .pill.crisis { display: inline-block; }
+  @keyframes pulseSoft { from { opacity: 1; } to { opacity: 0.65; } }
+  .pill.green { background: var(--biz-green); border-color: var(--biz-green); }
 
-  /* Master BGM Console */
+  /* Audio Controls */
   .audio-bar {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 11px;
-    border: 1.5px solid var(--slate-dark);
-    background: #fff;
-    color: var(--ink);
+    background: var(--paper-card);
+    border: 1px solid var(--rule);
+    padding: 5px 9px;
     flex-wrap: wrap;
   }
-  .audio-bar .bgm-meta { line-height: 1.15; }
-  .audio-bar .bgm-name {
-    font-size: 0.74rem;
-    font-weight: 700;
-    display: block;
+  body.emergency-active .audio-bar {
+    background: #3F0A0A;
+    border-color: #EF4444;
+    color: #fff;
   }
-  .audio-bar .bgm-status {
+  .audio-status {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.62rem;
-    color: var(--muted);
-    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink);
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .audio-bar .bgm-status.err { color: var(--danger-red); font-weight: 700; }
-  .audio-bar button {
+  body.emergency-active .audio-status { color: #FECACA; }
+  .audio-status.err { color: var(--danger-red); }
+  .audio-bar input[type="range"] { width: 78px; accent-color: var(--ft-claret); cursor: pointer; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    border: none;
+    padding: 7px 11px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
     background: var(--slate-dark);
     color: #fff;
-    border: none;
-    padding: 6px 11px;
-    font-weight: 700;
-    font-size: 0.75rem;
-    cursor: pointer;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    transition: opacity 0.12s;
   }
-  .audio-bar button.playing { background: var(--biz-green); }
-  .audio-bar input[type="range"] {
-    width: 74px;
-    accent-color: var(--ft-claret);
-    cursor: pointer;
-  }
-
-  /* Main Layout */
-  .grid {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    gap: 20px;
-    padding: 18px 26px;
-    max-width: 1560px;
-    margin: 0 auto;
-    align-items: start;
-  }
-  @media (max-width: 1080px) {
-    .grid { grid-template-columns: 1fr; }
-  }
-
-  .card {
+  .btn:hover { opacity: 0.88; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.claret { background: var(--ft-claret); }
+  .btn.green { background: var(--biz-green); }
+  .btn.red { background: var(--danger-red); }
+  .btn.gold { background: var(--gold); }
+  .btn.outline {
     background: #fff;
     color: var(--ink);
-    border: 1px solid var(--rule);
-    border-top: 4px solid var(--ft-claret);
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(26, 24, 23, 0.06);
+    border: 1.5px solid var(--ink);
   }
-  .card.slate {
-    background: var(--slate-dark);
-    color: #F3F4F6;
-    border: none;
-    border-top: 4px solid var(--biz-green);
-  }
-  .card h2 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.3rem;
-    margin-bottom: 12px;
+  .btn.xs { padding: 4px 7px; font-size: 0.66rem; }
+
+  /* ===== COMMAND DOCK ===== */
+  .command-dock {
+    background: var(--paper-card);
+    border-bottom: 1.5px solid var(--rule);
+    padding: 8px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-
-  /* Countdown Display */
-  .timer-box {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 2.1rem;
-    font-weight: 700;
-    padding: 6px 16px;
-    background: var(--slate-dark);
-    color: #fff;
-    border-left: 5px solid var(--biz-green);
-    min-width: 96px;
-    text-align: center;
-  }
-  .timer-box.cameo { border-color: var(--gold); color: #FDE68A; }
-  .timer-box.warn { border-color: #F59E0B; color: #FDE68A; }
-  .timer-box.crit {
-    border-color: #EF4444;
-    color: #FECACA;
-    animation: pulse 0.65s infinite alternate;
-  }
-  @keyframes pulse { from { opacity: 1; } to { opacity: 0.62; } }
-
-  .tag-row {
+  .dock-group {
     display: flex;
-    gap: 7px;
+    align-items: center;
+    gap: 6px;
     flex-wrap: wrap;
-    margin-bottom: 10px;
   }
-  .tag {
+  .dock-label {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem;
+    font-size: 0.64rem;
     font-weight: 700;
-    padding: 3px 8px;
-    background: var(--paper-card);
-    border: 1px solid var(--rule);
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .dock-input {
+    padding: 6px 8px;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    font-size: 0.76rem;
+    font-family: 'Inter', sans-serif;
     color: var(--ink);
   }
-  .tag.cameo { background: #FEF3C7; border-color: var(--gold); color: #92400E; }
-  .tag.rec { background: #E0E7FF; border-color: var(--indigo); color: #312E81; }
-  .tag.emg { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
-  .tag.concept { background: #ECFDF5; border-color: var(--biz-green); color: #065F46; }
+  .dock-input.num { width: 62px; }
+  .dock-input.wide { width: 190px; }
 
-  .prompt-text {
+  /* ===== MAIN GRID ===== */
+  .layout {
+    max-width: 1480px;
+    margin: 14px auto;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ===== CARDS / STAGE ===== */
+  .card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ft-claret);
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(26, 24, 23, 0.06);
+    margin-bottom: 14px;
+  }
+  .card.green-top { border-top-color: var(--biz-green); }
+  .card.gold-top { border-top-color: var(--gold); }
+  .card.red-top { border-top-color: var(--danger-red); }
+  .card.slate-top { border-top-color: var(--slate-dark); }
+  .card h2 {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.32rem;
-    line-height: 1.45;
-    margin: 10px 0 14px;
-    padding: 16px;
+    font-size: 1.55rem;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .card h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  /* Timer Bar */
+  .stage-timer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--biz-green);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+  }
+  .stage-timer.cameo { background: var(--gold); }
+  .stage-timer.math { background: var(--slate-dark); }
+  .stage-timer.warn { background: #D97706; }
+  .stage-timer.crit {
+    background: var(--danger-red);
+    animation: timerFlash 0.55s infinite alternate;
+  }
+  @keyframes timerFlash { from { opacity: 1; } to { opacity: 0.72; } }
+
+  /* Discussion Mode Banner */
+  .mode-banner {
+    padding: 9px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    border: 2px solid transparent;
+  }
+  .mode-banner.solo {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #DC2626;
+  }
+  .mode-banner.joint {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #15803D;
+  }
+  .mode-banner.emg {
+    background: #000;
+    color: #FECACA;
+    border-color: #EF4444;
+    font-size: 0.92rem;
+  }
+
+  /* Split Solo Pair Stage */
+  .pair-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media (max-width: 720px) { .pair-grid { grid-template-columns: 1fr; } }
+  .role-box {
     background: var(--paper-bg);
-    border-left: 4px solid var(--ft-claret);
+    border: 1.5px solid var(--ink);
+    border-top: 4px solid var(--slate-dark);
+    padding: 13px;
+  }
+  .role-box.mgr { border-top-color: var(--indigo); }
+  .role-box .rtag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--slate-dark);
+    color: #fff;
+    padding: 2px 7px;
+    margin-bottom: 8px;
+  }
+  .role-box.mgr .rtag { background: var(--indigo); }
+  .prompt-text {
+    font-size: 1.08rem;
+    line-height: 1.48;
     color: var(--ink);
     white-space: pre-line;
   }
+  .prompt-text.lg { font-size: 1.28rem; line-height: 1.46; }
 
-  /* Control Deck */
-  .ctrl-group {
-    border-top: 1px solid var(--rule);
-    padding-top: 12px;
-    margin-top: 14px;
-  }
-  .ctrl-label {
-    font-size: 0.68rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-  .controls {
+  .meta-strip {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  button.ctrl {
-    padding: 9px 13px;
-    font-weight: 700;
-    font-size: 0.8rem;
-    border: 1.5px solid var(--ink);
-    background: var(--paper-card);
-    color: var(--ink);
-    cursor: pointer;
-    transition: background 0.12s, color 0.12s;
-  }
-  button.ctrl:hover { background: var(--ink); color: #fff; }
-  button.ctrl.primary { background: var(--ft-claret); color: #fff; border-color: var(--ft-claret); }
-  button.ctrl.primary:hover { background: #780A2E; }
-  button.ctrl.green { background: var(--biz-green); color: #fff; border-color: var(--biz-green); }
-  button.ctrl.green:hover { background: #166534; }
-  button.ctrl.danger { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
-  button.ctrl.danger:hover { background: #991B1B; }
-  button.ctrl.slate { background: var(--slate-dark); color: #fff; border-color: var(--slate-dark); }
-
-  .inline-bar {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: center;
-  }
-  .inline-bar input {
-    flex: 1;
-    min-width: 180px;
-    padding: 8px 10px;
-    border: 1.5px solid var(--rule);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.86rem;
-    background: #fff;
-    color: var(--ink);
-  }
-  .inline-bar input.cap-input {
-    flex: 0 0 96px;
-    min-width: 96px;
-    font-family: 'IBM Plex Mono', monospace;
-  }
-
-  /* Tables (Results, Debrief, Podium) */
-  .data-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 10px;
-    font-size: 0.82rem;
-  }
-  .data-table th, .data-table td {
-    border: 1px solid var(--rule);
-    padding: 7px 9px;
-    text-align: left;
-    vertical-align: top;
-  }
-  .data-table th {
-    background: var(--paper-card);
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .pos { color: var(--biz-green); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
-  .neg { color: var(--danger-red); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
-  .mid { color: var(--gold); font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
-  .podium-1 td { background: #FEF3C7; font-weight: 700; }
-  .dq-row td { background: #FEE2E2; opacity: 0.72; text-decoration: line-through; }
-
-  .rule-strip {
-    display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.71rem;
+    font-size: 0.78rem;
     color: var(--muted);
-    background: var(--paper-card);
-    border: 1px solid var(--rule);
-    padding: 8px 11px;
+    font-weight: 700;
+  }
+
+  /* Lobby Join Box */
+  .join-url-box {
+    background: var(--slate-dark);
+    color: #FCD34D;
+    padding: 14px 16px;
+    margin: 12px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .join-url-box code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    word-break: break-all;
+  }
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
     margin-top: 12px;
   }
-
-  /* Kahoot-Style Dark-Slate Animated Leaderboard */
-  .lb-head-meta {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.78rem;
-    color: #93C5FD;
-    display: flex;
-    gap: 12px;
+  .rule-tile {
+    background: var(--paper-bg);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--ft-claret);
+    padding: 10px;
+    font-size: 0.84rem;
+    line-height: 1.4;
   }
-  .lb-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
+  .rule-tile strong { display: block; margin-bottom: 3px; }
+
+  /* ===== TABLES ===== */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.79rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+  th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--paper-bg);
+    position: sticky;
+    top: 0;
+  }
+  .mono { font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+  .pos { color: var(--biz-green); }
+  .neg { color: var(--danger-red); }
+  .mid { color: var(--gold); }
+  .dq-row { opacity: 0.55; background: #FEE2E2; text-decoration: line-through; }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+  .dot.on { background: var(--biz-green); }
+  .dot.off { background: #A8A29E; }
+  .tag-mini {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border: 1px solid transparent;
+    margin-left: 3px;
+  }
+  .tag-mini.cut { background: #FEF3C7; color: #92400E; border-color: var(--gold); }
+  .tag-mini.stk { background: #FEE2E2; color: var(--danger-red); border-color: #EF4444; }
+  .tag-mini.done { background: #DCFCE7; color: var(--biz-green); border-color: var(--biz-green); }
+  .tag-mini.rec { background: #E0E7FF; color: var(--indigo); border-color: #6366F1; }
+
+  /* ===== VICTORY SCREEN ===== */
+  .victory-hero {
     position: relative;
-  }
-  .lb-empty {
-    color: #9CA3AF;
-    font-size: 0.85rem;
-    padding: 18px;
-    border: 1px dashed var(--slate-border);
-    text-align: center;
-  }
-  .lb-row {
-    background: var(--slate-card);
-    border: 1px solid var(--slate-border);
-    border-left: 5px solid #64748B;
-    padding: 10px 12px;
-    display: grid;
-    grid-template-columns: 38px 1fr auto;
-    align-items: start;
-    gap: 10px;
-    will-change: transform;
-  }
-  .lb-row.rank-1 { border-left-color: #F59E0B; background: #3b3526; }
-  .lb-row.rank-2 { border-left-color: #CBD5E1; }
-  .lb-row.rank-3 { border-left-color: #B45309; }
-  .lb-row.submitted { border-left-color: #22C55E; }
-  .lb-row.dq {
-    opacity: 0.56;
-    border-left-color: #EF4444;
-    background: #3a2326;
-  }
-  .lb-rank {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: #FCD34D;
-    padding-top: 2px;
-  }
-  .lb-name {
-    font-weight: 800;
-    font-size: 0.96rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .lb-meta {
-    font-size: 0.71rem;
-    color: #CBD5E1;
-    margin-top: 3px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-family: 'IBM Plex Mono', monospace;
-  }
-  .lb-actions {
-    display: flex;
-    gap: 6px;
-    margin-top: 7px;
-    flex-wrap: wrap;
-  }
-  .lb-btn {
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border: 1px solid #64748B;
-    background: #1F242D;
-    color: #F3F4F6;
-    cursor: pointer;
-    font-family: 'IBM Plex Mono', monospace;
-  }
-  .lb-btn.fine { border-color: #F59E0B; color: #FDE68A; }
-  .lb-btn.fine:hover { background: #92400E; color: #fff; }
-  .lb-btn.dq { border-color: #EF4444; color: #FCA5A5; }
-  .lb-btn.dq:hover { background: #991B1B; color: #fff; }
-  .lb-btn.reinstate { border-color: #4ADE80; color: #86EFAC; }
-  .lb-btn.reinstate:hover { background: #166534; color: #fff; }
-
-  .lb-score {
-    text-align: right;
-    font-family: 'IBM Plex Mono', monospace;
-  }
-  .lb-cash {
-    font-size: 0.98rem;
-    font-weight: 700;
-    color: var(--biz-green-bright);
-  }
-  .lb-row.dq .lb-cash { color: #FCA5A5; text-decoration: line-through; }
-  .lb-stars { font-size: 0.72rem; color: #FDE68A; margin-top: 2px; }
-  .lb-subcash { font-size: 0.68rem; color: #94A3B8; margin-top: 2px; }
-
-  .mini-badge {
-    padding: 1px 6px;
-    font-weight: 700;
-    font-size: 0.64rem;
-    font-family: 'IBM Plex Mono', monospace;
-  }
-  .mini-badge.cheat { background: #DC2626; color: #fff; }
-  .mini-badge.qcut { background: #B45309; color: #fff; }
-  .mini-badge.dq { background: #000; color: #FCA5A5; border: 1px solid #EF4444; }
-  .mini-badge.sub { background: #15803D; color: #fff; }
-
-  /* Anti-Cheat Monitor */
-  .ac-panel {
-    margin-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-    padding-top: 12px;
-  }
-  .ac-head {
-    font-size: 0.74rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: #FCA5A5;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .log-list {
-    max-height: 190px;
-    overflow-y: auto;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem;
-  }
-  .log-item {
-    padding: 5px 4px;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .log-item.strike { color: #FCA5A5; }
-  .log-item.fine { color: #FDE68A; }
-  .log-item.dq { color: #F87171; font-weight: 700; }
-  .log-item.empty { color: #9CA3AF; }
-
-  /* Toast Alerts */
-  #toastContainer {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 500;
-    pointer-events: none;
-  }
-  .toast {
-    background: #7F1D1D;
+    overflow: hidden;
+    background: linear-gradient(135deg, #262A33 0%, #7F1D1D 52%, #990F3D 100%);
     color: #fff;
-    border: 2px solid #EF4444;
-    padding: 10px 14px;
+    border: 3px solid var(--gold-bright);
+    padding: 30px 22px 26px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .victory-eyebrow {
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
     font-weight: 700;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    max-width: 360px;
-    animation: slideIn 0.25s ease;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 2;
   }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(30px); }
-    to { opacity: 1; transform: translateX(0); }
+  .victory-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #FFFBEB;
+    text-shadow: 0 3px 16px rgba(0, 0, 0, 0.45);
+    line-height: 1.15;
+    position: relative;
+    z-index: 2;
+    word-break: break-word;
+  }
+  .victory-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--gold-bright);
+    margin-top: 12px;
+    font-weight: 700;
+    position: relative;
+    z-index: 2;
+  }
+  .victory-actions {
+    margin-top: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -16px;
+    width: 9px;
+    height: 15px;
+    opacity: 0.9;
+    animation: confettiFall linear infinite;
+    z-index: 1;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.95; }
+    100% { transform: translateY(360px) rotate(540deg); opacity: 0.15; }
   }
 
-  /* Inline Host Fine / DQ Modal */
+  /* ===== DEBRIEF ===== */
+  .debrief-list { margin-top: 10px; }
+  .debrief-item {
+    border-left: 4px solid var(--ft-claret);
+    background: var(--paper-bg);
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+  .debrief-item.rec { border-left-color: var(--indigo); }
+
+  /* ===== ANTI-CHEAT LOG ===== */
+  .log-list {
+    max-height: 240px;
+    overflow-y: auto;
+    border-top: 1px solid var(--rule);
+  }
+  .log-row {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .log-row.strike { border-left: 3px solid #D97706; padding-left: 7px; }
+  .log-row.fine { border-left: 3px solid var(--ft-claret); padding-left: 7px; background: #FFF7ED; }
+  .log-row.dq { border-left: 3px solid var(--danger-red); padding-left: 7px; background: #FEE2E2; }
+  .log-time { font-family: 'IBM Plex Mono', monospace; color: var(--muted); font-size: 0.66rem; }
+
+  /* ===== MODAL (FINE / DQ) ===== */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.72);
+    background: rgba(26, 24, 23, 0.72);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 900;
+    z-index: 200;
     padding: 16px;
   }
   .modal-backdrop.hidden { display: none; }
   .modal {
-    background: var(--paper-bg);
-    color: var(--ink);
+    background: #fff;
     border: 2px solid var(--ink);
-    border-top: 6px solid var(--ft-claret);
+    border-top: 5px solid var(--ft-claret);
     width: 100%;
-    max-width: 430px;
-    padding: 20px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    max-width: 420px;
+    padding: 18px;
+    color: var(--ink);
   }
-  .modal h3 {
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.35rem;
+  .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin-bottom: 8px; }
+  .modal .field { margin-top: 10px; }
+  .modal .field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
     margin-bottom: 4px;
   }
-  .modal .modal-sub {
-    font-size: 0.84rem;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
-  .modal label {
-    display: block;
-    font-size: 0.74rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 5px;
-    margin-top: 10px;
-  }
-  .modal input {
+  .modal .field input {
     width: 100%;
-    padding: 10px;
+    padding: 9px 10px;
     border: 1.5px solid var(--ink);
-    background: #fff;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
   }
-  .preset-row {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-  .preset-btn {
-    padding: 5px 9px;
-    border: 1px solid var(--ink);
-    background: var(--paper-card);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.74rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .preset-btn:hover { background: var(--ink); color: #fff; }
-  .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 16px;
-  }
+  .preset-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 
-  /* BBC-Style Bottom Scrolling News Ticker */
-  .ticker-wrap {
+  /* ===== FIXED BOTTOM AUTOMATIC BROADCAST TICKER ===== */
+  .ticker-dock {
     position: fixed;
-    bottom: 0;
     left: 0;
     right: 0;
-    height: 44px;
+    bottom: 0;
+    z-index: 90;
+    border-top: 3px solid var(--ink);
     background: var(--slate-dark);
     color: #fff;
-    display: flex;
-    align-items: center;
-    border-top: 2px solid var(--ft-claret);
-    z-index: 200;
-    overflow: hidden;
+    box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.25);
   }
-  .ticker-badge {
+  .ticker-lead {
+    display: flex;
+    align-items: stretch;
+    min-height: 46px;
+  }
+  .ticker-brand {
     background: var(--ft-claret);
     color: #fff;
-    font-weight: 800;
-    font-size: 0.74rem;
-    letter-spacing: 0.09em;
-    padding: 0 15px;
-    height: 100%;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     white-space: nowrap;
-    z-index: 2;
   }
-  .ticker-badge.crisis { background: #DC2626; }
-  .ticker-track {
+  .ticker-brand.clue-mode { background: #D97706; color: #1A1817; }
+  .ticker-brand.crisis-mode { background: var(--danger-red); }
+  .ticker-headline {
     flex: 1;
+    padding: 8px 14px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    line-height: 1.25;
+  }
+  .ticker-headline.flash {
+    animation: tickerFlash 0.9s ease;
+  }
+  @keyframes tickerFlash {
+    0% { background: #FCD34D; color: #1A1817; }
+    100% { background: transparent; color: #fff; }
+  }
+  .ticker-strip {
+    background: #14161B;
+    border-top: 1px solid #3F3F46;
+    height: 26px;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-scroll {
     white-space: nowrap;
-  }
-  .ticker-text {
-    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: #E5E7EB;
     padding-left: 100%;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.87rem;
-    font-weight: 600;
-    animation: scrollTicker 38s linear infinite;
+    display: inline-block;
+    animation: scrollLeft 42s linear infinite;
   }
-  @keyframes scrollTicker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-100%); }
+  @keyframes scrollLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
   }
 </style>
 </head>
 <body>
 
-<div id="toastContainer"></div>
-
-<header>
-  <div class="masthead">
+<header class="topbar">
+  <div class="brand">
     <h1>Business Empire Championship</h1>
-    <div class="sub">Host Projector Command Console • Player Link: /player.html</div>
+    <div class="brand-sub">Host Projector Console • Automatic Broadcast &amp; Live Scoring</div>
   </div>
-  <div class="top-badges">
-    <span class="pill claret" id="levelPill">LEVEL 1 • CONVENIENCE STORE</span>
-    <span class="pill" id="phasePill">PHASE: LOBBY</span>
-    <span class="pill" id="capPill">CAP: UNLIMITED</span>
-    <span class="pill crisis">🚨 SIREN LIVE ON PLAYER PHONES</span>
-    <div class="audio-bar">
-      <div class="bgm-meta">
-        <span class="bgm-name" id="bgmLabel">BGM: Bossa Antigua</span>
-        <span class="bgm-status" id="bgmStatus">Standby</span>
-      </div>
-      <button id="bgmToggle">Play BGM</button>
-      <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.35" title="Master BGM Volume" />
-    </div>
+
+  <div class="top-badges" id="topBadges">
+    <span class="pill" id="phasePill">LOBBY</span>
+    <span class="pill" id="stepPill">L1 • 0/0</span>
+    <span class="pill emg" id="emgPill">EMGs: 0/3</span>
+    <span class="pill clue" id="cluePill" style="display:none;">⚡ CLUE IN TICKER</span>
+  </div>
+
+  <div class="audio-bar">
+    <button class="btn claret" id="bgmToggleBtn">▶ Play BGM</button>
+    <input type="range" id="volSlider" min="0" max="100" value="65" title="BGM Volume" />
+    <span class="audio-status" id="audioStatus">Standby (MP3s ready)</span>
   </div>
 </header>
 
-<main class="grid">
-  <!-- LEFT: STAGE, QUESTION, DEBRIEF, PODIUM & HOST CONTROLS -->
-  <section class="card">
-    <h2>
-      <span id="stageTitle">Tournament Lobby</span>
-      <span class="timer-box" id="timerDisplay">--s</span>
-    </h2>
-    <div class="tag-row" id="stageTags"></div>
-    <div class="prompt-text" id="stagePrompt">
-      Students join at <strong>/player.html</strong> using the exact same team name to lock permanent <strong>CEO</strong> and <strong>Manager</strong> roles. Open <strong>Level 1 Foundations</strong> when ready.
-    </div>
-    <div id="stageExtra"></div>
+<section class="command-dock">
+  <div class="dock-group">
+    <span class="dock-label">Levels</span>
+    <button class="btn green" onclick="startLevel(1)">Open L1</button>
+    <button class="btn green" onclick="startLevel(2)">Open L2</button>
+    <button class="btn green" onclick="startLevel(3)">Open L3</button>
+  </div>
+  <div class="dock-group">
+    <span class="dock-label">Flow</span>
+    <button class="btn claret" id="nextBtn" onclick="nextDecision()">Next Decision →</button>
+    <button class="btn red" onclick="triggerEmergency()">🚨 Trigger Emergency</button>
+    <button class="btn" onclick="endRound()">End Round Now</button>
+    <button class="btn gold" onclick="startDebrief()">Debrief</button>
+    <button class="btn claret" id="finalBtn" onclick="openFinalResults()">🏆 Final Results</button>
+  </div>
+  <div class="dock-group">
+    <span class="dock-label">Team Cap</span>
+    <input type="number" id="capInput" class="dock-input num" min="1" placeholder="∞" />
+    <button class="btn outline xs" onclick="setCap()">Set</button>
+    <button class="btn outline xs" onclick="clearCap()">Unlimited</button>
+  </div>
+  <div class="dock-group">
+    <input type="text" id="tickerInput" class="dock-input wide" maxlength="140" placeholder="Optional manual headline..." />
+    <button class="btn xs" onclick="sendManualTicker()">Send</button>
+    <button class="btn red xs" id="resetBtn" onclick="handleResetClick()">Reset</button>
+  </div>
+</section>
 
-    <div class="ctrl-group">
-      <div class="ctrl-label">Tournament Flow</div>
-      <div class="controls">
-        <button class="ctrl" onclick="startLevel(1)">Open L1 Foundations</button>
-        <button class="ctrl" onclick="startLevel(2)">Open L2 Foundations</button>
-        <button class="ctrl" onclick="startLevel(3)">Open L3 Foundations</button>
-        <button class="ctrl primary" id="nextBtn" onclick="socket.emit('host:next_decision')">Next Decision ▸</button>
-        <button class="ctrl green" onclick="socket.emit('host:end_round')">Close &amp; Score Round</button>
-        <button class="ctrl danger" id="emgBtn" onclick="triggerEmergency()">🚨 Trigger L1 Emergency (15s)</button>
-        <button class="ctrl" onclick="socket.emit('host:start_debrief')">Level Debrief</button>
-        <button class="ctrl primary" onclick="socket.emit('host:final_results')">🏆 Final Standings</button>
-        <button class="ctrl slate" id="resetBtn" onclick="handleResetTap()">Reset Game</button>
+<main class="layout">
+  <div id="stageCol"></div>
+
+  <aside>
+    <div class="card slate-top">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">Live Leaderboard</h3>
+        <span class="pill" id="teamCountPill">0 Teams</span>
+      </div>
+      <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team</th>
+              <th>Cash</th>
+              <th>★</th>
+              <th>Score</th>
+              <th>Err</th>
+              <th>Host</th>
+            </tr>
+          </thead>
+          <tbody id="leaderBody">
+            <tr><td colspan="7" style="color:var(--muted); text-align:center; padding:14px;">Waiting for teams to register...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <div class="ctrl-group">
-      <div class="ctrl-label">Live News Ticker &amp; Team Cap</div>
-      <div class="inline-bar">
-        <input id="customTicker" maxlength="140" placeholder="Broadcast BBC-style breaking desk headline..." />
-        <button class="ctrl" onclick="pushCustomTicker()">Broadcast</button>
+    <div class="card red-top">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">Anti-Cheat Live Feed</h3>
+        <span class="pill emg" id="strikeCountPill">0 Logs</span>
       </div>
-      <div class="inline-bar">
-        <input id="maxTeamsInput" class="cap-input" type="number" min="1" max="200" placeholder="Max" />
-        <button class="ctrl" onclick="applyMaxTeams()">Set Team Cap</button>
-        <button class="ctrl" onclick="clearMaxTeams()">Unlimited</button>
+      <div class="log-list" id="cheatLogs">
+        <div class="log-row" style="color:var(--muted);">No strikes, fines, or disqualifications logged.</div>
       </div>
     </div>
-
-    <div class="rule-strip">
-      <span>Scratch: $10M / 0.0★ / 1.0x loss</span>
-      <span>Established: $6.5M / 4.0★ / 1.5x loss</span>
-      <span>Hint: -$50k</span>
-      <span>Skip: -$300k</span>
-      <span>Mismatch: 50% wrong</span>
-      <span>Cameo Guess: +50% gain</span>
-    </div>
-  </section>
-
-  <!-- RIGHT: DARK-SLATE KAHOOT-STYLE LEADERBOARD & ANTI-CHEAT -->
-  <section class="card slate">
-    <h2>
-      <span>Live Market Leaderboard</span>
-      <span class="lb-head-meta">
-        <span id="submittedCount"></span>
-        <span id="teamCount">0 teams</span>
-      </span>
-    </h2>
-    <div class="lb-list" id="leaderboard">
-      <div class="lb-empty">Waiting for teams to check in at /player.html...</div>
-    </div>
-
-    <div class="ac-panel">
-      <div class="ac-head">
-        <span>ANTI-CHEAT STRIKE &amp; ENFORCEMENT LOG</span>
-        <span id="acCount" style="color:#CBD5E1;font-family:'IBM Plex Mono';">0 events</span>
-      </div>
-      <div class="log-list" id="antiCheatLog">
-        <div class="log-item empty">No fullscreen exits, tab switches, fines, or DQs logged.</div>
-      </div>
-    </div>
-  </section>
+  </aside>
 </main>
 
-<!-- Inline Fine / Disqualify Modal -->
+<!-- Custom Modal for Fine / Disqualify -->
 <div id="actionModal" class="modal-backdrop hidden">
   <div class="modal">
-    <h3 id="modalTitle">Issue Fine</h3>
-    <div class="modal-sub" id="modalSub"></div>
-    <div id="modalAmountWrap">
-      <label for="modalAmount">Cash Deduction ($)</label>
-      <input id="modalAmount" type="number" min="1000" step="1000" value="250000" />
-      <div class="preset-row" id="modalPresets">
-        <button type="button" class="preset-btn" data-amt="100000">$100k</button>
-        <button type="button" class="preset-btn" data-amt="250000">$250k</button>
-        <button type="button" class="preset-btn" data-amt="500000">$500k</button>
-        <button type="button" class="preset-btn" data-amt="1000000">$1M</button>
+    <h3 id="modalTitle">Host Action</h3>
+    <p id="modalDesc" style="font-size:0.86rem; color:var(--muted); line-height:1.4;"></p>
+    <div class="field" id="fineAmountField">
+      <label>Fine Amount ($)</label>
+      <input type="number" id="fineAmountInput" min="1000" step="1000" value="250000" />
+      <div class="preset-row">
+        <button type="button" class="btn outline xs" onclick="setFinePreset(100000)">$100k</button>
+        <button type="button" class="btn outline xs" onclick="setFinePreset(250000)">$250k</button>
+        <button type="button" class="btn outline xs" onclick="setFinePreset(500000)">$500k</button>
+        <button type="button" class="btn outline xs" onclick="setFinePreset(1000000)">$1M</button>
       </div>
     </div>
-    <label for="modalReason">Reason (shown in log &amp; ticker)</label>
-    <input id="modalReason" maxlength="80" placeholder="Repeated tab switch / anti-cheat violation" />
+    <div class="field">
+      <label>Reason</label>
+      <input type="text" id="actionReasonInput" maxlength="80" value="Anti-cheat violation" />
+    </div>
     <div class="modal-actions">
-      <button type="button" class="ctrl" id="modalCancelBtn">Cancel</button>
-      <button type="button" class="ctrl danger" id="modalConfirmBtn">Confirm</button>
+      <button type="button" class="btn outline" onclick="closeModal()">Cancel</button>
+      <button type="button" class="btn red" id="modalConfirmBtn">Confirm</button>
     </div>
   </div>
 </div>
 
-<!-- BBC-Style Bottom Scrolling Ticker -->
-<div class="ticker-wrap">
-  <div class="ticker-badge" id="tickerBadge">BREAKING NEWS</div>
-  <div class="ticker-track">
-    <div class="ticker-text" id="tickerText">Connecting to live tournament ledger...</div>
+<!-- Automatic Broadcast Ticker -->
+<footer class="ticker-dock">
+  <div class="ticker-lead">
+    <div class="ticker-brand" id="tickerBrand">LIVE DESK</div>
+    <div class="ticker-headline" id="tickerHeadline">LIVE: Business Empire Championship — Automatic Market Broadcast Online</div>
   </div>
-</div>
+  <div class="ticker-strip">
+    <div class="ticker-scroll" id="tickerScroll">Automatic news feed running • Watch closely for emergency warning &amp; solution clues!</div>
+  </div>
+</footer>
 
+<!-- Strictly the 5 uploaded files directly in public/ (zero synth fallback) -->
 <audio id="bgmAudio" loop preload="auto"></audio>
+<audio id="sirenAudio" src="/emergency-siren.wav" loop preload="auto"></audio>
+<audio id="fanfareAudio" src="/victory-fanfare.mp3" preload="auto"></audio>
 
 <script>
 const socket = io();
 
-const bgmAudio = document.getElementById('bgmAudio');
-const bgmToggle = document.getElementById('bgmToggle');
-const bgmVol = document.getElementById('bgmVol');
-const bgmLabel = document.getElementById('bgmLabel');
-const bgmStatus = document.getElementById('bgmStatus');
-
-const BGM_TRACKS = {
-  1: { src: '/audio/bgm-level1.mp3', label: 'Bossa Antigua' },
-  2: { src: '/audio/bgm-level2.mp3', label: 'Lobby Time' },
-  3: { src: '/audio/bgm-level3.mp3', label: 'Chopin Nocturne Eb' }
+// Root-level paths matching your verified public/ files
+const BGM_FILES = {
+  1: { url: '/bgm-level1.mp3', label: 'L1: Bossa Antigua' },
+  2: { url: '/bgm-level2.mp3', label: 'L2: Lobby Time' },
+  3: { url: '/bgm-level3.mp3', label: 'L3: Chopin Nocturne' }
 };
 
-let bgmWanted = false;
-let currentLevel = 1;
-let latestState = null;
-let lastRoundOutcomes = null;
-let lastTickerStr = '';
-let emergencyActive = false;
+let appState = null;
+let lastRoundResult = null;
+let lastHeadline = '';
+let lastStageKey = '';
+let bgmEnabled = false;
+let audioUnlocked = false;
+let currentBgmLevel = null;
+let emergencyPlaying = false;
+let fanfarePlayedForFinal = false;
 let resetArmed = false;
-let resetTimer = null;
-let activeModal = null; // { mode: 'fine'|'dq', teamKey, teamName }
+let resetArmTimer = null;
+let modalCtx = null;
+
+const bgmAudio = document.getElementById('bgmAudio');
+const sirenAudio = document.getElementById('sirenAudio');
+const fanfareAudio = document.getElementById('fanfareAudio');
+const volSlider = document.getElementById('volSlider');
+const audioStatus = document.getElementById('audioStatus');
+const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+
+bgmAudio.volume = Number(volSlider.value) / 100;
+sirenAudio.volume = 1.0;
+fanfareAudio.volume = 1.0;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => (
@@ -794,474 +797,770 @@ function esc(s) {
 }
 
 function fmtMoney(n) {
-  const num = Math.round(Number(n || 0));
-  return (num < 0 ? '-$' : '$') + Math.abs(num).toLocaleString('en-US');
+  const num = Number(n || 0);
+  const sign = num < 0 ? '-' : '';
+  return sign + '$' + Math.abs(Math.round(num)).toLocaleString('en-US');
 }
 
-function fmtSignedMoney(n) {
+function fmtSigned(n) {
   const num = Math.round(Number(n || 0));
   if (num > 0) return '+$' + num.toLocaleString('en-US');
   if (num < 0) return '-$' + Math.abs(num).toLocaleString('en-US');
   return '$0';
 }
 
-// ================= MASTER BGM ENGINE =================
-function setBgmStatus(text, isErr = false) {
-  bgmStatus.textContent = text;
-  bgmStatus.className = 'bgm-status' + (isErr ? ' err' : '');
+function setAudioStatus(text, isErr = false) {
+  audioStatus.textContent = text;
+  audioStatus.className = isErr ? 'audio-status err' : 'audio-status';
 }
 
-function syncBgmTrack(lvl) {
-  const tr = BGM_TRACKS[lvl] || BGM_TRACKS[1];
-  bgmLabel.textContent = `BGM: ${tr.label}`;
-  const curPath = bgmAudio.getAttribute('src') || '';
-  if (curPath !== tr.src) {
-    bgmAudio.setAttribute('src', tr.src);
-    bgmAudio.load();
-    bgmAudio.volume = Number(bgmVol.value);
-    if (bgmWanted && !emergencyActive) {
-      bgmAudio.play()
-        .then(() => setBgmStatus(`Playing L${lvl}`))
-        .catch(() => setBgmStatus(`Upload ${tr.src}`, true));
-    }
-  }
-}
-
+// ===== STRICT REAL-FILE AUDIO ENGINE (ZERO SYNTH FALLBACK) =====
 bgmAudio.addEventListener('error', () => {
-  const src = bgmAudio.getAttribute('src') || 'MP3';
-  setBgmStatus(`Missing ${src}`, true);
+  const f = BGM_FILES[currentBgmLevel || 1];
+  setAudioStatus(`Missing ${f ? f.url : '/bgm-level1.mp3'}`, true);
+});
+sirenAudio.addEventListener('error', () => {
+  setAudioStatus('Missing /emergency-siren.wav', true);
+});
+fanfareAudio.addEventListener('error', () => {
+  setAudioStatus('Missing /victory-fanfare.mp3', true);
 });
 
-bgmToggle.addEventListener('click', () => {
-  bgmWanted = !bgmWanted;
-  bgmAudio.volume = Number(bgmVol.value);
-  if (bgmWanted) {
-    syncBgmTrack(currentLevel);
-    bgmToggle.textContent = 'Pause BGM';
-    bgmToggle.classList.add('playing');
-    if (emergencyActive) {
-      setBgmStatus('Paused (Crisis)');
+function ensureBgmTrack(level) {
+  const track = BGM_FILES[level] || BGM_FILES[1];
+  if (currentBgmLevel !== level || !bgmAudio.getAttribute('src')) {
+    currentBgmLevel = level;
+    bgmAudio.src = track.url;
+    bgmAudio.load();
+  }
+  return track;
+}
+
+function unlockAllAudioOnce() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  // Silently prime siren & fanfare inside user click gesture so autoplay never blocks them later
+  [sirenAudio, fanfareAudio].forEach((el) => {
+    const prevVol = el.volume;
+    el.volume = 0;
+    const p = el.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (!((el === sirenAudio && emergencyPlaying) || (el === fanfareAudio && appState?.phase === 'final'))) {
+          el.pause();
+          el.currentTime = 0;
+        }
+        el.volume = prevVol;
+      }).catch(() => {
+        el.volume = prevVol;
+      });
     } else {
-      bgmAudio.play()
-        .then(() => setBgmStatus(`Playing L${currentLevel}`))
-        .catch(() => setBgmStatus('File missing / blocked', true));
+      el.volume = prevVol;
     }
-  } else {
-    bgmAudio.pause();
-    bgmToggle.textContent = 'Play BGM';
-    bgmToggle.classList.remove('playing');
-    setBgmStatus('Paused');
+  });
+}
+
+function syncBgmPlayback() {
+  if (!appState) return;
+  const track = ensureBgmTrack(appState.level || 1);
+
+  if (emergencyPlaying) {
+    if (!bgmAudio.paused) bgmAudio.pause();
+    setAudioStatus('SIREN ACTIVE (/emergency-siren.wav)');
+    return;
+  }
+  if (appState.phase === 'final') {
+    if (!bgmAudio.paused) bgmAudio.pause();
+    if (!fanfareAudio.paused) setAudioStatus('Playing Victory Fanfare');
+    else setAudioStatus('Victory Screen (BGM paused)');
+    return;
+  }
+  if (!bgmEnabled) {
+    if (!bgmAudio.paused) bgmAudio.pause();
+    bgmToggleBtn.textContent = '▶ Play BGM';
+    bgmToggleBtn.className = 'btn claret';
+    setAudioStatus(`Paused • ${track.label}`);
+    return;
+  }
+
+  bgmToggleBtn.textContent = '⏸ Pause BGM';
+  bgmToggleBtn.className = 'btn green';
+  bgmAudio.volume = Number(volSlider.value) / 100;
+  bgmAudio.play().then(() => {
+    setAudioStatus(`Playing ${track.label}`);
+  }).catch(() => {
+    setAudioStatus(`Click Play BGM (${track.url})`, true);
+  });
+}
+
+function playEmergencySiren() {
+  emergencyPlaying = true;
+  document.body.classList.add('emergency-active');
+  if (!bgmAudio.paused) bgmAudio.pause();
+  fanfareAudio.pause();
+  fanfareAudio.currentTime = 0;
+  sirenAudio.volume = 1.0;
+  sirenAudio.currentTime = 0;
+  sirenAudio.play().then(() => {
+    setAudioStatus('SIREN ACTIVE (/emergency-siren.wav)');
+  }).catch(() => {
+    setAudioStatus('Siren blocked — click page!', true);
+  });
+}
+
+function stopEmergencySiren() {
+  if (!emergencyPlaying && sirenAudio.paused) return;
+  emergencyPlaying = false;
+  document.body.classList.remove('emergency-active');
+  sirenAudio.pause();
+  sirenAudio.currentTime = 0;
+  syncBgmPlayback();
+}
+
+function playVictoryFanfare() {
+  if (!bgmAudio.paused) bgmAudio.pause();
+  stopEmergencySiren();
+  fanfareAudio.volume = 1.0;
+  fanfareAudio.currentTime = 0;
+  fanfareAudio.play().then(() => {
+    setAudioStatus('Playing /victory-fanfare.mp3');
+  }).catch(() => {
+    setAudioStatus('Click Replay Fanfare to play!', true);
+  });
+}
+
+fanfareAudio.addEventListener('ended', () => {
+  if (appState?.phase === 'final') {
+    setAudioStatus('Victory Fanfare Finished');
   }
 });
 
-bgmVol.addEventListener('input', () => {
-  bgmAudio.volume = Number(bgmVol.value);
+bgmToggleBtn.addEventListener('click', () => {
+  unlockAllAudioOnce();
+  bgmEnabled = !bgmEnabled;
+  syncBgmPlayback();
 });
 
-// ================= HOST ACTIONS =================
-function startLevel(lvl) {
-  lastRoundOutcomes = null;
-  socket.emit('host:start_level', { level: lvl });
+volSlider.addEventListener('input', () => {
+  bgmAudio.volume = Number(volSlider.value) / 100;
+});
+
+// ===== HOST COMMAND HANDLERS =====
+function startLevel(level) {
+  unlockAllAudioOnce();
+  fanfarePlayedForFinal = false;
+  fanfareAudio.pause();
+  fanfareAudio.currentTime = 0;
+  lastRoundResult = null;
+  socket.emit('host:start_level', { level });
+}
+
+function nextDecision() {
+  unlockAllAudioOnce();
+  lastRoundResult = null;
+  socket.emit('host:next_decision');
 }
 
 function triggerEmergency() {
-  socket.emit('host:trigger_emergency', { level: currentLevel });
+  unlockAllAudioOnce();
+  lastRoundResult = null;
+  socket.emit('host:trigger_emergency', { level: appState?.level || 1 });
 }
 
-function pushCustomTicker() {
-  const el = document.getElementById('customTicker');
-  if (!el.value.trim()) return;
-  socket.emit('host:push_ticker', { text: el.value.trim() });
-  el.value = '';
+function endRound() {
+  unlockAllAudioOnce();
+  socket.emit('host:end_round');
 }
 
-document.getElementById('customTicker').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') pushCustomTicker();
-});
-
-function applyMaxTeams() {
-  const val = Number(document.getElementById('maxTeamsInput').value);
-  if (!val || val < 1) return;
-  socket.emit('host:set_max_teams', { maxTeams: Math.floor(val) });
+function startDebrief() {
+  unlockAllAudioOnce();
+  socket.emit('host:start_debrief');
 }
 
-function clearMaxTeams() {
-  document.getElementById('maxTeamsInput').value = '';
+function openFinalResults() {
+  unlockAllAudioOnce();
+  fanfarePlayedForFinal = false;
+  socket.emit('host:final_results');
+}
+
+function setCap() {
+  const val = Number(document.getElementById('capInput').value);
+  if (val > 0) socket.emit('host:set_max_teams', { maxTeams: Math.floor(val) });
+}
+
+function clearCap() {
+  document.getElementById('capInput').value = '';
   socket.emit('host:set_max_teams', { maxTeams: null });
 }
 
-function handleResetTap() {
+function sendManualTicker() {
+  const el = document.getElementById('tickerInput');
+  const txt = el.value.trim();
+  if (!txt) return;
+  socket.emit('host:push_ticker', { text: txt });
+  el.value = '';
+}
+document.getElementById('tickerInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendManualTicker();
+});
+
+function handleResetClick() {
   const btn = document.getElementById('resetBtn');
   if (!resetArmed) {
     resetArmed = true;
-    btn.textContent = 'Confirm Reset!';
-    btn.className = 'ctrl danger';
-    resetTimer = setTimeout(() => {
+    btn.textContent = 'Confirm Reset?';
+    btn.className = 'btn gold xs';
+    resetArmTimer = setTimeout(() => {
       resetArmed = false;
-      btn.textContent = 'Reset Game';
-      btn.className = 'ctrl slate';
-    }, 4500);
+      btn.textContent = 'Reset';
+      btn.className = 'btn red xs';
+    }, 4000);
     return;
   }
-  clearTimeout(resetTimer);
+  clearTimeout(resetArmTimer);
   resetArmed = false;
-  btn.textContent = 'Reset Game';
-  btn.className = 'ctrl slate';
-  lastRoundOutcomes = null;
+  btn.textContent = 'Reset';
+  btn.className = 'btn red xs';
+  fanfarePlayedForFinal = false;
+  fanfareAudio.pause();
+  fanfareAudio.currentTime = 0;
+  stopEmergencySiren();
+  lastRoundResult = null;
   socket.emit('host:reset_game');
 }
 
-// ================= INLINE FINE / DQ MODAL =================
-const actionModal = document.getElementById('actionModal');
-const modalTitle = document.getElementById('modalTitle');
-const modalSub = document.getElementById('modalSub');
-const modalAmountWrap = document.getElementById('modalAmountWrap');
-const modalAmount = document.getElementById('modalAmount');
-const modalReason = document.getElementById('modalReason');
-const modalConfirmBtn = document.getElementById('modalConfirmBtn');
-
-function openTeamModal(mode, teamKey, teamName) {
-  activeModal = { mode, teamKey, teamName };
-  if (mode === 'fine') {
-    modalTitle.textContent = `Fine Team — ${teamName}`;
-    modalSub.textContent = 'Deducts directly from current level cash balance and logs on the ticker.';
-    modalAmountWrap.style.display = 'block';
-    modalAmount.value = 250000;
-    modalReason.value = 'Anti-cheat strike penalty';
-    modalConfirmBtn.textContent = 'Deduct Fine';
+function copyPlayerUrl(url) {
+  const btn = document.getElementById('copyUrlBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => {
+      if (btn) btn.textContent = 'Copied!';
+      setTimeout(() => { if (btn) btn.textContent = 'Copy Player Link'; }, 1800);
+    }).catch(() => fallbackCopy(url, btn));
   } else {
-    modalTitle.textContent = `Disqualify — ${teamName}`;
-    modalSub.textContent = 'Locks out both terminals immediately and zeros podium ranking (can reinstate later).';
-    modalAmountWrap.style.display = 'none';
-    modalReason.value = 'Repeated anti-cheat violations';
-    modalConfirmBtn.textContent = 'Disqualify Team';
+    fallbackCopy(url, btn);
   }
-  actionModal.classList.remove('hidden');
-  setTimeout(() => modalReason.focus(), 40);
+}
+function fallbackCopy(text, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
+  if (btn) btn.textContent = 'Copied!';
+  setTimeout(() => { if (btn) btn.textContent = 'Copy Player Link'; }, 1800);
 }
 
-function closeTeamModal() {
-  activeModal = null;
-  actionModal.classList.add('hidden');
+// ===== CUSTOM DISCIPLINE MODAL =====
+function openFineModal(teamKey, teamName) {
+  modalCtx = { type: 'fine', teamKey };
+  document.getElementById('modalTitle').textContent = `Fine Team: ${teamName}`;
+  document.getElementById('modalDesc').textContent = 'Deducts cash immediately from the team’s current level balance and logs a Host Fine.';
+  document.getElementById('fineAmountField').style.display = 'block';
+  document.getElementById('fineAmountInput').value = '250000';
+  document.getElementById('actionReasonInput').value = 'Anti-cheat strike penalty';
+  document.getElementById('modalConfirmBtn').textContent = 'Apply Fine';
+  document.getElementById('actionModal').classList.remove('hidden');
 }
 
-document.getElementById('modalCancelBtn').addEventListener('click', closeTeamModal);
-document.getElementById('modalPresets').addEventListener('click', (e) => {
-  const btn = e.target.closest('.preset-btn');
-  if (btn) modalAmount.value = btn.getAttribute('data-amt');
-});
-modalConfirmBtn.addEventListener('click', () => {
-  if (!activeModal) return;
-  const reason = modalReason.value.trim();
-  if (activeModal.mode === 'fine') {
-    const amount = Math.round(Number(modalAmount.value) || 0);
-    if (amount <= 0) return;
-    socket.emit('host:fine_team', { teamKey: activeModal.teamKey, amount, reason });
+function openDqModal(teamKey, teamName) {
+  modalCtx = { type: 'dq', teamKey };
+  document.getElementById('modalTitle').textContent = `Disqualify: ${teamName}`;
+  document.getElementById('modalDesc').textContent = 'Removes this team from active play and standings immediately. You can reinstate them later if needed.';
+  document.getElementById('fineAmountField').style.display = 'none';
+  document.getElementById('actionReasonInput').value = 'Repeated anti-cheat violations';
+  document.getElementById('modalConfirmBtn').textContent = 'Disqualify Team';
+  document.getElementById('actionModal').classList.remove('hidden');
+}
+
+function setFinePreset(amount) {
+  document.getElementById('fineAmountInput').value = String(amount);
+}
+
+function closeModal() {
+  modalCtx = null;
+  document.getElementById('actionModal').classList.add('hidden');
+}
+
+document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+  if (!modalCtx) return;
+  const reason = document.getElementById('actionReasonInput').value.trim() || 'Host ruling';
+  if (modalCtx.type === 'fine') {
+    const amount = Number(document.getElementById('fineAmountInput').value) || 0;
+    if (amount > 0) socket.emit('host:fine_team', { teamKey: modalCtx.teamKey, amount, reason });
   } else {
-    socket.emit('host:disqualify_team', { teamKey: activeModal.teamKey, reason });
+    socket.emit('host:disqualify_team', { teamKey: modalCtx.teamKey, reason });
   }
-  closeTeamModal();
-});
-actionModal.addEventListener('click', (e) => {
-  if (e.target === actionModal) closeTeamModal();
+  closeModal();
 });
 
-// Delegated listeners for leaderboard & anti-cheat buttons (apostrophe-safe!)
-document.getElementById('leaderboard').addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
-  const action = btn.getAttribute('data-action');
-  const teamKey = btn.getAttribute('data-key');
-  const teamName = btn.getAttribute('data-name');
-  if (action === 'fine') openTeamModal('fine', teamKey, teamName);
-  else if (action === 'dq') openTeamModal('dq', teamKey, teamName);
-  else if (action === 'reinstate') socket.emit('host:reinstate_team', { teamKey });
-});
-
-document.getElementById('antiCheatLog').addEventListener('click', (e) => {
-  const btn = e.target.closest('button[data-action]');
-  if (!btn) return;
-  const action = btn.getAttribute('data-action');
-  const teamKey = btn.getAttribute('data-key');
-  const teamName = btn.getAttribute('data-name');
-  if (action === 'fine') openTeamModal('fine', teamKey, teamName);
-  else if (action === 'dq') openTeamModal('dq', teamKey, teamName);
-});
-
-// ================= TOASTS & TICKER =================
-function showToast(msg) {
-  const box = document.getElementById('toastContainer');
-  const div = document.createElement('div');
-  div.className = 'toast';
-  div.textContent = msg;
-  box.appendChild(div);
-  setTimeout(() => {
-    div.style.opacity = '0';
-    div.style.transition = 'opacity 0.35s';
-    setTimeout(() => div.remove(), 380);
-  }, 5000);
+function reinstateTeam(teamKey) {
+  socket.emit('host:reinstate_team', { teamKey });
 }
 
-function updateTicker(items) {
-  const joined = (items || []).join('   •   ');
-  if (joined === lastTickerStr) return;
-  lastTickerStr = joined;
-  const el = document.getElementById('tickerText');
-  el.textContent = joined || 'Live tournament feed standby...';
-}
+// ===== SOCKET EVENTS =====
+socket.on('connect', () => {
+  socket.emit('host:join');
+});
 
-// ================= KAHOOT-STYLE FLIP LEADERBOARD RENDER =================
-function renderLeaderboard(teams) {
-  const lb = document.getElementById('leaderboard');
-  if (!teams.length) {
-    lb.innerHTML = '<div class="lb-empty">Waiting for teams to check in at /player.html...</div>';
-    return;
+socket.on('state:sync', (state) => {
+  const prevPhase = appState?.phase;
+  appState = state;
+
+  if (state.phase === 'emergency') {
+    if (!emergencyPlaying) playEmergencySiren();
+  } else if (emergencyPlaying) {
+    stopEmergencySiren();
   }
 
-  // Record previous vertical positions for smooth rank swap animation
-  const prevTops = {};
-  lb.querySelectorAll('.lb-row[data-key]').forEach((row) => {
-    prevTops[row.getAttribute('data-key')] = row.getBoundingClientRect().top;
-  });
+  if (state.phase === 'final' && !fanfarePlayedForFinal) {
+    fanfarePlayedForFinal = true;
+    playVictoryFanfare();
+  } else if (state.phase !== 'final') {
+    fanfarePlayedForFinal = false;
+  }
 
-  lb.innerHTML = teams.map((t, i) => {
-    const rankCls = t.disqualified ? 'dq' : i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
-    const subCls = !t.disqualified && t.submitted ? 'submitted' : '';
-    const fdnLabel = t.foundation === 'established' ? 'EST(1.5x)' : t.foundation === 'scratch' ? 'SCRATCH(1x)' : 'NO FDN';
-    return `
-      <div class="lb-row ${rankCls} ${subCls}" data-key="${esc(t.teamKey)}">
-        <div class="lb-rank">${t.disqualified ? 'DQ' : '#' + (i + 1)}</div>
-        <div>
-          <div class="lb-name">
-            <span>${esc(t.teamName)}</span>
-            ${t.disqualified ? '<span class="mini-badge dq">DISQUALIFIED</span>' : ''}
-            ${t.submitted && !t.disqualified ? '<span class="mini-badge sub">LOCKED</span>' : ''}
-            ${t.cheatAlerts > 0 ? `<span class="mini-badge cheat">⚠ ${t.cheatAlerts}</span>` : ''}
-            ${t.kitchenQualityCut ? '<span class="mini-badge qcut">QUALITY CUT</span>' : ''}
-          </div>
-          <div class="lb-meta">
-            <span>CEO:${t.ceoConnected ? '🟢' : t.ceoPresent ? '🟡' : '⚪'}</span>
-            <span>MGR:${t.managerConnected ? '🟢' : t.managerPresent ? '🟡' : '⚪'}</span>
-            <span>${fdnLabel}</span>
-            <span>ERR:${t.mistakes}(${t.recurringMistakes}R)</span>
-            ${t.totalFines > 0 ? `<span style="color:#FDE68A;">FINED:-${fmtMoney(t.totalFines)}</span>` : ''}
-          </div>
-          <div class="lb-actions">
-            ${t.disqualified
-              ? `<button class="lb-btn reinstate" data-action="reinstate" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Reinstate</button>`
-              : `<button class="lb-btn fine" data-action="fine" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Fine $</button>
-                 <button class="lb-btn dq" data-action="dq" data-key="${esc(t.teamKey)}" data-name="${esc(t.teamName)}">Disqualify</button>`}
-          </div>
-        </div>
-        <div class="lb-score">
-          <div class="lb-cash">${fmtMoney(t.projectedScore)}</div>
-          <div class="lb-stars">${Number(t.avgGoodwill).toFixed(2)}★ • Bonus +${fmtMoney(t.goodwillBonus)}</div>
-          <div class="lb-subcash">L${currentLevel}: ${fmtMoney(t.currentCash)} | ${Number(t.currentGoodwill).toFixed(2)}★</div>
-        </div>
-      </div>`;
-  }).join('');
+  if (prevPhase !== state.phase && state.phase !== 'round_result') {
+    lastRoundResult = null;
+  }
 
-  // Play smooth FLIP slide transitions when team positions change
-  lb.querySelectorAll('.lb-row[data-key]').forEach((row) => {
-    const key = row.getAttribute('data-key');
-    if (prevTops[key] === undefined) return;
-    const deltaY = prevTops[key] - row.getBoundingClientRect().top;
-    if (Math.abs(deltaY) < 2) return;
-    row.style.transform = `translateY(${deltaY}px)`;
-    row.style.transition = 'none';
-    requestAnimationFrame(() => {
-      row.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-      row.style.transform = 'translateY(0)';
-    });
-  });
-}
+  syncBgmPlayback();
+  updateTopBadges();
+  updateTicker(state.ticker || []);
+  renderLeaderboard();
+  renderCheatLogs();
+  renderStage();
+});
 
-// ================= SOCKET HANDLERS =================
-socket.on('connect', () => socket.emit('host:join'));
-
-socket.on('ticker:update', ({ items }) => updateTicker(items));
-
-socket.on('anti_cheat:alert', (log) => {
-  showToast(`🚨 STRIKE #${log.count}: ${log.teamName} (${log.role}) — ${log.reason}`);
+socket.on('ticker:update', ({ items }) => {
+  updateTicker(items || []);
 });
 
 socket.on('round:result', (payload) => {
-  lastRoundOutcomes = payload;
+  lastRoundResult = payload;
+  if (appState?.phase === 'round_result') {
+    lastStageKey = '';
+    renderStage();
+  }
 });
 
 socket.on('siren:play', ({ active }) => {
-  emergencyActive = !!active;
-  document.body.classList.toggle('emergency-flash', emergencyActive);
-  const badge = document.getElementById('tickerBadge');
-  badge.textContent = active ? 'CRISIS ALERT' : 'BREAKING NEWS';
-  badge.className = 'ticker-badge' + (active ? ' crisis' : '');
-  if (active && bgmWanted) {
-    bgmAudio.pause();
-    setBgmStatus('Paused (Crisis)');
-  } else if (!active && bgmWanted) {
-    bgmAudio.play()
-      .then(() => setBgmStatus(`Playing L${currentLevel}`))
-      .catch(() => {});
-  }
+  if (active) playEmergencySiren();
+  else stopEmergencySiren();
 });
 
-socket.on('state:sync', (st) => {
-  latestState = st;
-  currentLevel = st.level;
-  syncBgmTrack(st.level);
-
-  document.getElementById('levelPill').textContent = `LEVEL ${st.level} • ${st.levelMeta.name.toUpperCase()}`;
-  document.getElementById('phasePill').textContent = `PHASE: ${st.phase.replace('_', ' ').toUpperCase()}`;
-  document.getElementById('capPill').textContent = st.maxTeams ? `CAP: ${st.teams.length}/${st.maxTeams}` : 'CAP: UNLIMITED';
-  document.getElementById('emgBtn').textContent = `🚨 Trigger L${st.level} Emergency (15s)`;
-  document.getElementById('teamCount').textContent = `${st.teams.length} team${st.teams.length === 1 ? '' : 's'}`;
-
-  const activeTeams = st.teams.filter((t) => !t.disqualified);
-  const subCount = activeTeams.filter((t) => t.submitted).length;
-  document.getElementById('submittedCount').textContent = (st.phase === 'active' || st.phase === 'emergency')
-    ? `${subCount}/${activeTeams.length} locked`
-    : '';
-
-  updateTicker(st.ticker);
-
-  // Sync emergency visual overlay safely on host reload
-  if (st.phase === 'emergency' && !emergencyActive) {
-    emergencyActive = true;
-    document.body.classList.add('emergency-flash');
-    document.getElementById('tickerBadge').textContent = 'CRISIS ALERT';
-    document.getElementById('tickerBadge').className = 'ticker-badge crisis';
-  } else if (st.phase !== 'emergency' && emergencyActive) {
-    emergencyActive = false;
-    document.body.classList.remove('emergency-flash');
-    document.getElementById('tickerBadge').textContent = 'BREAKING NEWS';
-    document.getElementById('tickerBadge').className = 'ticker-badge';
+socket.on('final:standings', ({ standings }) => {
+  if (appState) appState.finalStandings = standings;
+  if (!fanfarePlayedForFinal) {
+    fanfarePlayedForFinal = true;
+    playVictoryFanfare();
   }
-
-  // Stage Display
-  const title = document.getElementById('stageTitle');
-  const tags = document.getElementById('stageTags');
-  const prompt = document.getElementById('stagePrompt');
-  const extra = document.getElementById('stageExtra');
-  tags.innerHTML = '';
-  extra.innerHTML = '';
-
-  if (st.phase === 'lobby') {
-    title.textContent = 'Tournament Lobby';
-    prompt.innerHTML = 'Students join at <strong>/player.html</strong> using identical team names and permanent <strong>CEO</strong> / <strong>Manager</strong> roles. Click <strong>Open L1 Foundations</strong> to begin.';
-  } else if (st.phase === 'foundation') {
-    title.textContent = `Level ${st.level} Foundation Lock — ${st.levelMeta.name}`;
-    prompt.innerHTML = 'Teams choose either <strong>Scratch Start ($10,000,000 • 0.00★ • 1.0x penalty)</strong> or <strong>Established Venture ($6,500,000 • 4.00★ • 1.5x penalty)</strong>.';
-  } else if (st.phase === 'active' || st.phase === 'emergency' || st.phase === 'round_result') {
-    const it = st.activeItem;
-    if (it) {
-      title.textContent = it.isEmergency
-        ? `🚨 ${it.title}`
-        : `Level ${st.level}: ${it.title} (${Math.max(1, st.decisionCursor + 1)}/${st.totalInLevel})`;
-      tags.innerHTML = `
-        <span class="tag">ROLE: ${esc(it.role)}</span>
-        <span class="tag">TIMER: ${it.timer}s</span>
-        ${it.isCameo ? '<span class="tag cameo">🎬 CAMEO • +50% GUESS BONUS</span>' : ''}
-        ${it.isRecurring ? '<span class="tag rec">RECURRING CONCEPT</span>' : ''}
-        ${it.isEmergency ? '<span class="tag emg">UNMUTABLE SIREN ACTIVE</span>' : ''}
-        ${st.phase === 'round_result' ? `<span class="tag concept">${esc(it.concept)}</span>` : '<span class="tag">CONCEPT HIDDEN</span>'}
-      `;
-      prompt.textContent = it.prompt;
-    }
-    if (st.phase === 'round_result' && lastRoundOutcomes && (!st.activeItem || lastRoundOutcomes.id === st.activeItem.id)) {
-      const outcomeLabels = {
-        win: ['Correct', 'pos'],
-        mismatch_half: ['Mismatch (50%)', 'mid'],
-        skip: ['Skipped (-$300k)', 'mid'],
-        wrong: ['Wrong (Full)', 'neg'],
-        timeout: ['Timeout (Full)', 'neg'],
-        locked: ['Quality Lock', 'neg']
-      };
-      extra.innerHTML = `
-        <table class="data-table">
-          <tr><th>Team</th><th>Outcome</th><th>Cash Δ</th><th>Cameo</th><th>Goodwill Δ</th></tr>
-          ${lastRoundOutcomes.outcomes.map((o) => {
-            const [lbl, cls] = outcomeLabels[o.outcomeType] || ['Resolved', ''];
-            return `<tr>
-              <td><strong>${esc(o.teamName)}</strong></td>
-              <td class="${cls}">${lbl}</td>
-              <td class="${o.cashDelta >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(o.cashDelta)}</td>
-              <td class="pos">${o.cameoBonus ? '+' + fmtMoney(o.cameoBonus) : '—'}</td>
-              <td class="${o.goodwillDelta >= 0 ? 'pos' : 'neg'}">${o.goodwillDelta >= 0 ? '+' : ''}${o.goodwillDelta}★</td>
-            </tr>`;
-          }).join('')}
-        </table>`;
-    }
-  } else if (st.phase === 'debrief' && st.debriefPayload) {
-    const d = st.debriefPayload;
-    title.textContent = `Level ${d.level} Debrief — ${d.levelName} (${d.durationSec}s)`;
-    prompt.textContent = `Class error rate: ${d.errorPercent}%. Academic concepts mapped from team decisions and recurring mistakes flagged below:`;
-    extra.innerHTML = `
-      <table class="data-table">
-        <tr><th>Decision</th><th>Academic Concept</th><th>Type</th><th>Misses</th></tr>
-        ${d.missedConcepts.length
-          ? d.missedConcepts.map((m) => `
-              <tr>
-                <td><strong>${esc(m.title)}</strong></td>
-                <td>${esc(m.concept)}</td>
-                <td>${m.isRecurring ? 'Recurring' : 'New'}</td>
-                <td class="neg">${m.misses}</td>
-              </tr>`).join('')
-          : '<tr><td colspan="4" class="pos">Clean sweep — zero mistakes recorded this level!</td></tr>'}
-      </table>`;
-  } else if (st.phase === 'final' && st.finalStandings) {
-    title.textContent = '🏆 Championship Final Standings';
-    prompt.textContent = 'Final Score = Average Net Worth across 3 levels + Goodwill Cash Bonus ($2M for 4.5–5.0★ | $1.5M for 4.0–4.49★ | $1M for 3.5–3.99★ | $0 below 3.5★).';
-    extra.innerHTML = `
-      <table class="data-table">
-        <tr><th>#</th><th>Team</th><th>Avg Net Worth</th><th>Avg Goodwill</th><th>Goodwill Bonus</th><th>Final Score</th></tr>
-        ${st.finalStandings.map((s, i) => `
-          <tr class="${s.disqualified ? 'dq-row' : i === 0 ? 'podium-1' : ''}">
-            <td>${s.disqualified ? 'DQ' : i + 1}</td>
-            <td><strong>${esc(s.teamName)}</strong>${s.disqualified ? ` (${esc(s.disqualifyReason)})` : ''}</td>
-            <td>${fmtMoney(s.avgNetWorth)}</td>
-            <td>${Number(s.avgGoodwill).toFixed(2)}★</td>
-            <td class="pos">+${fmtMoney(s.goodwillBonus)}</td>
-            <td><strong>${fmtMoney(s.projectedScore)}</strong></td>
-          </tr>`).join('')}
-      </table>`;
-  }
-
-  renderLeaderboard(st.teams);
-
-  // Anti-cheat & enforcement log
-  const logEl = document.getElementById('antiCheatLog');
-  document.getElementById('acCount').textContent = `${st.antiCheatLogs.length} event${st.antiCheatLogs.length === 1 ? '' : 's'}`;
-  logEl.innerHTML = st.antiCheatLogs.length
-    ? st.antiCheatLogs.map((l) => `
-        <div class="log-item ${esc(l.type || 'strike')}">
-          <span>[${esc(l.timestamp)}] <strong>${esc(l.teamName)}</strong> (${esc(l.role)}) — ${esc(l.reason)}</span>
-          ${l.type === 'strike' && l.teamKey
-            ? `<span style="display:flex;gap:4px;">
-                 <button class="lb-btn fine" data-action="fine" data-key="${esc(l.teamKey)}" data-name="${esc(l.teamName)}">Fine</button>
-                 <button class="lb-btn dq" data-action="dq" data-key="${esc(l.teamKey)}" data-name="${esc(l.teamName)}">DQ</button>
-               </span>`
-            : ''}
-        </div>`).join('')
-    : '<div class="log-item empty">No fullscreen exits, tab switches, fines, or DQs logged.</div>';
+  lastStageKey = '';
+  renderStage();
 });
 
-// ================= LIVE COUNTDOWN TICK =================
-setInterval(() => {
-  const el = document.getElementById('timerDisplay');
-  if (!latestState || !latestState.roundEndsAt) {
-    el.textContent = '--s';
-    el.className = 'timer-box';
+// ===== TOP BAR & TICKER =====
+function updateTopBadges() {
+  if (!appState) return;
+  const phaseNames = {
+    lobby: 'LOBBY',
+    foundation: 'FOUNDATION PICK',
+    active: 'LIVE ROUND',
+    emergency: 'EMERGENCY ACTIVE',
+    round_result: 'ROUND RESULT',
+    debrief: 'LEVEL DEBRIEF',
+    final: 'CHAMPIONSHIP FINAL'
+  };
+  const phasePill = document.getElementById('phasePill');
+  phasePill.textContent = phaseNames[appState.phase] || appState.phase.toUpperCase();
+  phasePill.className = appState.phase === 'emergency' ? 'pill emg' : appState.phase === 'final' ? 'pill green' : 'pill';
+
+  const cur = appState.timelineCursor >= 0 ? appState.timelineCursor + 1 : 0;
+  document.getElementById('stepPill').textContent = `L${appState.level} • ${cur}/${appState.totalInLevel || 0}`;
+  document.getElementById('emgPill').textContent = `EMGs: ${appState.emergenciesFired || 0}/${appState.emergenciesPerLevel || 3}`;
+  document.getElementById('cluePill').style.display = appState.clueActive ? 'inline-block' : 'none';
+
+  const capEl = document.getElementById('capInput');
+  if (document.activeElement !== capEl) {
+    capEl.value = appState.maxTeams ? String(appState.maxTeams) : '';
+  }
+
+  const nextBtn = document.getElementById('nextBtn');
+  if (appState.phase === 'active' || appState.phase === 'emergency') {
+    nextBtn.disabled = true;
+  } else {
+    nextBtn.disabled = false;
+  }
+}
+
+function isClueHeadline(text) {
+  return /(ALERT|WATCH|FLASH|SAFETY MEMO|OPS BRIEF|HEALTH GUIDE|FIRE CODE|COMPLIANCE NOTE|DESK TIP|FACILITIES CODE|SECURITY PROTOCOL|GUEST CARE|STORM WATCH|CYBER BRIEF|TIDE WARNING|PAYMENTS ALERT|CITY DESK|SENSOR ALERT|UTILITY FLASH|GRID WATCH|STREET ALERT)/i.test(text);
+}
+
+function updateTicker(items) {
+  if (!items || !items.length) return;
+  const newest = items[0];
+  const headEl = document.getElementById('tickerHeadline');
+  const brandEl = document.getElementById('tickerBrand');
+  const scrollEl = document.getElementById('tickerScroll');
+
+  if (newest !== lastHeadline) {
+    lastHeadline = newest;
+    headEl.textContent = newest;
+    headEl.classList.remove('flash');
+    void headEl.offsetWidth;
+    headEl.classList.add('flash');
+  }
+
+  if (/^BREAKING CRISIS/i.test(newest)) {
+    brandEl.textContent = 'CRISIS LIVE';
+    brandEl.className = 'ticker-brand crisis-mode';
+  } else if (isClueHeadline(newest)) {
+    brandEl.textContent = 'FIELD REPORT';
+    brandEl.className = 'ticker-brand clue-mode';
+  } else {
+    brandEl.textContent = 'LIVE DESK';
+    brandEl.className = 'ticker-brand';
+  }
+
+  const combined = items.join('   ◆   ');
+  if (scrollEl.textContent !== combined) {
+    scrollEl.textContent = combined;
+  }
+}
+
+// ===== LEADERBOARD & ANTI-CHEAT FEED =====
+function renderLeaderboard() {
+  if (!appState) return;
+  const teams = appState.teams || [];
+  document.getElementById('teamCountPill').textContent = `${teams.length}${appState.maxTeams ? '/' + appState.maxTeams : ''} Teams`;
+  const body = document.getElementById('leaderBody');
+  if (!teams.length) {
+    body.innerHTML = '<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:14px;">Waiting for teams to register...</td></tr>';
     return;
   }
-  const left = Math.max(0, Math.ceil((latestState.roundEndsAt - Date.now()) / 1000));
-  el.textContent = `${left}s`;
-  const isEmergency = latestState.phase === 'emergency';
-  const isCameo = latestState.activeItem?.isCameo;
-  let cls = 'timer-box';
-  if (isEmergency || left <= 5) cls += ' crit';
-  else if (left <= 12) cls += ' warn';
-  else if (isCameo) cls += ' cameo';
-  el.className = cls;
+  let rankCounter = 0;
+  body.innerHTML = teams.map((t) => {
+    const rankLabel = t.disqualified ? 'DQ' : ++rankCounter;
+    const lockTag = (appState.phase === 'active' || appState.phase === 'emergency') && t.submitted
+      ? '<span class="tag-mini done">✓</span>' : '';
+    const cutTag = t.kitchenQualityCut ? '<span class="tag-mini cut">Q-CUT</span>' : '';
+    const stkTag = t.cheatAlerts > 0 ? `<span class="tag-mini stk">⚠${t.cheatAlerts}</span>` : '';
+    const safeKey = esc(t.teamKey).replace(/'/g, '&#39;');
+    const safeName = esc(t.teamName).replace(/'/g, '&#39;');
+    const actionHtml = t.disqualified
+      ? `<button class="btn green xs" onclick="reinstateTeam('${safeKey}')">Undo</button>`
+      : `<button class="btn outline xs" onclick="openFineModal('${safeKey}','${safeName}')">Fine</button>
+         <button class="btn red xs" style="margin-top:2px;" onclick="openDqModal('${safeKey}','${safeName}')">DQ</button>`;
+
+    return `
+      <tr class="${t.disqualified ? 'dq-row' : ''}">
+        <td class="mono">${rankLabel}</td>
+        <td>
+          <strong>${esc(t.teamName)}</strong>${lockTag}${cutTag}${stkTag}<br/>
+          <span style="font-size:0.64rem; color:var(--muted);">
+            <span class="dot ${t.ceoConnected ? 'on' : 'off'}"></span>CEO
+            <span class="dot ${t.managerConnected ? 'on' : 'off'}" style="margin-left:5px;"></span>Mgr
+          </span>
+        </td>
+        <td class="mono">${fmtMoney(t.currentCash)}</td>
+        <td class="mono">${Number(t.currentGoodwill || 0).toFixed(2)}</td>
+        <td class="mono pos">${fmtMoney(t.projectedScore)}</td>
+        <td class="mono">${t.mistakes}${t.recurringMistakes ? `(${t.recurringMistakes}R)` : ''}</td>
+        <td>${actionHtml}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderCheatLogs() {
+  if (!appState) return;
+  const logs = appState.antiCheatLogs || [];
+  document.getElementById('strikeCountPill').textContent = `${logs.length} Logs`;
+  const box = document.getElementById('cheatLogs');
+  if (!logs.length) {
+    box.innerHTML = '<div class="log-row" style="color:var(--muted);">No strikes, fines, or disqualifications logged.</div>';
+    return;
+  }
+  box.innerHTML = logs.map((l) => `
+    <div class="log-row ${esc(l.type || 'strike')}">
+      <span class="log-time">[${esc(l.timestamp)}]</span>
+      <strong>${esc(l.teamName)}</strong> (${esc(l.role)}) — ${esc(l.reason)}
+      ${l.type === 'strike' ? `<span class="tag-mini stk">#${l.count}</span>` : ''}
+    </div>`).join('');
+}
+
+// ===== MAIN STAGE RENDERER =====
+function renderStage() {
+  if (!appState) return;
+  const stage = document.getElementById('stageCol');
+  const activeCount = (appState.teams || []).filter((t) => !t.disqualified).length;
+  const doneCount = (appState.teams || []).filter((t) => !t.disqualified && t.submitted).length;
+
+  const stepKey = `${appState.phase}:${appState.level}:${appState.timelineCursor}:${appState.activeStep?.title || ''}:${appState.phase === 'round_result' ? (lastRoundResult?.title || '') : ''}:${appState.phase === 'final' ? (appState.finalStandings?.[0]?.teamName || 'none') : ''}`;
+  if (stepKey === lastStageKey) {
+    const progEl = document.getElementById('subProgress');
+    if (progEl) progEl.textContent = `Submissions Locked: ${doneCount}/${activeCount}`;
+    return;
+  }
+  lastStageKey = stepKey;
+
+  // LOBBY
+  if (appState.phase === 'lobby') {
+    const playerUrl = `${window.location.origin}/player.html`;
+    stage.innerHTML = `
+      <div class="card">
+        <h2>Tournament Lobby — Join on Phones</h2>
+        <p style="font-size:1rem; line-height:1.48; color:var(--muted);">
+          Share the terminal link below. Both partners must type the <strong>exact same team name</strong> and lock permanent roles (<strong>CEO</strong> + <strong>Manager</strong>) across all 3 levels.
+        </p>
+        <div class="join-url-box">
+          <code>${esc(playerUrl)}</code>
+          <button class="btn gold" id="copyUrlBtn" onclick="copyPlayerUrl('${esc(playerUrl)}')">Copy Player Link</button>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-tile"><strong>59 Original Decisions</strong>Level 1: 20 • Level 2: 20 • Level 3: 19 (38 New / 21 Recurring).</div>
+          <div class="rule-tile"><strong>Paired Solo vs. Joint</strong>Paired solo = separate screens, <strong>NO DISCUSSION</strong>. Cameos &amp; emergencies = same screen, <strong>DISCUSS TOGETHER</strong>.</div>
+          <div class="rule-tile"><strong>3 Random Emergencies / Level</strong>Watch the bottom news ticker! Warning + solution clues run automatically before each 15s unmutable siren (2 choices).</div>
+          <div class="rule-tile"><strong>Scoring &amp; Power-Ups</strong>Hint: <strong>$50,000</strong> • Skip: <strong>$300,000</strong> • Joint mismatch = 50% penalty • Cameo guess = +50% bonus on gains.</div>
+        </div>
+        <div class="meta-strip">
+          <span>Audio Check: Click "Play BGM" above before starting Level 1</span>
+          <span>Team Cap: ${appState.maxTeams ? appState.maxTeams + ' teams max' : 'Unlimited'}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // FOUNDATION
+  if (appState.phase === 'foundation') {
+    const chosen = (appState.teams || []).filter((t) => !t.disqualified && t.foundation).length;
+    stage.innerHTML = `
+      <div class="card green-top">
+        <h2>Level ${appState.level}: ${esc(appState.levelMeta?.name || '')}</h2>
+        <p style="font-size:1.05rem; line-height:1.5; margin-bottom:12px;">
+          Teams are locking their starting foundation on mobile now. <strong>3 random macro emergencies</strong> are armed for this level—automatic clues will rotate in the bottom news ticker ahead of each crisis!
+        </p>
+        <div class="pair-grid">
+          <div class="role-box" style="border-top-color:var(--biz-green);">
+            <span class="rtag" style="background:var(--biz-green);">SCRATCH START</span>
+            <p class="prompt-text"><strong>$10,000,000 Cash</strong><br/>0.00★ starting goodwill (earn from zero)<br/>Standard <strong>1.0×</strong> goodwill loss penalty</p>
+          </div>
+          <div class="role-box" style="border-top-color:var(--gold);">
+            <span class="rtag" style="background:var(--gold);">ESTABLISHED VENTURE</span>
+            <p class="prompt-text"><strong>$6,500,000 Cash</strong><br/>4.00★ starting goodwill head start<br/>Stricter <strong>1.5×</strong> goodwill loss penalty</p>
+          </div>
+        </div>
+        <div class="meta-strip">
+          <span id="subProgress">Foundations locked: ${chosen}/${activeCount}</span>
+          <span>Click "Next Decision →" when ready to begin Step 1</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // ACTIVE ROUND OR MACRO EMERGENCY
+  if ((appState.phase === 'active' || appState.phase === 'emergency') && appState.activeStep) {
+    const st = appState.activeStep;
+    const isEmg = st.kind === 'emergency';
+    const isPair = st.kind === 'pair';
+    const isJoint = st.kind === 'joint' || isEmg;
+
+    let bodyHtml = '';
+    if (isPair) {
+      bodyHtml = `
+        <div class="mode-banner solo">🤐 PAIRED SOLO DECISION — NO DISCUSSION ALLOWED BETWEEN CEO &amp; MANAGER</div>
+        <div class="pair-grid">
+          <div class="role-box">
+            <span class="rtag">CEO SCREEN</span>
+            <p class="prompt-text">${esc(st.ceoPrompt)}</p>
+          </div>
+          <div class="role-box mgr">
+            <span class="rtag">MANAGER SCREEN</span>
+            <p class="prompt-text">${esc(st.managerPrompt)}</p>
+          </div>
+        </div>`;
+    } else if (st.kind === 'solo') {
+      bodyHtml = `
+        <div class="mode-banner solo">🤐 ${esc(st.role)} FINAL SOLO DECISION — NO DISCUSSION (PARTNER ON STANDBY)</div>
+        <p class="prompt-text lg">${esc(st.prompt)}</p>`;
+    } else if (isEmg) {
+      bodyHtml = `
+        <div class="mode-banner emg">🚨 MACRO EMERGENCY (${appState.emergenciesFired}/${appState.emergenciesPerLevel}) — 15s SIREN ACTIVE • 2 OPTIONS • DISCUSS TOGETHER</div>
+        <p class="prompt-text lg" style="font-weight:700;">${esc(st.prompt)}</p>
+        <p style="margin-top:10px; font-size:0.88rem; color:var(--danger-red); font-weight:700;">Hint: Check the automatic solution clue that appeared in the bottom ticker!</p>`;
+    } else {
+      bodyHtml = `
+        <div class="mode-banner joint">🗣 JOINT CAMEO — DISCUSS TOGETHER • +50% BONUS ON GAIN FOR CORRECT MOVIE/SHOW GUESS</div>
+        <p class="prompt-text lg">${esc(st.prompt)}</p>`;
+    }
+
+    stage.innerHTML = `
+      <div class="card ${isEmg ? 'red-top' : st.isCameo ? 'gold-top' : ''}">
+        <div class="stage-timer ${isEmg ? 'crit' : st.isCameo ? 'cameo' : st.timer >= 60 ? 'math' : ''}" id="stageTimer">
+          <span>${esc(st.title)}${st.isRecurring ? ' • [RECURRING]' : ''}</span>
+          <span id="stageTimerSec">--s</span>
+        </div>
+        <h2>${isEmg ? `🚨 ${esc(st.title)}` : esc(st.title)}</h2>
+        ${bodyHtml}
+        <div class="meta-strip">
+          <span id="subProgress">Submissions Locked: ${doneCount}/${activeCount}</span>
+          <span>${isJoint ? 'Both phones display the exact same question' : 'Independent questions — silent round'}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // ROUND RESULT
+  if (appState.phase === 'round_result') {
+    const res = lastRoundResult;
+    const outcomes = res?.outcomes || [];
+    stage.innerHTML = `
+      <div class="card gold-top">
+        <h2>Round Resolved: ${esc(res?.title || appState.activeStep?.title || '')}</h2>
+        <p style="font-size:0.95rem; color:var(--muted); margin-bottom:12px;">
+          <strong>Academic Concept(s):</strong> ${esc(res?.concept || appState.activeStep?.concept || '—')}
+        </p>
+        <div class="table-wrap" style="max-height:390px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr><th>Team / Role</th><th>Outcome</th><th>Cash Δ</th><th>★ Δ</th><th>Optimal Move</th></tr>
+            </thead>
+            <tbody>
+              ${outcomes.length
+                ? outcomes.map((o) => {
+                    const cls = o.outcomeType === 'win' ? 'pos' : (o.outcomeType === 'mismatch_half' || o.outcomeType === 'skip') ? 'mid' : 'neg';
+                    return `<tr>
+                      <td><strong>${esc(o.teamName)}</strong></td>
+                      <td class="mono ${cls}">${esc(o.outcomeType.toUpperCase())}${o.cameoBonus > 0 ? ` (+${fmtMoney(o.cameoBonus)})` : ''}</td>
+                      <td class="mono ${o.cashDelta >= 0 ? 'pos' : 'neg'}">${fmtSigned(o.cashDelta)}</td>
+                      <td class="mono ${o.goodwillDelta >= 0 ? 'pos' : 'neg'}">${o.goodwillDelta >= 0 ? '+' : ''}${o.goodwillDelta}★</td>
+                      <td>${esc(o.bestMove)}</td>
+                    </tr>`;
+                  }).join('')
+                : '<tr><td colspan="5" style="color:var(--muted); text-align:center; padding:12px;">No submissions scored this step.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div class="meta-strip">
+          <span>Click "Next Decision →" to advance</span>
+          <span>EMGs fired this level: ${appState.emergenciesFired}/${appState.emergenciesPerLevel}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // DEBRIEF
+  if (appState.phase === 'debrief' && appState.debriefPayload) {
+    const d = appState.debriefPayload;
+    stage.innerHTML = `
+      <div class="card gold-top">
+        <div class="stage-timer math" id="stageTimer">
+          <span>LEVEL ${d.level} ACADEMIC DEBRIEF — ${esc(d.levelName)}</span>
+          <span id="stageTimerSec">${d.durationSec}s</span>
+        </div>
+        <h2>Class Error Rate: ${d.errorPercent}%</h2>
+        <div class="debrief-list">
+          ${d.missedConcepts?.length
+            ? d.missedConcepts.map((m) => `
+                <div class="debrief-item ${m.isRecurring ? 'rec' : ''}">
+                  <div>
+                    <strong>${esc(m.title)}</strong>${m.isRecurring ? '<span class="tag-mini rec">RECURRING</span>' : ''}<br/>
+                    <span style="color:var(--muted); font-size:0.84rem;">${esc(m.concept)}</span>
+                  </div>
+                  <span class="mono neg">${m.misses} miss${m.misses === 1 ? '' : 'es'}</span>
+                </div>`).join('')
+            : '<p style="color:var(--biz-green); font-weight:700; padding:10px 0;">Clean sweep — zero mistakes recorded this level!</p>'}
+        </div>
+        <div class="meta-strip">
+          <span>${d.level < 3 ? `Ready? Click "Open L${d.level + 1}" above.` : 'Level 3 complete! Click "🏆 Final Results" for the Victory Screen.'}</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // FINAL VICTORY SCREEN
+  if (appState.phase === 'final') {
+    const standings = appState.finalStandings || appState.teams || [];
+    const winner = standings.find((s) => !s.disqualified);
+    const winnerBannerText = winner
+      ? `CONGRATULATIONS TEAM ${winner.teamName.toUpperCase()}!!`
+      : 'CHAMPIONSHIP COMPLETE!!';
+
+    const colors = ['#FCD34D', '#FFFFFF', '#FCA5A5', '#86EFAC', '#93C5FD', '#FDE68A'];
+    const confettiHtml = Array.from({ length: 28 }, (_, i) => {
+      const left = ((i * 37) % 98) + 1;
+      const delay = ((i * 0.27) % 3.2).toFixed(2);
+      const dur = (2.8 + (i % 5) * 0.45).toFixed(2);
+      const bg = colors[i % colors.length];
+      return `<span class="confetti-piece" style="left:${left}%; background:${bg}; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+    }).join('');
+
+    let rank = 0;
+    stage.innerHTML = `
+      <div class="victory-hero">
+        ${confettiHtml}
+        <div class="victory-eyebrow">🏆 Business Empire Champion 🏆</div>
+        <div class="victory-title">${esc(winnerBannerText)}</div>
+        ${winner
+          ? `<div class="victory-sub">Final Score: ${fmtMoney(winner.projectedScore)} • Avg Net Worth: ${fmtMoney(winner.avgNetWorth)} • Goodwill: ${Number(winner.avgGoodwill).toFixed(2)}★ (+${fmtMoney(winner.goodwillBonus)} Bonus)</div>`
+          : ''}
+        <div class="victory-actions">
+          <button class="btn gold" onclick="playVictoryFanfare()">🔊 Replay Victory Fanfare</button>
+        </div>
+      </div>
+
+      <div class="card gold-top">
+        <h3>Official Championship Standings</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Team</th>
+                <th>Avg Net Worth</th>
+                <th>Avg ★</th>
+                <th>Bonus</th>
+                <th>Final Score</th>
+                <th>Mistakes</th>
+                <th>Fines / Strikes</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${standings.map((s) => {
+                const rLabel = s.disqualified ? 'DQ' : `#${++rank}`;
+                return `<tr class="${s.disqualified ? 'dq-row' : ''}">
+                  <td class="mono">${rLabel}</td>
+                  <td><strong>${esc(s.teamName)}</strong></td>
+                  <td class="mono">${fmtMoney(s.avgNetWorth)}</td>
+                  <td class="mono">${Number(s.avgGoodwill).toFixed(2)}★</td>
+                  <td class="mono pos">+${fmtMoney(s.goodwillBonus)}</td>
+                  <td class="mono pos" style="font-size:0.9rem;">${fmtMoney(s.projectedScore)}</td>
+                  <td class="mono">${s.mistakes} (${s.recurringMistakes}R)</td>
+                  <td class="mono ${s.totalFines || s.cheatAlerts ? 'neg' : ''}">${s.totalFines ? '-' + fmtMoney(s.totalFines) : '$0'} / ${s.cheatAlerts}⚠</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+}
+
+// ===== LIVE COUNTDOWN TIMER =====
+setInterval(() => {
+  const secEl = document.getElementById('stageTimerSec');
+  const barEl = document.getElementById('stageTimer');
+  if (!secEl || !barEl || !appState?.roundEndsAt) return;
+  const left = Math.max(0, Math.ceil((appState.roundEndsAt - Date.now()) / 1000));
+  secEl.textContent = `${left}s`;
+
+  const base = appState.activeStep?.timer || appState.debriefPayload?.durationSec || 30;
+  let cls = 'stage-timer';
+  if (appState.phase === 'emergency' || left <= 5) cls += ' crit';
+  else if (left <= (base >= 60 ? 15 : 10)) cls += ' warn';
+  else if (appState.activeStep?.isCameo) cls += ' cameo';
+  else if (base >= 60 || appState.phase === 'debrief') cls += ' math';
+  barEl.className = cls;
 }, 250);
 </script>
 </body>
