@@ -14,11 +14,13 @@ app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.h
 // ================= CONSTANTS =================
 const HINT_COST = 50000;
 const SKIP_PENALTY = 300000;
+const AUTO_TICKER_INTERVAL_MS = 10000;
 
+// Root-level audio paths matching files uploaded directly inside public/
 const LEVEL_META = {
-  1: { name: 'Convenience Store', audio: '/audio/bgm-level1.mp3', count: 20, emergencyId: 'EMG-1' },
-  2: { name: 'Fine-Dining Restaurant', audio: '/audio/bgm-level2.mp3', count: 20, emergencyId: 'EMG-2' },
-  3: { name: 'Luxury Hotel & Resort', audio: '/audio/bgm-level3.mp3', count: 19, emergencyId: 'EMG-3' }
+  1: { name: 'Convenience Store', audio: '/bgm-level1.mp3', count: 20 },
+  2: { name: 'Fine-Dining Restaurant', audio: '/bgm-level2.mp3', count: 20 },
+  3: { name: 'Luxury Hotel & Resort', audio: '/bgm-level3.mp3', count: 19 }
 };
 
 const FOUNDATIONS = {
@@ -26,49 +28,158 @@ const FOUNDATIONS = {
   established: { label: 'Established Venture', cash: 6500000, goodwillStart: 4.0, penaltyMult: 1.5 }
 };
 
-// ================= 3 MACRO EMERGENCIES (15s, UNMUTABLE SIREN) =================
-const EMERGENCIES = {
-  'EMG-1': {
-    id: 'EMG-1', level: 1, title: 'MARKET SQUARE RIOT', timer: 15, role: 'BOTH', isEmergency: true,
-    prompt: 'Street unrest just erupted outside your Convenience Store. Windows are rattling across the block. Joint emergency order:',
-    hint: 'Protect people first—shutters and police beat surge-pricing greed.',
-    concept: 'Public Economics — Crisis Risk & Duty of Care',
-    options: [
-      { text: 'Lower steel shutters, shelter staff inside & contact police', cashDelta: -85000, goodwillDelta: 0.3, correct: true },
-      { text: 'Stay open with double surge prices to capture panic demand', cashDelta: -420000, goodwillDelta: -0.6, correct: false },
-      { text: 'Leave store unlocked and tell staff to run out immediately', cashDelta: -580000, goodwillDelta: -0.35, correct: false }
-    ]
-  },
-  'EMG-2': {
-    id: 'EMG-2', level: 2, title: 'DISTRICT GAS MAIN SURGE', timer: 15, role: 'BOTH', isEmergency: true,
-    prompt: 'Municipal sensors detect a critical gas-line pressure spike underneath the restaurant strip. Joint emergency order:',
-    hint: 'Shut the master gas valve and evacuate calmly before finishing any plates.',
-    concept: 'Operations & Risk Management — Emergency Containment',
-    options: [
-      { text: 'Cut main gas valve, halt stoves & evacuate guests cleanly', cashDelta: -180000, goodwillDelta: 0.3, correct: true },
-      { text: 'Finish current tasting-menu tickets before checking the valve', cashDelta: -950000, goodwillDelta: -0.8, correct: false },
-      { text: 'Open back vents and keep grilling at half flame', cashDelta: -720000, goodwillDelta: -0.65, correct: false }
-    ]
-  },
-  'EMG-3': {
-    id: 'EMG-3', level: 3, title: 'WATERFRONT CYCLONE POWER OUTAGE', timer: 15, role: 'BOTH', isEmergency: true,
-    prompt: 'A coastal cyclone severed the district grid. Elevators and chillers across your Luxury Hotel went dark. Joint emergency order:',
-    hint: 'Power elevators, medical bay, and guest comms on backup diesel first.',
-    concept: 'Enterprise Resilience & Public Safety Economics',
-    options: [
-      { text: 'Trigger backup generator for elevators, med-bay & guest comms', cashDelta: -260000, goodwillDelta: 0.35, correct: true },
-      { text: 'Dedicate backup power to lobby chandeliers & casino bar', cashDelta: -1100000, goodwillDelta: -0.85, correct: false },
-      { text: 'Wait 30 minutes for municipal grid before alerting guests', cashDelta: -880000, goodwillDelta: -0.6, correct: false }
-    ]
-  }
+// ================= GENERAL AUTOMATIC BROADCAST NEWS =================
+const GENERAL_NEWS = {
+  common: [
+    'MARKET DESK: Business Empire Championship live — cash & goodwill updated in real time.',
+    'RULES CHECK: Hint costs $50,000 | Skip penalty is $300,000 | Joint mismatch = 50% wrong penalty.',
+    'ANTI-CHEAT: Player fullscreen lock is active — tab switches & exits log live strikes.',
+    'SOLO PAIRS: CEO and Manager solve separate questions simultaneously — NO discussion allowed!',
+    'CAMEOS: Joint cameo rounds award a +50% cash bonus on gains for a correct movie/show guess.',
+    'ECONOMY WATCH: Disciplined working capital continues to outperform speculative bets.',
+    'SCORING REMINDER: Final Score = Average Net Worth across 3 levels + Goodwill Cash Bonus.'
+  ],
+  1: [
+    'RETAIL WIRE: Transit-corner footfall up 14% this quarter as commuter traffic rebounds.',
+    'SUPPLY BRIEF: Regional dairy spoilage costs rising — lean weekly orders protect gross margin.',
+    'LOCAL COUNCIL: City reviewing single-use plastic litter penalties across neighborhood retail.',
+    'CONSUMER PULSE: Shoppers reward fair prices on essentials and bundle deals at checkout.'
+  ],
+  2: [
+    'CULINARY BEAT: Fine-dining critics spotlight kitchens with transparent cold-chain sourcing.',
+    'HOSPITALITY INDEX: Flexible 2-top and 4-top dining layouts beating banquet seating on RevPASH.',
+    'TAX DESK: Municipal luxury-dining levies shifting focus toward honest menu pricing.',
+    'TRADE WATCH: Imported wine & specialty ingredient tariffs nudging bistros to diversify.'
+  ],
+  3: [
+    'TRAVEL WIRE: Global luxury occupancy strong; corporate blocks paying premiums for certainty.',
+    'FX DESK: Euro volatility widens ahead of peak harbor tourism bookings this quarter.',
+    'MUNICIPAL BOND: Green fixed-rate debt favored over uncapped floating rates for resort builds.',
+    'ESG REPORT: Accredited sustainability audits increasingly required for multi-year retreats.'
+  ]
 };
 
-// ================= 59 NUMBERED DECISIONS (38 NEW / 21 RECURRING) =================
-// L1: 20 (5 recurring) | L2: 20 (7 recurring) | L3: 19 (9 recurring)
-// Timers: 30s solo MCQ | 45s cameo | 60s financial math
-// Positive goodwill calibrated so Scratch Start (0.0★) can climb to 4.5–5.0★ with strong play
+// ================= 9 MACRO EMERGENCIES (3 PER LEVEL, 2 OPTIONS EACH) =================
+const EMERGENCIES = {
+  1: [
+    {
+      id: 'EMG-1A', level: 1, title: 'MARKET SQUARE RIOT', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'STREET ALERT: Escalating protests reported two blocks from Market Square; shutters on standby.',
+      solutionClue: 'SAFETY MEMO: Lowering steel shutters & sheltering staff inside cuts liability sharply.',
+      prompt: 'Street unrest just erupted outside your Convenience Store. Windows are rattling across the block. Joint emergency order:',
+      hint: 'Recall the safety memo in the broadcast ticker—protect people over surge profits.',
+      concept: 'Public Economics — Crisis Risk & Duty of Care',
+      options: [
+        { text: 'Lower steel shutters, shelter staff inside & contact police', cashDelta: -85000, goodwillDelta: 0.3, correct: true },
+        { text: 'Stay open with 2x surge prices to capture panic demand', cashDelta: -420000, goodwillDelta: -0.6, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-1B', level: 1, title: 'COLD-CHAIN GRID BROWNOUT', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'GRID WATCH: Local substation load hits 98%; brief commercial brownouts likely shortly.',
+      solutionClue: 'OPS BRIEF: Keeping cooler doors sealed holds safe temperatures for hours without power.',
+      prompt: 'Voltage just plunged across your block and chilled display lights went dark. Joint emergency order:',
+      hint: 'Recall the ops brief in the ticker—trapping cold air beats opening doors.',
+      concept: 'Operations — Perishable Asset Preservation',
+      options: [
+        { text: 'Seal cooler doors & pause chilled sales until power stabilizes', cashDelta: -65000, goodwillDelta: 0.25, correct: true },
+        { text: 'Prop cooler doors open for quick clearance sales', cashDelta: -380000, goodwillDelta: -0.5, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-1C', level: 1, title: 'WATER-MAIN CONTAMINATION', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'UTILITY FLASH: Discolored runoff flagged in transit-zone pipes; boil-water advisory pending.',
+      solutionClue: 'HEALTH GUIDE: Shutting ice/coffee taps and selling sealed bottled water prevents fines.',
+      prompt: 'City water pressure dropped and brownish tap water just came through your prep sink. Joint emergency order:',
+      hint: 'Recall the health guide—cut tap beverages immediately.',
+      concept: 'Public Health & Liability Management',
+      options: [
+        { text: 'Disconnect ice/coffee taps & switch to sealed bottled water', cashDelta: -55000, goodwillDelta: 0.3, correct: true },
+        { text: 'Keep brewing coffee using the standard counter filter', cashDelta: -410000, goodwillDelta: -0.55, correct: false }
+      ]
+    }
+  ],
+  2: [
+    {
+      id: 'EMG-2A', level: 2, title: 'DISTRICT GAS MAIN SURGE', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'SENSOR ALERT: Irregular gas-line pressure detected underneath the restaurant strip.',
+      solutionClue: 'FIRE CODE: Shut the master gas valve and evacuate guests calmly before anything else.',
+      prompt: 'Municipal sensors just flagged a critical gas pressure spike beneath your dining block. Joint emergency order:',
+      hint: 'Recall the fire code ticker—valve off and evacuate immediately.',
+      concept: 'Operations & Risk Management — Emergency Containment',
+      options: [
+        { text: 'Cut master gas valve & evacuate guests cleanly', cashDelta: -180000, goodwillDelta: 0.3, correct: true },
+        { text: 'Finish active cooking flames before checking the valve', cashDelta: -950000, goodwillDelta: -0.8, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-2B', level: 2, title: 'HEALTH-INSPECTOR BLITZ', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'CITY DESK: Food-safety inspectors conducting unannounced sweeps across downtown bistros today.',
+      solutionClue: 'COMPLIANCE NOTE: Presenting up-to-date temp logs & open prep earns fast-track clearance.',
+      prompt: 'Two municipal food-safety inspectors just stepped through your front door mid-service. Joint emergency order:',
+      hint: 'Recall the compliance note—transparency clears audits cleanly.',
+      concept: 'Intermediate Micro — Signaling & Regulatory Compliance',
+      options: [
+        { text: 'Share cold-chain temp logs & open prep line transparently', cashDelta: -40000, goodwillDelta: 0.35, correct: true },
+        { text: 'Lock the back kitchen & stall inspectors at the host stand', cashDelta: -780000, goodwillDelta: -0.75, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-2C', level: 2, title: 'POS CARD-NETWORK OUTAGE', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'PAYMENTS ALERT: Major gateway dropping card approvals intermittently during dinner rush.',
+      solutionClue: 'DESK TIP: Switching to offline itemized billing or backup QR prevents lost revenue.',
+      prompt: 'Every card terminal just froze while 18 tables are requesting their dinner checks! Joint emergency order:',
+      hint: 'Recall the desk tip—smooth backup billing beats hostile demands.',
+      concept: 'Business Management — Payment Continuity & Goodwill',
+      options: [
+        { text: 'Switch to backup QR / offline itemized tabs smoothly', cashDelta: -70000, goodwillDelta: 0.25, correct: true },
+        { text: 'Demand cash only or hold guests’ phones until networks return', cashDelta: -520000, goodwillDelta: -0.65, correct: false }
+      ]
+    }
+  ],
+  3: [
+    {
+      id: 'EMG-3A', level: 3, title: 'CYCLONE POWER OUTAGE', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'STORM WATCH: Coastal cyclone gusts nearing harbor feeders; main grid outage risk elevated.',
+      solutionClue: 'FACILITIES CODE: Backup diesel must prioritize elevators, med-bay & guest comms over lobby lighting.',
+      prompt: 'A coastal cyclone just severed the district grid. Elevators and guest wings went dark! Joint emergency order:',
+      hint: 'Recall the facilities code—life-safety circuits first.',
+      concept: 'Enterprise Resilience & Public Safety Economics',
+      options: [
+        { text: 'Power elevators, med-bay & guest comms on backup diesel', cashDelta: -260000, goodwillDelta: 0.35, correct: true },
+        { text: 'Dedicate backup power to lobby chandeliers & rooftop bar', cashDelta: -1100000, goodwillDelta: -0.85, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-3B', level: 3, title: 'VIP DATA-BREACH ATTEMPT', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'CYBER BRIEF: Phishing spikes targeting coastal hotel reservation portals right now.',
+      solutionClue: 'SECURITY PROTOCOL: Isolating the affected terminal & rotating keys limits guest-data exposure.',
+      prompt: 'Unusual overseas logins just hit your front-desk reservation server with VIP records online. Joint emergency order:',
+      hint: 'Recall the security protocol—contain and rotate keys immediately.',
+      concept: 'Risk Management — Data Stewardship & Liability',
+      options: [
+        { text: 'Isolate terminal, rotate access keys & alert security team', cashDelta: -190000, goodwillDelta: 0.35, correct: true },
+        { text: 'Stay live on the portal and leave existing passwords unchanged', cashDelta: -1050000, goodwillDelta: -0.8, correct: false }
+      ]
+    },
+    {
+      id: 'EMG-3C', level: 3, title: 'CAUSEWAY FLOOD LOCK-IN', timer: 15, role: 'BOTH', isEmergency: true,
+      warningClue: 'TIDE WARNING: High-tide surge threatening the sole causeway bridge linking resort to airport.',
+      solutionClue: 'GUEST CARE: Holding departures indoors with extended stays & rebooked shuttles protects guests.',
+      prompt: 'Seawater is cresting over the only airport causeway just as checkout shuttles line up! Joint emergency order:',
+      hint: 'Recall the guest care note—never send shuttles into floodwaters.',
+      concept: 'Business Management — Duty of Care & Service Recovery',
+      options: [
+        { text: 'Hold guests indoors with comp lounge stays & rebooked shuttles', cashDelta: -220000, goodwillDelta: 0.35, correct: true },
+        { text: 'Send departing guests onto the flooded causeway immediately', cashDelta: -980000, goodwillDelta: -0.85, correct: false }
+      ]
+    }
+  ]
+};
+
+// ================= 59 NUMBERED DECISIONS (38 NEW / 21 RECURRING — UNCHANGED ROLES) =================
 const DECISIONS = [
-  // ---------- LEVEL 1: CONVENIENCE STORE (20) ----------
+  // ---------- LEVEL 1: CONVENIENCE STORE (20: 9 CEO, 9 Manager, 2 Cameos) ----------
   { id: 'L1-01', num: 1, level: 1, role: 'CEO', timer: 30, isRecurring: false, concept: 'Microeconomics 1 — Opportunity Cost',
     prompt: 'Launch lease choice: a $12,000/mo corner plot near transit or a $5,000/mo back-alley unit. Transit delivers 3x daily footfall.',
     hint: 'Compare lost footfall revenue against rent savings, not rent alone.',
@@ -234,7 +345,7 @@ const DECISIONS = [
       { text: 'Re-bag them tomorrow labeled "Freshly Baked"', cashDelta: -450000, goodwillDelta: -0.65, correct: false }
     ] },
 
-  // ---------- LEVEL 2: FINE-DINING RESTAURANT (20) ----------
+  // ---------- LEVEL 2: FINE-DINING RESTAURANT (20: 9 CEO, 8 Manager, 3 Cameos) ----------
   { id: 'L2-01', num: 21, level: 2, role: 'CEO', timer: 30, isRecurring: false, setsQualityFlag: true,
     concept: 'Intermediate Micro — Quality Signaling & Appliances',
     prompt: 'Opening kitchen build-out: Invest in commercial convection ovens & cold-chain storage, OR save cash with budget secondhand fryers?',
@@ -336,7 +447,7 @@ const DECISIONS = [
       { text: 'Add a hidden 22% "tax + admin" fee only after cards swipe', cashDelta: -460000, goodwillDelta: -0.65, correct: false }
     ] },
   { id: 'L2-13', num: 33, level: 2, role: 'BOTH', timer: 45, isRecurring: false, isCameo: true, qualityLock: true,
-    cameoAnswers: ['kitchen nightmares', 'gordon ramsay', 'hells kitchen', 'hell\'s kitchen', 'masterchef'],
+    cameoAnswers: ['kitchen nightmares', 'gordon ramsay', 'hells kitchen', "hell's kitchen", 'masterchef'],
     concept: 'Intermediate Micro — Quality Lock & Reputation Risk',
     prompt: 'CAMEO: Gordon Ramsay & Sankha Ghosh storm straight into your kitchen mid-service demanding fresh signature plates NOW! (Locked if you skimped in #21 or #29!)',
     hint: 'Teams that invested in proper ovens & fresh sourcing pass cleanly; skimmers get quality-locked.',
@@ -404,7 +515,7 @@ const DECISIONS = [
       { text: 'List dishes at double price only on the app with fake names', cashDelta: -310000, goodwillDelta: -0.4, correct: false }
     ] },
 
-  // ---------- LEVEL 3: LUXURY HOTEL & RESORT (19) ----------
+  // ---------- LEVEL 3: LUXURY HOTEL & RESORT (19: 9 CEO, 8 Manager, 2 Cameos) ----------
   { id: 'L3-01', num: 41, level: 3, role: 'CEO', timer: 30, isRecurring: false, concept: 'International Economics — Exchange Rate Risk & BoP',
     prompt: 'European tour operators book 40% of next quarter’s suites in Euros payable in 90 days. FX volatility is widening.',
     hint: 'Hedge core receivables forward instead of gambling on currency swings.',
@@ -563,47 +674,173 @@ const DECISIONS = [
     ] }
 ];
 
+const DECISION_BY_ID = Object.fromEntries(DECISIONS.map((d) => [d.id, d]));
+
+// ================= FIXED STEP PLANS (ORIGINAL 20 / 20 / 19 — NO CONVERSIONS, NO EXTRAS) =================
+function buildDecisionSteps(lvl) {
+  if (lvl === 1) {
+    // 9 CEO + 9 Manager = 9 simultaneous pairs + 2 joint cameos = 11 steps
+    return [
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-01'], Manager: DECISION_BY_ID['L1-02'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-03'], Manager: DECISION_BY_ID['L1-04'] },
+      { kind: 'joint', item: DECISION_BY_ID['L1-05'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-06'], Manager: DECISION_BY_ID['L1-07'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-08'], Manager: DECISION_BY_ID['L1-09'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-10'], Manager: DECISION_BY_ID['L1-11'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-12'], Manager: DECISION_BY_ID['L1-13'] },
+      { kind: 'joint', item: DECISION_BY_ID['L1-15'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-14'], Manager: DECISION_BY_ID['L1-16'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-17'], Manager: DECISION_BY_ID['L1-18'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L1-19'], Manager: DECISION_BY_ID['L1-20'] }
+    ];
+  }
+  if (lvl === 2) {
+    // 9 CEO + 8 Manager + 3 cameos = 8 pairs + 3 joint cameos + 1 CEO-only (#40) = 12 steps
+    // #21 (CEO quality flag) & #29 (Manager quality flag) both run before #33 (Gordon Ramsay)
+    return [
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-01'], Manager: DECISION_BY_ID['L2-02'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-03'], Manager: DECISION_BY_ID['L2-04'] },
+      { kind: 'joint', item: DECISION_BY_ID['L2-05'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-06'], Manager: DECISION_BY_ID['L2-07'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-08'], Manager: DECISION_BY_ID['L2-09'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-10'], Manager: DECISION_BY_ID['L2-11'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-12'], Manager: DECISION_BY_ID['L2-14'] },
+      { kind: 'joint', item: DECISION_BY_ID['L2-13'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-15'], Manager: DECISION_BY_ID['L2-16'] },
+      { kind: 'joint', item: DECISION_BY_ID['L2-18'] },
+      { kind: 'pair', CEO: DECISION_BY_ID['L2-17'], Manager: DECISION_BY_ID['L2-19'] },
+      { kind: 'solo', role: 'CEO', item: DECISION_BY_ID['L2-20'] }
+    ];
+  }
+  // Level 3: 9 CEO + 8 Manager + 2 cameos = 8 pairs + 2 joint cameos + 1 CEO-only (#59) = 11 steps
+  return [
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-01'], Manager: DECISION_BY_ID['L3-02'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-03'], Manager: DECISION_BY_ID['L3-04'] },
+    { kind: 'joint', item: DECISION_BY_ID['L3-05'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-06'], Manager: DECISION_BY_ID['L3-07'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-08'], Manager: DECISION_BY_ID['L3-09'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-10'], Manager: DECISION_BY_ID['L3-11'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-12'], Manager: DECISION_BY_ID['L3-14'] },
+    { kind: 'joint', item: DECISION_BY_ID['L3-13'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-15'], Manager: DECISION_BY_ID['L3-16'] },
+    { kind: 'pair', CEO: DECISION_BY_ID['L3-17'], Manager: DECISION_BY_ID['L3-18'] },
+    { kind: 'solo', role: 'CEO', item: DECISION_BY_ID['L3-19'] }
+  ];
+}
+
+function shuffle(arr) {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function randInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function instantiateEmergency(template) {
+  return {
+    ...template,
+    options: shuffle(template.options.map((o) => ({ ...o })))
+  };
+}
+
+// Randomly inject 3 distinct emergencies per level (never before step 1, always >= 2 steps apart)
+function buildLevelTimeline(lvl) {
+  const steps = buildDecisionSteps(lvl);
+  const emgs = shuffle(EMERGENCIES[lvl]).map(instantiateEmergency);
+
+  const gaps = steps.length === 11
+    ? [randInt(2, 3), randInt(5, 7), randInt(9, 10)]
+    : [randInt(2, 3), randInt(6, 7), randInt(10, 11)];
+
+  const timeline = steps.map((s, idx) => ({ ...s, stepIndex: idx + 1 }));
+  for (let i = gaps.length - 1; i >= 0; i--) {
+    timeline.splice(gaps[i], 0, { kind: 'emergency', item: emgs[i], triggered: false });
+  }
+  return timeline;
+}
+
 // ================= GAME STATE =================
 let state = createInitialState();
+let autoTickerHandle = null;
 
 function createInitialState() {
   return {
     phase: 'lobby', // lobby | foundation | active | emergency | round_result | debrief | final
     level: 1,
-    decisionCursor: -1,
-    activeItem: null,
+    timeline: [],
+    timelineCursor: -1,
+    activeStep: null,
     roundStartedAt: null,
     roundEndsAt: null,
     roundTimerHandle: null,
-    maxTeams: null, // null = unlimited; host can configure live
-    teams: {}, // teamKey -> team object
-    sessions: {}, // sessionToken -> { teamKey, role }
+    emergenciesFiredThisLevel: 0,
+    activeClues: [],
+    autoNewsCursor: 0,
+    maxTeams: null,
+    teams: {},
+    sessions: {},
     submissions: {}, // teamKey -> { CEO?: {...}, Manager?: {...} }
-    hintsUsed: {}, // teamKey -> true (charged once per team per round)
+    hintsUsed: {},   // teamKey -> { CEO?: true, Manager?: true, SHARED?: true }
     antiCheatLogs: [],
     ticker: [
-      'LIVE: Business Empire Championship — Market Ledger Desk Online',
+      'LIVE: Business Empire Championship — Automatic Market Broadcast Online',
       'TEAMS: Pair up as CEO + Manager — Roles lock permanently for all 3 levels',
-      'FOUNDATIONS: Scratch ($10M, 0.0★, 1.0x penalty) OR Established ($6.5M, 4.0★, 1.5x penalty)',
-      'RULES: Hint costs $50,000 | Skip costs $300,000 | Fullscreen anti-cheat enforced!'
+      'BROADCAST TIP: Watch this news ticker closely for warning & solution clues ahead of emergencies!'
     ],
     debriefPayload: null,
     finalStandings: null
   };
 }
 
-function getLevelDecisions(lvl) {
-  return DECISIONS.filter((d) => d.level === lvl);
+function pushTicker(msg) {
+  state.ticker.unshift(msg);
+  state.ticker = state.ticker.slice(0, 10);
+  io.emit('ticker:update', { items: state.ticker });
+}
+
+function startAutoBroadcast() {
+  if (autoTickerHandle) clearInterval(autoTickerHandle);
+  autoTickerHandle = setInterval(() => {
+    const pool = [...GENERAL_NEWS.common, ...(GENERAL_NEWS[state.level] || [])];
+    if (state.activeClues.length > 0 && state.autoNewsCursor % 2 === 0) {
+      const clue = state.activeClues[Math.floor(state.autoNewsCursor / 2) % state.activeClues.length];
+      pushTicker(clue);
+    } else if (pool.length > 0) {
+      pushTicker(pool[state.autoNewsCursor % pool.length]);
+    }
+    state.autoNewsCursor++;
+  }, AUTO_TICKER_INTERVAL_MS);
+}
+
+// Automatically broadcast warning + solution clues 1–2 steps before an emergency fires
+function checkAndBroadcastUpcomingClues() {
+  const ahead1 = state.timeline[state.timelineCursor + 1];
+  const ahead2 = state.timeline[state.timelineCursor + 2];
+  if (ahead2?.kind === 'emergency') {
+    const w = ahead2.item.warningClue;
+    if (!state.activeClues.includes(w)) {
+      state.activeClues.push(w);
+      pushTicker(w);
+    }
+  }
+  if (ahead1?.kind === 'emergency') {
+    const w = ahead1.item.warningClue;
+    const s = ahead1.item.solutionClue;
+    if (!state.activeClues.includes(w)) state.activeClues.push(w);
+    if (!state.activeClues.includes(s)) {
+      state.activeClues.push(s);
+      pushTicker(s);
+    }
+  }
 }
 
 function teamKeyFromName(name) {
   return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 32);
-}
-
-function pushTicker(msg) {
-  state.ticker.unshift(msg);
-  state.ticker = state.ticker.slice(0, 14);
-  io.emit('ticker:update', { items: state.ticker });
 }
 
 function getGoodwillBonus(avgStars) {
@@ -617,6 +854,39 @@ function getGoodwillBonus(avgStars) {
 function sortStandings(a, b) {
   if (a.disqualified !== b.disqualified) return a.disqualified ? 1 : -1;
   return b.projectedScore - a.projectedScore;
+}
+
+function getStepTimer(step) {
+  if (!step) return 30;
+  if (step.kind === 'pair') return Math.max(step.CEO.timer, step.Manager.timer);
+  return step.item.timer;
+}
+
+function getStepTitle(step) {
+  if (!step) return '';
+  if (step.kind === 'emergency') return step.item.title;
+  if (step.kind === 'joint') return `Joint Decision #${step.item.num}`;
+  if (step.kind === 'solo') return `CEO Solo #${step.item.num}`;
+  return `Paired Solo: CEO #${step.CEO.num} & Manager #${step.Manager.num}`;
+}
+
+function getRoleItemForStep(step, role) {
+  if (!step) return null;
+  if (step.kind === 'pair') return role === 'CEO' ? step.CEO : step.Manager;
+  if (step.kind === 'solo') return step.role === role ? step.item : null;
+  return step.item;
+}
+
+function isTeamSubmitted(t) {
+  if (t.disqualified || !state.activeStep) return false;
+  const sub = state.submissions[t.teamKey] || {};
+  if (state.activeStep.kind === 'solo') {
+    return !!sub[state.activeStep.role];
+  }
+  const needCEO = !!t.members.CEO;
+  const needMgr = !!t.members.Manager;
+  if (!needCEO && !needMgr) return false;
+  return (!needCEO || !!sub.CEO) && (!needMgr || !!sub.Manager);
 }
 
 function computeTeamSummary(t) {
@@ -654,18 +924,7 @@ function computeTeamSummary(t) {
   };
 }
 
-function isTeamSubmitted(t) {
-  if (t.disqualified || !state.activeItem) return false;
-  const sub = state.submissions[t.teamKey] || {};
-  if (state.activeItem.role === 'CEO') return !!sub.CEO;
-  if (state.activeItem.role === 'Manager') return !!sub.Manager;
-  const needCEO = !!t.members.CEO;
-  const needMgr = !!t.members.Manager;
-  if (!needCEO && !needMgr) return false;
-  return (!needCEO || !!sub.CEO) && (!needMgr || !!sub.Manager);
-}
-
-function sanitizeActiveForPlayer(item, team) {
+function sanitizeItemForPlayer(item, team, isSoloNoDiscuss) {
   if (!item) return null;
   const locked = !!(item.qualityLock && team?.kitchenQualityCut);
   return {
@@ -678,9 +937,10 @@ function sanitizeActiveForPlayer(item, team) {
     isRecurring: !!item.isRecurring,
     isCameo: !!item.isCameo,
     isEmergency: !!item.isEmergency,
+    isSoloNoDiscuss: !!isSoloNoDiscuss,
     qualityLocked: locked,
     prompt: locked
-      ? `${item.prompt}\n\n[QUALITY LOCK ACTIVE] Because you cut kitchen equipment/ingredients earlier, fresh prep is disabled—you must face the frozen-food fallout.`
+      ? `${item.prompt}\n\n[QUALITY LOCK ACTIVE] Because your team cut kitchen equipment/ingredients earlier, fresh prep is disabled—you must face the frozen-food fallout.`
       : item.prompt,
     options: item.options.map((o, idx) => ({
       index: idx,
@@ -691,33 +951,54 @@ function sanitizeActiveForPlayer(item, team) {
 }
 
 function buildPublicState() {
-  const teams = Object.values(state.teams)
-    .map(computeTeamSummary)
-    .sort(sortStandings);
+  const teams = Object.values(state.teams).map(computeTeamSummary).sort(sortStandings);
   const resolvedPhase = ['round_result', 'debrief', 'final'].includes(state.phase);
+  const step = state.activeStep;
+
+  let activeStepPublic = null;
+  if (step) {
+    if (step.kind === 'pair') {
+      activeStepPublic = {
+        kind: 'pair',
+        title: getStepTitle(step),
+        timer: getStepTimer(step),
+        isEmergency: false,
+        isCameo: false,
+        isRecurring: !!(step.CEO.isRecurring || step.Manager.isRecurring),
+        ceoPrompt: `#${step.CEO.num}: ${step.CEO.prompt}`,
+        managerPrompt: `#${step.Manager.num}: ${step.Manager.prompt}`,
+        ceoConcept: resolvedPhase ? step.CEO.concept : 'Hidden until resolved',
+        managerConcept: resolvedPhase ? step.Manager.concept : 'Hidden until resolved'
+      };
+    } else {
+      const it = step.item;
+      activeStepPublic = {
+        kind: step.kind,
+        title: getStepTitle(step),
+        timer: getStepTimer(step),
+        role: it.role,
+        isEmergency: !!it.isEmergency,
+        isCameo: !!it.isCameo,
+        isRecurring: !!it.isRecurring,
+        prompt: it.prompt,
+        concept: resolvedPhase ? it.concept : 'Hidden until resolved'
+      };
+    }
+  }
+
   return {
     phase: state.phase,
     level: state.level,
     levelMeta: LEVEL_META[state.level],
-    decisionCursor: state.decisionCursor,
-    totalInLevel: getLevelDecisions(state.level).length,
+    timelineCursor: state.timelineCursor,
+    totalInLevel: state.timeline.length,
+    emergenciesFired: state.emergenciesFiredThisLevel,
+    emergenciesPerLevel: 3,
+    clueActive: state.activeClues.length > 0,
     maxTeams: state.maxTeams,
     hintCost: HINT_COST,
     skipPenalty: SKIP_PENALTY,
-    activeItem: state.activeItem
-      ? {
-          id: state.activeItem.id,
-          num: state.activeItem.num || null,
-          title: state.activeItem.title || `Decision #${state.activeItem.num}`,
-          role: state.activeItem.role,
-          timer: state.activeItem.timer,
-          isRecurring: !!state.activeItem.isRecurring,
-          isCameo: !!state.activeItem.isCameo,
-          isEmergency: !!state.activeItem.isEmergency,
-          prompt: state.activeItem.prompt,
-          concept: resolvedPhase ? state.activeItem.concept : 'Hidden until resolved'
-        }
-      : null,
+    activeStep: activeStepPublic,
     roundEndsAt: state.roundEndsAt,
     teams,
     antiCheatLogs: state.antiCheatLogs.slice(0, 20),
@@ -735,7 +1016,30 @@ function buildPlayerPayload(token) {
   const lvl = t.levels[state.level] || null;
   const sub = state.submissions[t.teamKey] || {};
   const partnerRole = info.role === 'CEO' ? 'Manager' : 'CEO';
-  const hintUnlocked = !!state.hintsUsed[t.teamKey];
+  const step = state.activeStep;
+  const isJoint = step && (step.kind === 'joint' || step.kind === 'emergency');
+  const isSoloNoDiscuss = step && (step.kind === 'pair' || step.kind === 'solo');
+  const myItem = getRoleItemForStep(step, info.role);
+
+  const hintBag = state.hintsUsed[t.teamKey] || {};
+  const hintUnlocked = isJoint ? !!hintBag.SHARED : !!hintBag[info.role];
+
+  // Victory banner metadata for winning team phones & podium display
+  let finalStanding = null;
+  let winnerTeamName = null;
+  let isWinner = false;
+  let finalRank = null;
+  if (state.phase === 'final' && state.finalStandings) {
+    const activeStandings = state.finalStandings.filter((s) => !s.disqualified);
+    const winner = activeStandings[0] || null;
+    winnerTeamName = winner ? winner.teamName : null;
+    finalStanding = state.finalStandings.find((s) => s.teamKey === t.teamKey) || null;
+    isWinner = !!(winner && winner.teamKey === t.teamKey);
+    if (finalStanding && !finalStanding.disqualified) {
+      finalRank = activeStandings.findIndex((s) => s.teamKey === t.teamKey) + 1;
+    }
+  }
+
   return {
     sessionToken: token,
     teamName: t.name,
@@ -759,15 +1063,17 @@ function buildPlayerPayload(token) {
     partnerSubmitted: !!sub[partnerRole],
     mySubmitted: !!sub[info.role],
     teamSubmitted: isTeamSubmitted(t),
-    activeItem: sanitizeActiveForPlayer(state.activeItem, t),
+    stepKind: step?.kind || null,
+    activeItem: sanitizeItemForPlayer(myItem, t, isSoloNoDiscuss),
     roundEndsAt: state.roundEndsAt,
     hintUsed: hintUnlocked,
-    hintText: hintUnlocked && state.activeItem ? state.activeItem.hint : null,
-    lastResult: t.lastResult || null,
+    hintText: hintUnlocked && myItem ? myItem.hint : null,
+    lastResult: t.lastResultsByRole?.[info.role] || null,
     debriefPayload: state.phase === 'debrief' ? state.debriefPayload : null,
-    finalStanding: state.phase === 'final' && state.finalStandings
-      ? state.finalStandings.find((s) => s.teamKey === t.teamKey) || null
-      : null
+    finalStanding,
+    winnerTeamName,
+    isWinner,
+    finalRank
   };
 }
 
@@ -812,65 +1118,137 @@ function worstWrongOption(opts) {
   return wrongs.reduce((w, cur) => (cur.cashDelta < w.cashDelta ? cur : w), wrongs[0]);
 }
 
+function scoreSingleItem(item, submission, t, penaltyMult) {
+  const correctOpt = item.options.find((o) => o.correct);
+  const defaultWrong = worstWrongOption(item.options);
+  let outcomeType = 'wrong';
+  let cashDelta = 0;
+  let gwDelta = 0;
+
+  if (!submission) {
+    outcomeType = 'timeout';
+    cashDelta = defaultWrong.cashDelta;
+    gwDelta = defaultWrong.goodwillDelta;
+    if (item.setsQualityFlag && defaultWrong.triggersQualityCut) t.kitchenQualityCut = true;
+  } else if (submission.skipped) {
+    outcomeType = 'skip';
+    cashDelta = -SKIP_PENALTY;
+    gwDelta = 0;
+  } else {
+    const chosen = item.options[submission.optionIndex] || defaultWrong;
+    if (item.setsQualityFlag && chosen.triggersQualityCut) t.kitchenQualityCut = true;
+    outcomeType = chosen.correct ? 'win' : 'wrong';
+    cashDelta = chosen.cashDelta;
+    gwDelta = chosen.goodwillDelta;
+  }
+
+  if (gwDelta < 0) gwDelta = Number((gwDelta * penaltyMult).toFixed(2));
+  return {
+    id: item.id,
+    role: item.role,
+    title: item.title || `Decision #${item.num}`,
+    won: outcomeType === 'win',
+    outcomeType,
+    cashDelta,
+    cameoBonus: 0,
+    goodwillDelta: gwDelta,
+    concept: item.concept,
+    bestMove: correctOpt?.text || '',
+    qualityLockedHit: false,
+    isRecurring: !!item.isRecurring
+  };
+}
+
 function resolveActiveRound() {
   clearRoundTimer();
-  const item = state.activeItem;
-  if (!item || (state.phase !== 'active' && state.phase !== 'emergency')) return;
+  const step = state.activeStep;
+  if (!step || (state.phase !== 'active' && state.phase !== 'emergency')) return;
 
   io.emit('siren:play', { active: false });
+  if (step.kind === 'emergency') {
+    state.activeClues = [];
+  }
+
   const teamOutcomes = [];
   let roundErrors = 0;
-  let activeTeamCount = 0;
+  let roundScoredItems = 0;
 
   for (const t of Object.values(state.teams)) {
     if (t.disqualified) continue;
     const lvl = t.levels[state.level];
     if (!lvl) continue;
-    activeTeamCount++;
 
     const sub = state.submissions[t.teamKey] || {};
     const penaltyMult = FOUNDATIONS[lvl.foundation || 'scratch'].penaltyMult;
+
+    if (step.kind === 'pair') {
+      const activeRoles = [];
+      if (t.members.CEO) activeRoles.push('CEO');
+      if (t.members.Manager) activeRoles.push('Manager');
+      if (activeRoles.length === 0) activeRoles.push('CEO', 'Manager');
+
+      t.lastResultsByRole = {};
+      for (const r of activeRoles) {
+        const it = step[r];
+        const res = scoreSingleItem(it, sub[r], t, penaltyMult);
+        lvl.cash = Math.max(0, lvl.cash + res.cashDelta);
+        lvl.goodwill = Math.max(0, Math.min(5, Number((lvl.goodwill + res.goodwillDelta).toFixed(2))));
+        t.lastResultsByRole[r] = res;
+        roundScoredItems++;
+        if (!res.won) {
+          roundErrors++;
+          t.mistakes++;
+          if (it.isRecurring) t.recurringMistakes++;
+        }
+        t.levelHistory.push({
+          level: state.level, id: it.id, title: res.title, concept: it.concept, isRecurring: !!it.isRecurring, wrong: !res.won
+        });
+        teamOutcomes.push({ teamName: `${t.name} (${r})`, ...res });
+      }
+      continue;
+    }
+
+    if (step.kind === 'solo') {
+      const it = step.item;
+      const res = scoreSingleItem(it, sub[step.role], t, penaltyMult);
+      lvl.cash = Math.max(0, lvl.cash + res.cashDelta);
+      lvl.goodwill = Math.max(0, Math.min(5, Number((lvl.goodwill + res.goodwillDelta).toFixed(2))));
+      const otherRole = step.role === 'CEO' ? 'Manager' : 'CEO';
+      t.lastResultsByRole = {
+        [step.role]: res,
+        [otherRole]: { ...res, isObserver: true }
+      };
+      roundScoredItems++;
+      if (!res.won) {
+        roundErrors++;
+        t.mistakes++;
+        if (it.isRecurring) t.recurringMistakes++;
+      }
+      t.levelHistory.push({
+        level: state.level, id: it.id, title: res.title, concept: it.concept, isRecurring: !!it.isRecurring, wrong: !res.won
+      });
+      teamOutcomes.push({ teamName: `${t.name} (${step.role})`, ...res });
+      continue;
+    }
+
+    // Joint Cameo OR Macro Emergency
+    const item = step.item;
+    roundScoredItems++;
     const locked = !!(item.qualityLock && t.kitchenQualityCut);
     const fallbackOpt = item.options.find((o) => o.isLockedFallback);
     const correctOpt = item.options.find((o) => o.correct);
     const defaultWrong = worstWrongOption(item.options);
 
-    let outcomeType = 'wrong'; // win | mismatch_half | skip | wrong | timeout | locked
+    let outcomeType = 'wrong';
     let cashDelta = 0;
     let gwDelta = 0;
     let cameoBonus = 0;
-    let triggerQuality = false;
 
     if (locked && fallbackOpt) {
       outcomeType = 'locked';
       cashDelta = fallbackOpt.cashDelta;
       gwDelta = fallbackOpt.goodwillDelta;
-    } else if (item.role !== 'BOTH') {
-      const s = sub[item.role];
-      if (!s) {
-        outcomeType = 'timeout';
-        cashDelta = defaultWrong.cashDelta;
-        gwDelta = defaultWrong.goodwillDelta;
-        triggerQuality = !!defaultWrong.triggersQualityCut;
-      } else if (s.skipped) {
-        outcomeType = 'skip';
-        cashDelta = -SKIP_PENALTY;
-        gwDelta = 0;
-      } else {
-        const chosen = item.options[s.optionIndex] || defaultWrong;
-        triggerQuality = !!chosen.triggersQualityCut;
-        if (chosen.correct) {
-          outcomeType = 'win';
-          cashDelta = chosen.cashDelta;
-          gwDelta = chosen.goodwillDelta;
-        } else {
-          outcomeType = 'wrong';
-          cashDelta = chosen.cashDelta;
-          gwDelta = chosen.goodwillDelta;
-        }
-      }
     } else {
-      // Joint decision (BOTH): collect active member submissions
       const activeRoles = [];
       if (t.members.CEO) activeRoles.push('CEO');
       if (t.members.Manager) activeRoles.push('Manager');
@@ -888,7 +1266,6 @@ function resolveActiveRound() {
       const wrongs = entries.filter((e) => e.status === 'wrong');
       const skips = entries.filter((e) => e.status === 'skip');
       const timeouts = entries.filter((e) => e.status === 'timeout');
-      triggerQuality = wrongs.some((e) => !!e.opt?.triggersQualityCut);
 
       if (corrects.length === entries.length) {
         outcomeType = 'win';
@@ -902,7 +1279,6 @@ function resolveActiveRound() {
           }
         }
       } else if (timeouts.length > 0) {
-        // Any timeout triggers full penalty (worst wrong option)
         outcomeType = 'timeout';
         const harsh = wrongs.length
           ? wrongs.reduce((w, cur) => (cur.opt.cashDelta < w.cashDelta ? cur.opt : w), wrongs[0].opt)
@@ -910,24 +1286,21 @@ function resolveActiveRound() {
         cashDelta = harsh.cashDelta;
         gwDelta = harsh.goodwillDelta;
       } else if (wrongs.length > 0 && corrects.length > 0) {
-        // Confirmed mismatch rule: 1 right + 1 wrong => HALF the wrong option's penalty
+        // 1 right + 1 wrong => half of the wrong option's penalty
         outcomeType = 'mismatch_half';
         const wOpt = wrongs[0].opt;
         cashDelta = wOpt.cashDelta < 0 ? Math.round(wOpt.cashDelta * 0.5) : 0;
         gwDelta = wOpt.goodwillDelta < 0 ? Number((wOpt.goodwillDelta * 0.5).toFixed(2)) : 0;
       } else if (skips.length === entries.length || (skips.length > 0 && wrongs.length === 0)) {
-        // Both skipped OR 1 correct + 1 skip => flat $300,000 skip penalty (charged once)
         outcomeType = 'skip';
         cashDelta = -SKIP_PENALTY;
         gwDelta = 0;
       } else if (wrongs.length > 0 && skips.length > 0) {
-        // 1 wrong + 1 skip => full wrong penalty (at least skip penalty)
         outcomeType = 'wrong';
         const wOpt = wrongs[0].opt;
         cashDelta = Math.min(-SKIP_PENALTY, wOpt.cashDelta);
         gwDelta = wOpt.goodwillDelta;
       } else {
-        // Both wrong => full penalty of the harsher wrong option
         outcomeType = 'wrong';
         const harsh = wrongs.reduce((w, cur) => (cur.opt.cashDelta < w.cashDelta ? cur.opt : w), wrongs[0].opt);
         cashDelta = harsh.cashDelta;
@@ -935,14 +1308,7 @@ function resolveActiveRound() {
       }
     }
 
-    if (item.setsQualityFlag && triggerQuality) {
-      t.kitchenQualityCut = true;
-    }
-
-    if (gwDelta < 0) {
-      gwDelta = Number((gwDelta * penaltyMult).toFixed(2));
-    }
-
+    if (gwDelta < 0) gwDelta = Number((gwDelta * penaltyMult).toFixed(2));
     lvl.cash = Math.max(0, lvl.cash + cashDelta);
     lvl.goodwill = Math.max(0, Math.min(5, Number((lvl.goodwill + gwDelta).toFixed(2))));
 
@@ -952,17 +1318,10 @@ function resolveActiveRound() {
       t.mistakes++;
       if (item.isRecurring) t.recurringMistakes++;
     }
-    t.levelHistory.push({
-      level: state.level,
+    const resObj = {
       id: item.id,
+      role: 'BOTH',
       title: item.title || `Decision #${item.num}`,
-      concept: item.concept,
-      isRecurring: !!item.isRecurring,
-      wrong: !won
-    });
-
-    t.lastResult = {
-      id: item.id,
       won,
       outcomeType,
       cashDelta,
@@ -973,53 +1332,61 @@ function resolveActiveRound() {
       qualityLockedHit: locked,
       isRecurring: !!item.isRecurring
     };
-    teamOutcomes.push({ teamName: t.name, ...t.lastResult });
+    t.lastResultsByRole = { CEO: resObj, Manager: resObj };
+    t.levelHistory.push({
+      level: state.level, id: item.id, title: resObj.title, concept: item.concept, isRecurring: !!item.isRecurring, wrong: !won
+    });
+    teamOutcomes.push({ teamName: t.name, ...resObj });
   }
 
   state.phase = 'round_result';
   state.roundEndsAt = null;
-  pushTicker(
-    `RESOLVED: ${item.title || `Decision #${item.num}`} — ${roundErrors}/${activeTeamCount} team(s) slipped • Concept: ${item.concept}`
-  );
+  const conceptTag = step.kind === 'pair'
+    ? `${step.CEO.concept} | ${step.Manager.concept}`
+    : step.item.concept;
+  pushTicker(`RESOLVED: ${getStepTitle(step)} — ${roundErrors}/${roundScoredItems || 0} miss(es).`);
   io.emit('round:result', {
-    id: item.id,
-    title: item.title || `Decision #${item.num}`,
-    concept: item.concept,
+    title: getStepTitle(step),
+    concept: conceptTag,
     outcomes: teamOutcomes
   });
   broadcastState();
 }
 
-function startActiveItem(item, isEmergency = false) {
+function startActiveStep(step) {
   clearRoundTimer();
-  state.activeItem = item;
+  state.activeStep = step;
   state.submissions = {};
   state.hintsUsed = {};
+  const isEmergency = step.kind === 'emergency';
+  const durationSec = getStepTimer(step);
   state.phase = isEmergency ? 'emergency' : 'active';
   state.roundStartedAt = Date.now();
-  state.roundEndsAt = Date.now() + item.timer * 1000;
+  state.roundEndsAt = Date.now() + durationSec * 1000;
 
   if (isEmergency) {
+    step.triggered = true;
+    state.emergenciesFiredThisLevel++;
     io.emit('siren:play', {
       active: true,
-      emergencyTitle: item.title,
-      emergencyText: item.prompt,
-      durationSec: item.timer
+      emergencyTitle: step.item.title,
+      emergencyText: step.item.prompt,
+      durationSec
     });
-    pushTicker(`BREAKING EMERGENCY: ${item.title} — Unmutable siren active for ${item.timer}s!`);
+    pushTicker(`BREAKING CRISIS (${state.emergenciesFiredThisLevel}/3): ${step.item.title} — ${durationSec}s SIREN ACTIVE!`);
   } else {
     io.emit('siren:play', { active: false });
-    pushTicker(
-      `LIVE L${item.level}: ${item.isCameo ? 'CAMEO JOINT DECISION' : `Decision #${item.num}`} (${item.role}) — ${item.timer}s`
-    );
+    pushTicker(`LIVE L${state.level}: ${getStepTitle(step)} (${durationSec}s)`);
+    checkAndBroadcastUpcomingClues();
   }
 
-  state.roundTimerHandle = setTimeout(resolveActiveRound, item.timer * 1000 + 300);
+  state.roundTimerHandle = setTimeout(resolveActiveRound, durationSec * 1000 + 300);
   broadcastState();
 }
 
 function triggerDebrief() {
   clearRoundTimer();
+  state.activeClues = [];
   io.emit('siren:play', { active: false });
   const levelHist = Object.values(state.teams)
     .filter((t) => !t.disqualified)
@@ -1027,7 +1394,7 @@ function triggerDebrief() {
   const total = levelHist.length || 1;
   const wrongs = levelHist.filter((h) => h.wrong);
   const errRate = wrongs.length / total;
-  const durationSec = Math.round(30 + Math.min(15, errRate * 25)); // 30s to 45s
+  const durationSec = Math.round(30 + Math.min(15, errRate * 25));
 
   const map = {};
   for (const w of wrongs) {
@@ -1085,7 +1452,7 @@ io.on('connection', (socket) => {
         disqualifyReason: '',
         kitchenQualityCut: false,
         levelHistory: [],
-        lastResult: null
+        lastResultsByRole: {}
       };
       state.teams[key] = team;
       pushTicker(`NEW TEAM JOINED: ${cleanName} entered the Championship!`);
@@ -1128,11 +1495,11 @@ io.on('connection', (socket) => {
       t.members[info.role].connected = true;
     }
     socket.emit('player:session', buildPlayerPayload(sessionToken));
-    if (state.phase === 'emergency' && state.activeItem && !t.disqualified) {
+    if (state.phase === 'emergency' && state.activeStep && !t.disqualified) {
       socket.emit('siren:play', {
         active: true,
-        emergencyTitle: state.activeItem.title,
-        emergencyText: state.activeItem.prompt,
+        emergencyTitle: state.activeStep.item.title,
+        emergencyText: state.activeStep.item.prompt,
         durationSec: Math.max(1, Math.ceil((state.roundEndsAt - Date.now()) / 1000))
       });
     }
@@ -1156,36 +1523,43 @@ io.on('connection', (socket) => {
 
   socket.on('player:use_hint', ({ sessionToken }) => {
     const info = state.sessions[sessionToken];
-    if (!info || !state.activeItem) return;
+    if (!info || !state.activeStep) return;
     if (state.phase !== 'active' && state.phase !== 'emergency') return;
     const t = state.teams[info.teamKey];
     if (!t || t.disqualified) return;
+    const myItem = getRoleItemForStep(state.activeStep, info.role);
+    if (!myItem) return;
     ensureTeamLevel(t);
 
-    if (!state.hintsUsed[t.teamKey]) {
-      state.hintsUsed[t.teamKey] = true;
+    if (!state.hintsUsed[t.teamKey]) state.hintsUsed[t.teamKey] = {};
+    const isJoint = state.activeStep.kind === 'joint' || state.activeStep.kind === 'emergency';
+    const key = isJoint ? 'SHARED' : info.role;
+
+    if (!state.hintsUsed[t.teamKey][key]) {
+      state.hintsUsed[t.teamKey][key] = true;
       t.levels[state.level].cash = Math.max(0, t.levels[state.level].cash - HINT_COST);
-      pushTicker(`${t.name} bought a Hint (-$${HINT_COST.toLocaleString('en-US')})!`);
+      pushTicker(`${t.name}${isJoint ? '' : ` (${info.role})`} bought a Hint (-$${HINT_COST.toLocaleString('en-US')})!`);
     }
     broadcastState();
   });
 
   socket.on('player:submit_answer', ({ sessionToken, optionIndex, movieGuess, skipped }) => {
     const info = state.sessions[sessionToken];
-    if (!info || !state.activeItem) return;
+    if (!info || !state.activeStep) return;
     if (state.phase !== 'active' && state.phase !== 'emergency') return;
 
     const t = state.teams[info.teamKey];
     if (!t || t.disqualified) return;
-    if (state.activeItem.role !== 'BOTH' && state.activeItem.role !== info.role) return;
+    const myItem = getRoleItemForStep(state.activeStep, info.role);
+    if (!myItem) return;
 
     ensureTeamLevel(t);
     if (!state.submissions[t.teamKey]) state.submissions[t.teamKey] = {};
     if (state.submissions[t.teamKey][info.role]) return;
 
     let finalIdx = skipped ? null : Number(optionIndex);
-    if (state.activeItem.qualityLock && t.kitchenQualityCut && !skipped) {
-      const fb = state.activeItem.options.findIndex((o) => o.isLockedFallback);
+    if (myItem.qualityLock && t.kitchenQualityCut && !skipped) {
+      const fb = myItem.options.findIndex((o) => o.isLockedFallback);
       if (fb >= 0) finalIdx = fb;
     }
 
@@ -1295,46 +1669,59 @@ io.on('connection', (socket) => {
     clearRoundTimer();
     io.emit('siren:play', { active: false });
     state.level = lvl;
-    state.decisionCursor = -1;
-    state.activeItem = null;
+    state.timeline = buildLevelTimeline(lvl);
+    state.timelineCursor = -1;
+    state.activeStep = null;
+    state.emergenciesFiredThisLevel = 0;
+    state.activeClues = [];
     state.phase = 'foundation';
     state.roundEndsAt = null;
     state.debriefPayload = null;
-    pushTicker(`LEVEL ${lvl} OPEN: ${LEVEL_META[lvl].name} — Lock Scratch ($10M, 0★) or Established ($6.5M, 4★)!`);
+    pushTicker(`LEVEL ${lvl} OPEN: ${LEVEL_META[lvl].name} — 3 random emergencies armed! Watch ticker for clues!`);
     broadcastState();
   });
 
   socket.on('host:next_decision', () => {
-    const list = getLevelDecisions(state.level);
+    if (!state.timeline.length) {
+      state.timeline = buildLevelTimeline(state.level);
+    }
     for (const t of Object.values(state.teams)) {
       if (!t.disqualified) ensureTeamLevel(t);
     }
-    const nextIdx = state.decisionCursor + 1;
-    if (nextIdx >= list.length) {
+    const nextIdx = state.timelineCursor + 1;
+    if (nextIdx >= state.timeline.length) {
       return triggerDebrief();
     }
-    state.decisionCursor = nextIdx;
-    startActiveItem(list[nextIdx], false);
+    state.timelineCursor = nextIdx;
+    startActiveStep(state.timeline[nextIdx]);
   });
 
+  // Manual override pulls next queued un-triggered emergency so it never fires twice
   socket.on('host:trigger_emergency', ({ level }) => {
     const lvl = Number(level) || state.level;
-    const emg = EMERGENCIES[`EMG-${lvl}`];
-    if (!emg) return;
     for (const t of Object.values(state.teams)) {
       if (!t.disqualified) ensureTeamLevel(t);
     }
-    startActiveItem(emg, true);
+    const pendingIdx = state.timeline.findIndex(
+      (s, idx) => idx > state.timelineCursor && s.kind === 'emergency' && !s.triggered
+    );
+    let emgStep;
+    if (pendingIdx >= 0) {
+      emgStep = state.timeline.splice(pendingIdx, 1)[0];
+    } else {
+      const fallback = EMERGENCIES[lvl][state.emergenciesFiredThisLevel % EMERGENCIES[lvl].length];
+      emgStep = { kind: 'emergency', item: instantiateEmergency(fallback), triggered: false };
+    }
+    startActiveStep(emgStep);
   });
 
-  socket.on('host:end_round', () => {
-    resolveActiveRound();
-  });
+  socket.on('host:end_round', resolveActiveRound);
 
   socket.on('host:start_debrief', triggerDebrief);
 
   socket.on('host:final_results', () => {
     clearRoundTimer();
+    state.activeClues = [];
     io.emit('siren:play', { active: false });
     state.finalStandings = Object.values(state.teams)
       .map(computeTeamSummary)
@@ -1342,7 +1729,9 @@ io.on('connection', (socket) => {
     state.phase = 'final';
     state.roundEndsAt = null;
     const champ = state.finalStandings.find((s) => !s.disqualified);
-    pushTicker(`CHAMPIONSHIP COMPLETE! Winner: ${champ ? champ.teamName : 'TBD'}`);
+    pushTicker(champ
+      ? `CONGRATULATIONS TEAM ${champ.teamName.toUpperCase()}!!`
+      : 'CHAMPIONSHIP COMPLETE!!');
     io.emit('final:standings', { standings: state.finalStandings });
     broadcastState();
   });
@@ -1356,6 +1745,7 @@ io.on('connection', (socket) => {
     clearRoundTimer();
     io.emit('siren:play', { active: false });
     state = createInitialState();
+    startAutoBroadcast();
     broadcastState();
   });
 
@@ -1370,6 +1760,8 @@ io.on('connection', (socket) => {
     }
   });
 });
+
+startAutoBroadcast();
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => console.log(`Business Empire Championship running on :${PORT}`));
