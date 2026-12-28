@@ -19,6 +19,7 @@
     --biz-green: #15803D;
     --danger-red: #B91C1C;
     --gold: #B45309;
+    --gold-bright: #FCD34D;
     --indigo: #3730A3;
   }
   * {
@@ -175,13 +176,36 @@
     white-space: pre-line;
   }
   .sub-meta {
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     color: var(--muted);
     margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
+    font-weight: 600;
+  }
+
+  /* Color-Coded Mode Banner */
+  .mode-banner {
+    padding: 7px 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.03em;
+    margin-bottom: 9px;
+    border: 1px solid transparent;
+  }
+  .mode-banner.solo {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #DC2626;
+  }
+  .mode-banner.joint {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #15803D;
   }
 
   /* Color-Coded Timer Strip */
@@ -195,8 +219,9 @@
     color: #fff;
     font-family: 'IBM Plex Mono', monospace;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     letter-spacing: 0.02em;
+    gap: 8px;
   }
   .timer-strip.cameo { background: var(--gold); }
   .timer-strip.math { background: var(--slate-dark); }
@@ -222,6 +247,7 @@
   .badge.rec { background: #E0E7FF; color: var(--indigo); border-color: #6366F1; }
   .badge.lock { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
   .badge.role-tag { background: var(--slate-dark); color: #fff; border-color: var(--slate-dark); }
+  .badge.emg-tag { background: var(--danger-red); color: #fff; border-color: var(--danger-red); }
 
   /* Inputs */
   .field { margin-bottom: 12px; }
@@ -250,7 +276,9 @@
 
   /* Buttons & Options */
   .opt-btn {
-    display: block;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     width: 100%;
     text-align: left;
     padding: 13px 12px;
@@ -265,17 +293,36 @@
     min-height: 48px;
     transition: background 0.12s, color 0.12s;
   }
+  .opt-btn.stacked { display: block; }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--slate-dark);
+    color: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .opt-btn.selected {
+    background: var(--slate-dark);
+    color: #fff;
+    border-color: var(--slate-dark);
+  }
+  .opt-btn.selected .opt-letter {
+    background: var(--gold-bright);
+    color: var(--ink);
+  }
   .opt-btn small {
     display: block;
     font-weight: 500;
     font-size: 0.78rem;
     margin-top: 3px;
     opacity: 0.85;
-  }
-  .opt-btn.selected {
-    background: var(--slate-dark);
-    color: #fff;
-    border-color: var(--slate-dark);
   }
   .opt-btn.fdn-established { border-left: 5px solid var(--gold); }
   .opt-btn.fdn-scratch { border-left: 5px solid var(--biz-green); }
@@ -300,6 +347,7 @@
   }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn.green { background: var(--biz-green); }
+  .btn.gold { background: var(--gold); }
   .btn.slate { background: var(--slate-dark); }
   .btn.danger { background: var(--danger-red); }
   .btn.outline {
@@ -307,7 +355,7 @@
     color: var(--ink);
     border: 1.5px solid var(--ink);
   }
-  .btn.sm { font-size: 0.8rem; padding: 10px 8px; }
+  .btn.sm { font-size: 0.79rem; padding: 10px 8px; }
 
   .row-2 {
     display: grid;
@@ -339,10 +387,76 @@
     text-align: center;
     font-family: 'IBM Plex Mono', monospace;
     font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     margin-bottom: 10px;
     border: 2px solid #EF4444;
     letter-spacing: 0.04em;
+    line-height: 1.35;
+  }
+
+  /* Victory Hero Banner on Player Phones */
+  .victory-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #262A33 0%, #7F1D1D 52%, #990F3D 100%);
+    color: #fff;
+    border: 2.5px solid var(--gold-bright);
+    padding: 20px 14px 18px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .victory-hero.subtle {
+    background: var(--slate-dark);
+    border-color: var(--gold);
+    padding: 16px 14px;
+  }
+  .victory-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 2;
+  }
+  .victory-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.38rem;
+    font-weight: 900;
+    color: #FFFBEB;
+    line-height: 1.2;
+    position: relative;
+    z-index: 2;
+    word-break: break-word;
+  }
+  .victory-rank {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--gold-bright);
+    margin-top: 8px;
+    font-weight: 700;
+    position: relative;
+    z-index: 2;
+  }
+  .victory-actions {
+    margin-top: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -14px;
+    width: 7px;
+    height: 12px;
+    opacity: 0.9;
+    animation: confettiFall linear infinite;
+    z-index: 1;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-16px) rotate(0deg); opacity: 0.95; }
+    100% { transform: translateY(220px) rotate(480deg); opacity: 0.15; }
   }
 
   /* Result & Debrief rows */
@@ -397,7 +511,7 @@
   #fsOverlay h2 {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.55rem;
-    color: #FCD34D;
+    color: var(--gold-bright);
     margin-bottom: 10px;
   }
   #fsOverlay p {
@@ -446,11 +560,14 @@
 
 <div id="app"></div>
 
-<audio id="sirenAudio" src="/audio/emergency-siren.mp3" loop preload="auto"></audio>
+<!-- Strictly the uploaded real audio files in public/ (zero synth/fallback audio) -->
+<audio id="sirenAudio" src="/emergency-siren.wav" loop preload="auto"></audio>
+<audio id="fanfareAudio" src="/victory-fanfare.mp3" preload="auto"></audio>
 
 <script>
 const socket = io();
 const STORAGE_KEY = 'bec_session_token_v1';
+const LETTERS = ['A', 'B', 'C', 'D'];
 
 let sessionToken = localStorage.getItem(STORAGE_KEY) || '';
 let me = null;
@@ -460,18 +577,17 @@ let confirmSkip = false;
 let confirmSkipTimer = null;
 let lastRenderKey = '';
 let emergencyActive = false;
+let fanfarePlayedForFinal = false;
 let audioUnlocked = false;
 let lastStrikeAt = 0;
 
-// Web Audio fallback siren state (only used if MP3 fails/missing)
-let sirenCtx = null;
-let sirenOsc = null;
-let sirenGain = null;
-let sirenSweepTimer = null;
-
 const sirenAudio = document.getElementById('sirenAudio');
+const fanfareAudio = document.getElementById('fanfareAudio');
 const fsOverlay = document.getElementById('fsOverlay');
 const connBanner = document.getElementById('connBanner');
+
+sirenAudio.volume = 1.0;
+fanfareAudio.volume = 1.0;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => (
@@ -492,85 +608,44 @@ function fmtSignedMoney(n) {
   return '$0';
 }
 
-// ================= AUDIO (EMERGENCY SIREN ONLY) =================
+// ================= STRICT REAL-FILE AUDIO (ZERO SYNTH FALLBACK) =================
+// Normal gameplay stays silent on player phones; siren plays strictly from /emergency-siren.wav
+// and victory fanfare plays strictly from /victory-fanfare.mp3.
+function primeAudioElement(el) {
+  const prevVol = el.volume;
+  el.volume = 0;
+  const p = el.play();
+  if (p && typeof p.then === 'function') {
+    p.then(() => {
+      el.pause();
+      el.currentTime = 0;
+      el.volume = prevVol;
+    }).catch(() => {
+      el.volume = prevVol;
+    });
+  } else {
+    el.volume = prevVol;
+  }
+}
+
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
-  sirenAudio.volume = 1.0;
-  sirenAudio.play().then(() => {
-    if (!emergencyActive) {
-      sirenAudio.pause();
-      sirenAudio.currentTime = 0;
-    }
-  }).catch(() => {});
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      sirenCtx = new AudioCtx();
-      if (sirenCtx.state === 'suspended') sirenCtx.resume().catch(() => {});
-    }
-  } catch (_) {}
-}
-
-function stopFallbackSiren() {
-  if (sirenSweepTimer) {
-    clearInterval(sirenSweepTimer);
-    sirenSweepTimer = null;
-  }
-  if (sirenOsc) {
-    try { sirenOsc.stop(); } catch (_) {}
-    try { sirenOsc.disconnect(); } catch (_) {}
-    sirenOsc = null;
-  }
-  if (sirenGain) {
-    try { sirenGain.disconnect(); } catch (_) {}
-    sirenGain = null;
-  }
-}
-
-function startFallbackSiren() {
-  if (!emergencyActive) return;
-  try {
-    if (!sirenCtx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      sirenCtx = new AudioCtx();
-    }
-    if (sirenOsc) return;
-    if (sirenCtx.state === 'suspended') sirenCtx.resume().catch(() => {});
-    const osc = sirenCtx.createOscillator();
-    const gain = sirenCtx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.value = 620;
-    gain.gain.value = 0.25;
-    osc.connect(gain);
-    gain.connect(sirenCtx.destination);
-    osc.start();
-    sirenOsc = osc;
-    sirenGain = gain;
-    let high = true;
-    sirenSweepTimer = setInterval(() => {
-      if (!emergencyActive || !sirenOsc || !sirenCtx) {
-        stopFallbackSiren();
-        return;
-      }
-      sirenOsc.frequency.setTargetAtTime(high ? 980 : 540, sirenCtx.currentTime, 0.22);
-      high = !high;
-    }, 520);
-  } catch (_) {}
+  if (!emergencyActive) primeAudioElement(sirenAudio);
+  if (!(me?.phase === 'final' && me?.isWinner)) primeAudioElement(fanfareAudio);
 }
 
 function startSiren() {
   if (me?.disqualified) return;
   emergencyActive = true;
   document.body.classList.add('emergency-active');
+  try {
+    fanfareAudio.pause();
+    fanfareAudio.currentTime = 0;
+  } catch (_) {}
   sirenAudio.muted = false;
   sirenAudio.volume = 1.0;
-  sirenAudio.play().then(() => {
-    stopFallbackSiren();
-  }).catch(() => {
-    startFallbackSiren();
-  });
+  sirenAudio.play().catch(() => {});
 }
 
 function stopSiren() {
@@ -580,7 +655,17 @@ function stopSiren() {
     sirenAudio.pause();
     sirenAudio.currentTime = 0;
   } catch (_) {}
-  stopFallbackSiren();
+}
+
+function playVictoryFanfare() {
+  stopSiren();
+  fanfareAudio.muted = false;
+  fanfareAudio.volume = 1.0;
+  fanfareAudio.currentTime = 0;
+  fanfareAudio.play().catch(() => {
+    const err = document.getElementById('fanfareHint');
+    if (err) err.textContent = 'Tap the button above to play victory audio.';
+  });
 }
 
 // Keep siren unmutable while macro emergency is active
@@ -589,7 +674,7 @@ setInterval(() => {
   sirenAudio.muted = false;
   sirenAudio.volume = 1.0;
   if (sirenAudio.paused) {
-    sirenAudio.play().catch(() => startFallbackSiren());
+    sirenAudio.play().catch(() => {});
   }
 }, 500);
 
@@ -668,18 +753,24 @@ socket.on('siren:play', ({ active }) => {
 
 socket.on('player:session', (payload) => {
   if (!payload) return;
-  const prevItemId = me?.activeItem?.id;
+  const prevItemId = me?.activeItem?.id || null;
+  const prevPhase = me?.phase || null;
   me = payload;
   sessionToken = payload.sessionToken;
   localStorage.setItem(STORAGE_KEY, sessionToken);
 
   if (payload.disqualified) {
     stopSiren();
+    try {
+      fanfareAudio.pause();
+      fanfareAudio.currentTime = 0;
+    } catch (_) {}
     fsOverlay.classList.add('hidden');
   }
 
-  // Reset per-question draft state only when a new decision/emergency starts
-  if (payload.activeItem?.id !== prevItemId) {
+  // Reset per-question draft state only when round/item changes
+  const nextItemId = payload.activeItem?.id || null;
+  if (nextItemId !== prevItemId || (prevPhase !== payload.phase && (payload.phase === 'active' || payload.phase === 'emergency'))) {
     selectedIdx = null;
     movieGuessDraft = '';
     resetSkipConfirm();
@@ -689,11 +780,26 @@ socket.on('player:session', (payload) => {
     }
   }
 
-  // Sync siren state strictly with phase
+  // Keep siren synced strictly to emergency phase
   if (payload.phase === 'emergency' && !payload.disqualified) {
     if (!emergencyActive) startSiren();
   } else if (emergencyActive) {
     stopSiren();
+  }
+
+  // Play victory fanfare strictly on the winning team's phones when final standings land
+  // (avoids 20+ phones overlapping out of sync with the Host Projector speakers)
+  if (payload.phase === 'final' && !payload.disqualified) {
+    if (payload.isWinner && !fanfarePlayedForFinal) {
+      fanfarePlayedForFinal = true;
+      playVictoryFanfare();
+    }
+  } else {
+    fanfarePlayedForFinal = false;
+    if (!fanfareAudio.paused) {
+      fanfareAudio.pause();
+      fanfareAudio.currentTime = 0;
+    }
   }
 
   updateHud();
@@ -721,7 +827,7 @@ function updateHud() {
     const parts = [];
     if (me.cheatAlerts > 0) parts.push(`STRIKES: ${me.cheatAlerts}`);
     if (me.totalFines > 0) parts.push(`FINES: -${fmtMoney(me.totalFines)}`);
-    if (me.kitchenQualityCut) parts.push(`⚠ KITCHEN QUALITY CUT`);
+    if (me.kitchenQualityCut) parts.push('⚠ KITCHEN QUALITY CUT');
     strip.innerHTML = parts.map((p) => `<span>${esc(p)}</span>`).join('');
     strip.style.display = 'flex';
   } else {
@@ -752,7 +858,7 @@ function renderRegister(errMsg = '') {
       <button class="btn" id="regBtn">Lock Role &amp; Join Tournament</button>
       <div id="errBanner" class="inline-err">${esc(errMsg)}</div>
       <div class="rules-note">
-        <strong>Quick Rules:</strong> Hint costs <strong>$50,000</strong> (once per team/round) • Skip costs <strong>$300,000</strong> • Joint mismatch = <strong>half wrong penalty</strong> (timeout or both wrong = full penalty) • Cameo title guess = <strong>+50% bonus</strong> on gains.
+        <strong>Quick Rules:</strong> Paired solo rounds = <strong>NO DISCUSSION</strong> (separate questions scored independently) • Joint cameos &amp; emergencies = <strong>DISCUSS TOGETHER</strong> • Watch the Host Projector ticker for automatic <strong>crisis warning &amp; solution clues</strong> • Hint <strong>$50,000</strong> | Skip <strong>$300,000</strong>.
       </div>
     </div>`;
   document.getElementById('regBtn').addEventListener('click', () => {
@@ -769,12 +875,14 @@ function getRenderKey() {
   if (me.phase === 'foundation') return `fdn:${me.level}:${me.foundation || 'pick'}`;
   if (me.phase === 'active' || me.phase === 'emergency') {
     const it = me.activeItem;
-    const canAct = it ? (it.role === 'BOTH' || it.role === me.role) : false;
-    return `${me.phase}:${it?.id || 'none'}:${me.mySubmitted ? 1 : 0}:${canAct ? 1 : 0}:${it?.qualityLocked ? 1 : 0}`;
+    if (!it) return `standby:${me.level}:${me.stepKind || 'solo'}`;
+    return `${me.phase}:${me.stepKind}:${it.id}:${me.mySubmitted ? 1 : 0}:${it.qualityLocked ? 1 : 0}`;
   }
-  if (me.phase === 'round_result') return `res:${me.lastResult?.id || 'none'}`;
+  if (me.phase === 'round_result') {
+    return `res:${me.lastResult?.id || 'none'}:${me.lastResult?.isObserver ? 1 : 0}`;
+  }
   if (me.phase === 'debrief') return `deb:${me.debriefPayload?.level || me.level}`;
-  if (me.phase === 'final') return 'final';
+  if (me.phase === 'final') return `final:${me.winnerTeamName || 'none'}:${me.isWinner ? 1 : 0}:${me.finalRank || 0}`;
   return `lobby:${me.level}`;
 }
 
@@ -808,12 +916,12 @@ function renderScreen() {
     app.innerHTML = `
       <div class="panel">
         <h2>Connected — Waiting for Host</h2>
-        <p class="prompt">Registered as <strong>${esc(me.role)}</strong> for <strong>${esc(me.teamName)}</strong>. Keep this screen open in fullscreen until Level 1 begins.</p>
+        <p class="prompt">Registered as <strong>${esc(me.role)}</strong> for <strong>${esc(me.teamName)}</strong>. Keep fullscreen active and watch the Host Projector news ticker for clues during the game.</p>
         <div class="kv-list">
           <div class="kv-row"><span>Partner Status</span><strong id="partnerStatus">${me.partnerConnected ? '🟢 Connected' : '⚪ Waiting to join'}</strong></div>
-          <div class="kv-row"><span>Hint Fee</span><strong>${fmtMoney(me.hintCost)}</strong></div>
-          <div class="kv-row"><span>Skip Penalty</span><strong>${fmtMoney(me.skipPenalty)}</strong></div>
-          <div class="kv-row"><span>Joint Mismatch</span><strong>50% Wrong Penalty</strong></div>
+          <div class="kv-row"><span>Paired Solo Rounds</span><strong class="neg">NO DISCUSSION</strong></div>
+          <div class="kv-row"><span>Cameos &amp; Emergencies</span><strong class="pos">DISCUSS TOGETHER</strong></div>
+          <div class="kv-row"><span>Hint / Skip</span><strong>${fmtMoney(me.hintCost)} / ${fmtMoney(me.skipPenalty)}</strong></div>
         </div>
       </div>`;
     return;
@@ -822,11 +930,13 @@ function renderScreen() {
   // Foundation Selection
   if (me.phase === 'foundation') {
     if (me.foundation) {
-      const fLabel = me.foundation === 'scratch' ? 'Scratch Start ($10M • 0.00★ • 1.0x penalty)' : 'Established Venture ($6.5M • 4.00★ • 1.5x penalty)';
+      const fLabel = me.foundation === 'scratch'
+        ? 'Scratch Start ($10M • 0.00★ • 1.0x penalty)'
+        : 'Established Venture ($6.5M • 4.00★ • 1.5x penalty)';
       app.innerHTML = `
         <div class="panel green-top">
           <h2>Level ${me.level}: ${esc(me.levelName)}</h2>
-          <p class="prompt">Foundation locked: <strong>${esc(fLabel)}</strong>. Eyes on the Host Projector for Decision #1.</p>
+          <p class="prompt">Foundation locked: <strong>${esc(fLabel)}</strong>. Eyes on the Host Projector ticker &amp; stage for Step 1.</p>
           <div class="kv-list">
             <div class="kv-row"><span>Starting Cash</span><strong class="pos">${fmtMoney(me.cash)}</strong></div>
             <div class="kv-row"><span>Starting Goodwill</span><strong>${Number(me.goodwill).toFixed(2)}★</strong></div>
@@ -839,11 +949,11 @@ function renderScreen() {
       <div class="panel">
         <h2>Level ${me.level}: ${esc(me.levelName)}</h2>
         <p class="prompt">Choose your team’s starting foundation (first partner tap locks it for both):</p>
-        <button class="opt-btn fdn-scratch" onclick="selectFoundation('scratch')">
+        <button class="opt-btn stacked fdn-scratch" onclick="selectFoundation('scratch')">
           <strong>Scratch Start — $10,000,000</strong>
           <small>0.00★ starting goodwill (earn from zero) • Standard 1.0x goodwill loss penalty</small>
         </button>
-        <button class="opt-btn fdn-established" onclick="selectFoundation('established')">
+        <button class="opt-btn stacked fdn-established" onclick="selectFoundation('established')">
           <strong>Established Venture — $6,500,000</strong>
           <small>4.00★ starting goodwill • Stricter 1.5x goodwill loss penalty on mistakes</small>
         </button>
@@ -851,26 +961,40 @@ function renderScreen() {
     return;
   }
 
-  // Active Decision / Macro Emergency
+  // Active Decision / Paired Solo / CEO-Only Standby / Macro Emergency
   if (me.phase === 'active' || me.phase === 'emergency') {
     const it = me.activeItem;
-    if (!it) return;
-    const canAct = it.role === 'BOTH' || it.role === me.role;
+
+    // Standby view for Manager during CEO-only final decisions (#40 in L2, #59 in L3)
+    if (!it) {
+      app.innerHTML = `
+        <div class="panel slate-top">
+          <div class="timer-strip math" id="pTimer"><span>CEO FINAL SOLO</span><span id="pTimerSec">--s</span></div>
+          <div class="mode-banner solo">🤐 SOLO DECISION — NO DISCUSSION</div>
+          <h2>Standby While CEO Decides</h2>
+          <p class="prompt">Your <strong>CEO</strong> is answering this level’s final individual CEO decision on their terminal. Do not discuss the options—results will appear on both screens once closed.</p>
+          <div class="kv-list">
+            <div class="kv-row"><span>CEO Status</span><strong id="partnerStatus"></strong></div>
+          </div>
+        </div>`;
+      patchDynamicFields();
+      return;
+    }
+
+    const isJoint = me.stepKind === 'joint' || me.stepKind === 'emergency';
     const sirenBanner = it.isEmergency
-      ? `<div class="siren-banner">🚨 MACRO EMERGENCY ACTIVE — SIREN UNMUTABLE</div>`
+      ? `<div class="siren-banner">🚨 MACRO EMERGENCY ACTIVE — SIREN UNMUTABLE<br/>Check the Host Projector ticker clue &amp; decide fast!</div>`
       : '';
 
-    if (me.mySubmitted || !canAct) {
+    if (me.mySubmitted) {
       app.innerHTML = `
         ${sirenBanner}
-        <div class="panel ${me.mySubmitted ? 'green-top' : 'slate-top'}">
+        <div class="panel green-top">
           <div class="timer-strip" id="pTimer"><span>${it.isEmergency ? 'CRISIS TIMER' : esc(it.title)}</span><span id="pTimerSec">--s</span></div>
-          <h2>${me.mySubmitted ? 'Response Locked ✓' : `${esc(it.role)} Decision`}</h2>
-          <p class="prompt">${me.mySubmitted
-            ? (it.role === 'BOTH'
-              ? 'Your call is locked. Waiting for your partner / remaining teams to finish.'
-              : 'Waiting for timer or remaining teams to close.')
-            : `Coordinate verbally—your <strong>${esc(it.role)}</strong> submits this round.`}</p>
+          <h2>Response Locked ✓</h2>
+          <p class="prompt">${isJoint
+            ? 'Your joint vote is locked. Waiting for your partner / remaining teams to finish.'
+            : 'Your solo decision is locked. Stay silent until your partner and all teams finish!'}</p>
           <div class="kv-list">
             <div class="kv-row"><span>Partner</span><strong id="partnerStatus"></strong></div>
           </div>
@@ -883,21 +1007,31 @@ function renderScreen() {
       ${sirenBanner}
       <div class="panel ${it.isEmergency ? 'red-top' : it.isCameo ? 'gold-top' : ''}">
         <div class="timer-strip" id="pTimer">
-          <span>${it.isEmergency ? 'CRISIS TIMER' : esc(it.title)}</span>
+          <span>${it.isEmergency ? 'CRISIS (2 CHOICES)' : esc(it.title)}</span>
           <span id="pTimerSec">--s</span>
         </div>
+        <div class="mode-banner ${isJoint ? 'joint' : 'solo'}">
+          ${isJoint
+            ? (it.isEmergency ? '🗣 JOINT CRISIS — DISCUSS TOGETHER' : '🗣 JOINT CAMEO — DISCUSS TOGETHER')
+            : `🤐 ${esc(me.role)} SOLO — NO DISCUSSION`}
+        </div>
         <div class="badge-row">
-          <span class="badge role-tag">${it.role === 'BOTH' ? 'JOINT • BOTH SUBMIT' : `${esc(it.role)} TURN`}</span>
+          <span class="badge role-tag">${isJoint ? 'BOTH SUBMIT' : `${esc(me.role)} QUESTION`}</span>
+          ${it.isEmergency ? '<span class="badge emg-tag">🚨 15s SIREN • 2 OPTIONS</span>' : ''}
           ${it.isCameo ? '<span class="badge cameo">🎬 CAMEO • +50% GUESS BONUS</span>' : ''}
           ${it.isRecurring ? '<span class="badge rec">RECURRING</span>' : ''}
           ${it.qualityLocked ? '<span class="badge lock">QUALITY LOCKED</span>' : ''}
         </div>
-        ${it.role === 'BOTH' ? `<div class="sub-meta"><span>Discuss before locking in!</span><span id="partnerStatus"></span></div>` : ''}
+        <div class="sub-meta">
+          <span>${isJoint ? 'Both screens show this exact question.' : 'Partner has a separate question.'}</span>
+          <span id="partnerStatus"></span>
+        </div>
         <div class="prompt">${esc(it.prompt)}</div>
         <div id="optsWrap">
-          ${it.options.map((o) => `
+          ${it.options.map((o, pos) => `
             <button type="button" class="opt-btn ${selectedIdx === o.index ? 'selected' : ''}" data-idx="${o.index}" ${o.disabled ? 'disabled' : ''}>
-              ${esc(o.text)}
+              <span class="opt-letter">${LETTERS[pos] || pos + 1}</span>
+              <span>${esc(o.text)}</span>
             </button>`).join('')}
         </div>
         ${it.isCameo ? `
@@ -914,7 +1048,6 @@ function renderScreen() {
         </div>
       </div>`;
 
-    // Bind option taps
     document.querySelectorAll('#optsWrap .opt-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (btn.disabled) return;
@@ -926,7 +1059,6 @@ function renderScreen() {
       });
     });
 
-    // Preserve movie guess across live state broadcasts
     const guessEl = document.getElementById('movieGuessInput');
     if (guessEl) {
       guessEl.value = movieGuessDraft;
@@ -947,9 +1079,9 @@ function renderScreen() {
   if (me.phase === 'round_result' && me.lastResult) {
     const r = me.lastResult;
     const outcomeMeta = {
-      win: { title: 'Positive Outcome ✓', cls: 'green-top', tagCls: 'pos', label: 'Correct Consensus' },
+      win: { title: 'Positive Outcome ✓', cls: 'green-top', tagCls: 'pos', label: r.role === 'BOTH' ? 'Correct Consensus' : 'Correct Call' },
       mismatch_half: { title: 'Joint Mismatch — Half Penalty', cls: 'gold-top', tagCls: 'mid', label: '1 Right / 1 Wrong (50%)' },
-      skip: { title: 'Round Skipped', cls: 'slate-top', tagCls: 'mid', label: `Flat Skip Penalty (-${fmtMoney(me.skipPenalty)})` },
+      skip: { title: 'Question Skipped', cls: 'slate-top', tagCls: 'mid', label: `Flat Skip Penalty (-${fmtMoney(me.skipPenalty)})` },
       wrong: { title: 'Strategic Loss ✗', cls: 'red-top', tagCls: 'neg', label: 'Full Wrong Penalty' },
       timeout: { title: 'Time Expired — Full Penalty', cls: 'red-top', tagCls: 'neg', label: 'No Submission / Timeout' },
       locked: { title: 'Quality Lock Fallout ✗', cls: 'red-top', tagCls: 'neg', label: 'Skimped Earlier in L2' }
@@ -957,7 +1089,8 @@ function renderScreen() {
 
     app.innerHTML = `
       <div class="panel ${outcomeMeta.cls}">
-        <h2>${outcomeMeta.title}</h2>
+        <h2>${r.isObserver ? 'CEO Solo Result (Observer)' : outcomeMeta.title}</h2>
+        ${r.isObserver ? `<div class="sub-meta"><span>Impact applied to your team from ${esc(r.title)}.</span></div>` : `<div class="sub-meta"><span>${esc(r.title)}</span><span>${r.role === 'BOTH' ? 'Joint Score' : `${esc(r.role)} Score`}</span></div>`}
         <div class="kv-list">
           <div class="kv-row"><span>Result</span><strong class="${outcomeMeta.tagCls}">${esc(outcomeMeta.label)}</strong></div>
           <div class="kv-row"><span>Cash Impact</span><strong class="${r.cashDelta >= 0 ? 'pos' : 'neg'}">${fmtSignedMoney(r.cashDelta)}</strong></div>
@@ -989,13 +1122,37 @@ function renderScreen() {
     return;
   }
 
-  // Final Standings
+  // Final Victory Screen
   if (me.phase === 'final' && me.finalStanding) {
     const s = me.finalStanding;
+    const winnerBannerText = me.winnerTeamName
+      ? `CONGRATULATIONS TEAM ${me.winnerTeamName.toUpperCase()}!!`
+      : 'CHAMPIONSHIP COMPLETE!!';
+
+    const colors = ['#FCD34D', '#FFFFFF', '#FCA5A5', '#86EFAC', '#93C5FD'];
+    const confettiHtml = me.isWinner
+      ? Array.from({ length: 16 }, (_, i) => {
+          const left = ((i * 29) % 94) + 3;
+          const delay = ((i * 0.31) % 2.4).toFixed(2);
+          const dur = (2.4 + (i % 4) * 0.4).toFixed(2);
+          return `<span class="confetti-piece" style="left:${left}%; background:${colors[i % colors.length]}; animation-delay:${delay}s; animation-duration:${dur}s;"></span>`;
+        }).join('')
+      : '';
+
     app.innerHTML = `
+      <div class="victory-hero ${me.isWinner ? '' : 'subtle'}">
+        ${confettiHtml}
+        <div class="victory-eyebrow">${me.isWinner ? '🏆 You Won The Championship 🏆' : '🏆 Business Empire Champion 🏆'}</div>
+        <div class="victory-title">${esc(winnerBannerText)}</div>
+        <div class="victory-rank">${me.finalRank ? `Your Team Rank: #${me.finalRank}` : 'Check the Host Projector for full standings'}</div>
+        ${me.isWinner ? `
+          <div class="victory-actions">
+            <button type="button" class="btn gold sm" style="max-width:220px;" onclick="playVictoryFanfare()">🔊 Replay Victory Fanfare</button>
+            <div id="fanfareHint" style="font-size:0.7rem; color:#FDE68A; margin-top:5px;"></div>
+          </div>` : ''}
+      </div>
       <div class="panel gold-top">
-        <h2>🏆 Championship Final</h2>
-        <p class="prompt"><strong>${esc(s.teamName)}</strong> — Check the Host Projector for the official podium.</p>
+        <h2>${esc(s.teamName)} — Final Ledger</h2>
         <div class="kv-list">
           <div class="kv-row"><span>Avg Net Worth</span><strong>${fmtMoney(s.avgNetWorth)}</strong></div>
           <div class="kv-row"><span>Avg Goodwill</span><strong>${Number(s.avgGoodwill).toFixed(2)}★</strong></div>
@@ -1013,22 +1170,24 @@ function patchDynamicFields() {
   if (!me) return;
   const pStat = document.getElementById('partnerStatus');
   if (pStat) {
-    if (me.partnerSubmitted) pStat.textContent = 'Partner: 🟢 Submitted';
-    else if (me.partnerConnected) pStat.textContent = 'Partner: 🟡 Connected';
+    if (me.partnerSubmitted) pStat.textContent = 'Partner: 🟢 Locked';
+    else if (me.partnerConnected) pStat.textContent = 'Partner: 🟡 Thinking';
     else pStat.textContent = 'Partner: ⚪ Offline';
   }
+
+  const isJoint = me.stepKind === 'joint' || me.stepKind === 'emergency';
 
   const hintContainer = document.getElementById('hintContainer');
   if (hintContainer) {
     hintContainer.innerHTML = me.hintText
-      ? `<div class="hint-box"><strong>Hint Unlocked:</strong> ${esc(me.hintText)}</div>`
+      ? `<div class="hint-box"><strong>${isJoint ? 'Shared Team Hint' : 'Your Solo Hint'}:</strong> ${esc(me.hintText)}</div>`
       : '';
   }
 
   const hintBtn = document.getElementById('hintBtn');
   if (hintBtn) {
     if (me.hintUsed) {
-      hintBtn.textContent = '💡 Hint Unlocked';
+      hintBtn.textContent = isJoint ? '💡 Team Hint Unlocked' : '💡 Hint Unlocked';
       hintBtn.disabled = true;
     } else if (me.cash < me.hintCost) {
       hintBtn.textContent = `💡 Hint (${fmtMoney(me.hintCost)})`;
@@ -1096,7 +1255,8 @@ setInterval(() => {
   const left = Math.max(0, Math.ceil((me.roundEndsAt - Date.now()) / 1000));
   secEl.textContent = `${left}s`;
 
-  const total = me.activeItem?.timer || me.debriefPayload?.durationSec || 30;
+  const baseTotal = me.activeItem?.timer || me.debriefPayload?.durationSec || 30;
+  const total = Math.max(baseTotal, left);
   let cls = 'timer-strip';
   if (me.phase === 'emergency' || left <= 5) cls += ' crit';
   else if (left <= (total >= 60 ? 15 : 10)) cls += ' warn';
